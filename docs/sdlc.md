@@ -127,7 +127,9 @@ stylelint-sass/
 ├── .github/
 │   ├── workflows/
 │   │   ├── ci.yml                   # CI pipeline (typecheck + lint + test)
+│   │   ├── dependency-review.yml    # Vulnerability and licence check of new packages
 │   │   └── monitor-stylelint-scss.yml  # Upstream release tracker
+│   ├── dependabot.yml               # Weekly npm and GitHub Actions updates
 │   └── ISSUE_TEMPLATE/
 │       ├── rule.yml                 # New rule request template
 │       └── bug.yml                  # Bug report template
@@ -477,6 +479,22 @@ The `check` jobs run on Node 20 and 22 and are the required checks. The
 `compat` jobs run the other supported stylelint and sass-parser versions
 on Node 22 and 24. Every workflow pins each action to a full commit SHA,
 with its version as a comment.
+
+### dependency-review.yml: new packages
+
+Runs on every PR and fails when the PR adds a package with:
+
+- a known vulnerability, in any dependency scope
+- a licence outside `allow-licenses`, or an invalid licence expression
+
+A package with no detected licence appears in the job summary and does
+not fail the check.
+
+### dependabot.yml: weekly updates
+
+Opens one PR for the npm minor and patch updates, and one PR for the
+GitHub Actions updates. The file lists each ignored update with its
+reason.
 
 ### monitor-stylelint-scss.yml — Upstream tracker
 

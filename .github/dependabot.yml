@@ -1,0 +1,34 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Several new majors need a Node.js version above the floor in `engines`.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+      # From 18.1.0, `--fix` parses the fixed text again, which fails on .sass files (#146).
+      - dependency-name: stylelint
+        update-types: ['version-update:semver-minor']
+      # The peer range is below 0.6, and a 0.x minor can break the API. A person widens the range.
+      - dependency-name: sass-parser
+        update-types: ['version-update:semver-minor']
+      # Release 0.22 pins a vulnerable smol-toml, and release 0.23 needs Node.js 22.
+      - dependency-name: markdownlint-cli2
+        update-types: ['version-update:semver-minor']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ['*']
