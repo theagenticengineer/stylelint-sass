@@ -1,0 +1,7 @@
+# Settings of pnpm for this repository. Every entry concerns development tools alone.
+
+overrides:
+  # eslint-plugin-tsdoc 0.5.4 pins @typescript-eslint/utils to ~8.56.0, which brings
+  # minimatch 10 with open advisories. The override follows the version of typescript-eslint.
+  # Remove when eslint-plugin-tsdoc accepts the current @typescript-eslint/utils.
+  'eslint-plugin-tsdoc>@typescript-eslint/utils': '$typescript-eslint'
