@@ -467,14 +467,16 @@ Runs on every push to `main` and every PR.
 
 | Step       | What it does                                        |
 | ---------- | --------------------------------------------------- |
-| Checkout   | `actions/checkout@v4`                               |
-| pnpm setup | `pnpm/action-setup@v4`                              |
-| Node setup | `actions/setup-node@v4` (matrix: 20, 22)            |
+| Checkout   | `actions/checkout`, with no stored credential       |
+| pnpm setup | `pnpm/action-setup`                                 |
+| Node setup | `actions/setup-node` (matrix: 20, 22, 24)           |
 | Install    | `pnpm install --frozen-lockfile`                    |
 | Check      | `pnpm run check` (typecheck + lint + format + test) |
 
-The Node matrix ensures compatibility across the two supported LTS
-versions.
+The `check` jobs run on Node 20 and 22 and are the required checks. The
+`compat` jobs run the other supported stylelint and sass-parser versions
+on Node 22 and 24. Every workflow pins each action to a full commit SHA,
+with its version as a comment.
 
 ### monitor-stylelint-scss.yml — Upstream tracker
 

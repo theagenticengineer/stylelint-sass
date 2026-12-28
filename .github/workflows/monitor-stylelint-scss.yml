@@ -28,11 +28,12 @@ jobs:
         id: existing
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.latest.outputs.version }}
         run: |
-          title="chore: new stylelint-scss release ${{ steps.latest.outputs.version }}"
-          count=$(gh issue list --repo "${{ github.repository }}" --search "\"$title\" in:title" --state all --json number --jq 'length')
+          title="chore: new stylelint-scss release $VERSION"
+          count=$(gh issue list --repo "$GITHUB_REPOSITORY" --search "\"$title\" in:title" --state all --json number --jq 'length')
           if [ "$count" -gt 0 ]; then
-            echo "Issue already exists for ${{ steps.latest.outputs.version }}"
+            echo "Issue already exists for $VERSION"
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -42,16 +43,18 @@ jobs:
         if: steps.existing.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.latest.outputs.version }}
+          RELEASE_URL: ${{ steps.latest.outputs.url }}
         run: |
-          cat <<'HEADER' > /tmp/issue-body.md
-          ## New stylelint-scss release
-
-          **Version**: ${{ steps.latest.outputs.version }}
-          **Release**: ${{ steps.latest.outputs.url }}
-
-          ### Release notes
-
-          HEADER
+          {
+            echo '## New stylelint-scss release'
+            echo
+            echo "**Version**: $VERSION"
+            echo "**Release**: $RELEASE_URL"
+            echo
+            echo '### Release notes'
+            echo
+          } > /tmp/issue-body.md
 
           cat /tmp/release-notes.md >> /tmp/issue-body.md
 
@@ -65,7 +68,7 @@ jobs:
           FOOTER
 
           gh issue create \
-            --repo "${{ github.repository }}" \
-            --title "chore: new stylelint-scss release ${{ steps.latest.outputs.version }}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "chore: new stylelint-scss release $VERSION" \
             --body-file /tmp/issue-body.md \
             --label "enhancement"
