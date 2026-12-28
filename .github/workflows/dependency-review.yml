@@ -1,0 +1,29 @@
+name: Dependency review
+
+# Compares the dependencies of a pull request with its base branch.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          # The action reads runtime packages alone by default. Every package here is a
+          # development tool, so the other scopes count too.
+          fail-on-scopes: runtime, development, unknown
+          # Permissive licences, plus MPL-2.0 (weak copyleft, per file) for lightningcss.
+          # A licence outside this list fails the check, and so does an invalid licence
+          # expression. A package with no detected licence appears in the job summary and does
+          # not fail it.
+          allow-licenses: >-
+            0BSD, Apache-2.0, BlueOak-1.0.0, BSD-2-Clause, BSD-2-Clause-Views, BSD-3-Clause,
+            CC-BY-3.0, CC0-1.0, ISC, MIT, MIT-0, MPL-2.0, PSF-2.0, Python-2.0
+          # GitHub reports parse-statements as "JSON AND MIT". Its LICENSE file and its
+          # package.json say MIT alone.
+          allow-dependencies-licenses: pkg:npm/parse-statements

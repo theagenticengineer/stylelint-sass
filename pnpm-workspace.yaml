@@ -1,0 +1,20 @@
+# Settings of pnpm for this repository. Every entry concerns development tools alone.
+
+overrides:
+  # eslint-plugin-tsdoc 0.5.4 pins @typescript-eslint/utils to ~8.56.0, which brings
+  # minimatch 10 with open advisories. The override follows the version of typescript-eslint.
+  # Remove when eslint-plugin-tsdoc accepts the current @typescript-eslint/utils.
+  'eslint-plugin-tsdoc>@typescript-eslint/utils': '$typescript-eslint'
+
+  # markdownlint-cli2 0.21.0 pins js-yaml 4.1.1 and markdown-it 14.1.1, both with open
+  # advisories. Release 0.22 adds a pinned smol-toml with open advisories, and release 0.23
+  # needs Node.js 22. The fixed releases of the same major lines take the place of both pins.
+  # Remove both when the Node.js floor reaches 22 and markdownlint-cli2 moves to 0.25 or later.
+  'markdownlint-cli2>js-yaml': '^4.3.3'
+  'markdownlint-cli2>markdown-it': '^14.4.1'
+
+  # micromark-extension-math 3.1.0, the latest release, asks for katex ^0.16.0, which has an
+  # open advisory fixed in katex 0.18.2. markdownlint reads the math syntax alone and never
+  # renders it. katex 0.18 brings commander 15, which needs Node.js 22.12 or later, and the katex
+  # command line alone loads it. Remove when micromark-extension-math accepts katex 0.18.2 or later.
+  'micromark-extension-math>katex': '^0.18.2'
