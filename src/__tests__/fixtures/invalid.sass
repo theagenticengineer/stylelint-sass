@@ -123,3 +123,9 @@ $dupVar: blue
   top: 0
   font:
     weight: 700
+
+// sass/declaration-block-no-duplicate-properties: `top` under `margin:` is `margin-top` again
+.duplicate-properties
+  margin-top: 1px
+  margin:
+    top: 2px

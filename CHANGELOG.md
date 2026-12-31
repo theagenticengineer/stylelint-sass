@@ -20,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/declaration-nested-properties-no-divided-groups` reports a nested property that is
   written in more than one group in a block, such as two `font:` groups. `recommended` turns it
   on ([#183]).
+- `sass/declaration-block-no-duplicate-properties` reports a property that a block holds twice.
+  It reads a child of a Sass nested property by its full name, so `top` under `margin:` and
+  `margin-top` are one property. `recommended` turns it on, and accepts a fallback value of
+  another syntax ([#187]).
+- `sass/declaration-no-important` reports `!important`, with and without a space before it,
+  also on a declaration with an interpolated name and on a Sass variable. It is opt-in
+  ([#187]).
+- `sass/declaration-block-no-redundant-longhand-properties` reports longhand properties that one
+  shorthand property can replace, such as the four `margin-*` sides. It is opt-in ([#187]).
 
 ### Changed
 
@@ -246,3 +255,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#179]: https://github.com/theagenticengineer/stylelint-sass/issues/179
 [#181]: https://github.com/theagenticengineer/stylelint-sass/issues/181
 [#183]: https://github.com/theagenticengineer/stylelint-sass/issues/183
+[#187]: https://github.com/theagenticengineer/stylelint-sass/issues/187

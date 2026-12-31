@@ -61,6 +61,7 @@ describe('recommended config', () => {
         'sass/property-no-unknown',
         'sass/declaration-property-value-no-unknown',
         'sass/declaration-nested-properties-no-divided-groups',
+        'sass/declaration-block-no-duplicate-properties',
       ]),
     );
   });

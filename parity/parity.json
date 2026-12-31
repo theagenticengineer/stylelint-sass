@@ -1222,6 +1222,71 @@
   ],
   "only_in_stylelint_sass": [
     {
+      "name": "sass/declaration-block-no-duplicate-properties",
+      "purpose": "Disallow duplicate properties within declaration blocks, including nested properties.",
+      "state": "covered",
+      "by": "sass/declaration-block-no-duplicate-properties",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-declaration-block-no-duplicate-properties.sass",
+          "reported": [
+            "2:sass/declaration-block-no-duplicate-properties",
+            "2:sass/no-color-literals",
+            "4:sass/no-color-literals"
+          ]
+        },
+        {
+          "file": "parity/cases/x-declaration-block-no-duplicate-properties.sass",
+          "reported": [
+            "3:sass/declaration-block-no-duplicate-properties",
+            "10:sass/no-color-literals",
+            "12:sass/no-color-literals"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sass/declaration-block-no-redundant-longhand-properties",
+      "purpose": "Disallow longhand properties that one shorthand property can replace.",
+      "state": "covered",
+      "by": "sass/declaration-block-no-redundant-longhand-properties",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-declaration-block-no-redundant-longhand-properties.sass",
+          "reported": ["5:sass/declaration-block-no-redundant-longhand-properties"]
+        },
+        {
+          "file": "parity/cases/x-declaration-block-no-redundant-longhand-properties.sass",
+          "reported": ["6:sass/declaration-block-no-redundant-longhand-properties"]
+        }
+      ]
+    },
+    {
+      "name": "sass/declaration-no-important",
+      "purpose": "Disallow !important within declarations.",
+      "state": "covered",
+      "by": "sass/declaration-no-important",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-declaration-no-important.sass",
+          "reported": ["2:sass/declaration-no-important", "2:sass/no-color-literals"]
+        },
+        {
+          "file": "parity/cases/x-declaration-no-important.sass",
+          "reported": [
+            "3:sass/declaration-no-important",
+            "3:sass/no-color-literals",
+            "5:sass/declaration-no-important",
+            "7:sass/mixins-before-declarations",
+            "8:sass/declaration-no-important"
+          ]
+        }
+      ]
+    },
+    {
       "name": "sass/declarations-before-nesting",
       "purpose": "Require declarations before nested rules.",
       "state": "covered",

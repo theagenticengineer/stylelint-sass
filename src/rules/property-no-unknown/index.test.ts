@@ -114,6 +114,9 @@ describe('sass/property-no-unknown', () => {
       expect(await reports('.a\n  -webkit-colr: red\n', [true, { checkPrefixed: true }])).toEqual([
         `2:3-2:15 Unexpected unknown property "-webkit-colr" (${RULE})`,
       ]);
+      // The mark of the view for an interpolated name has a prefix too.
+      const code = '.a\n  color: red\n  #{$p}: 1px\n';
+      expect(await reports(code, [true, { checkPrefixed: true }])).toEqual([]);
     });
   });
 

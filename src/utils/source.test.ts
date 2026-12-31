@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { AtRule, Declaration } from 'postcss';
 import { sass } from 'sass-parser';
-import { declarationText, headerText, nodeText, rangeInNode } from './source.js';
+import { declarationText, headerText, importantMark, nodeText, rangeInNode } from './source.js';
 
 /**
  * Parses `.sass` source and returns its declarations in document order.
@@ -300,5 +300,40 @@ describe('rangeInNode', () => {
     const copy = decl!.clone();
     copy.source = undefined;
     expect(rangeInNode(copy, 1, 2)).toEqual({ index: 1, endIndex: 2 });
+  });
+});
+
+describe('importantMark', () => {
+  it.each([
+    ['a declaration', '.a\n  color: red !important\n', 11, 21],
+    ['no space', '.a\n  color: red!important\n', 10, 20],
+    ['a semicolon and a comment', '.a\n  color: red !important ; // note\n', 11, 21],
+    ['an interpolated name', '.a\n  #{$p}: red !important\n', 11, 21],
+    ['a variable', '$x: red !important\n', 8, 18],
+    ['a variable with !default', '$x: red !important !default\n', 8, 18],
+    ['the word in a comment before it', '.a\n  top: 0 /* !important */ !important\n', 24, 34],
+    [
+      'a nested property parent with a value',
+      '.a\n  margin: 0 !important\n    left: 1px\n',
+      10,
+      20,
+    ],
+    ['a value on two lines', '.a\n  width: 10px -\n    2px !important\n', 22, 32],
+  ])('finds the mark of %s', (_name, code, index, endIndex) => {
+    const [decl] = declarations(code);
+    expect(importantMark(decl!)).toEqual({ index, endIndex });
+    expect(nodeText(decl!).slice(index, endIndex)).toMatch(/^!\s*important$/i);
+  });
+
+  it.each([
+    ['no mark', '.a\n  color: red\n'],
+    ['the word in a string', '.a\n  content: "!important"\n'],
+    ['the word in a // comment', '.a\n  color: red // !important\n'],
+    ['!default alone', '$x: red !default\n'],
+    ['a mark on a child alone', '.a\n  margin: 0\n    left: 1px !important\n'],
+    ['the word inside a map', '$m: (a: 1px !important)\n'],
+  ])('finds none for %s', (_name, code) => {
+    const [decl] = declarations(code);
+    expect(importantMark(decl!)).toBeNull();
   });
 });
