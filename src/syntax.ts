@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { sass } from 'sass-parser';
-import { showDisableLineComments } from './utils/disable-line.js';
+import { showDisableComments } from './utils/disable-comments.js';
 import { parseWithPercentages } from './utils/percentage-selectors.js';
 import { toCssSyntaxError } from './utils/syntax-error.js';
 
@@ -127,8 +127,8 @@ const stringify: typeof sass.stringify = (node, builder) => {
  * A Sass syntax error becomes a `CssSyntaxError`, which Stylelint reports as a problem in that
  * file instead of aborting the run.
  * A percentage selector, such as `50%` in `@keyframes`, parses although sass-parser rejects it.
- * A `stylelint-disable-line` comment at the end of a line reaches Stylelint, although the tree has
- * no node for it.
+ * A disable comment after code, such as `stylelint-disable-line`, reaches Stylelint, although the
+ * tree has no node for it.
  * `stringify` never writes a whole file as SCSS, so `stylelint --fix` stops before it changes a
  * `.sass` file.
  * Loading this module marks sass-parser's nodes as native to Stylelint's postcss, so they
@@ -145,7 +145,7 @@ const stringify: typeof sass.stringify = (node, builder) => {
 const syntax: { parse: typeof sass.parse; stringify: typeof sass.stringify } = {
   parse: (css, opts) => {
     try {
-      return showDisableLineComments(
+      return showDisableComments(
         parseWithPercentages(css.toString(), (text) => sass.parse(text, opts)),
       );
     } catch (error) {

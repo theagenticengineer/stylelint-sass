@@ -291,8 +291,6 @@ text:
   sass-parser joins the lines into one comment, so a blank `//` line inside the block passes.
   With CRLF line endings, each line is a comment of its own, and the blank `//` line is reported
   as an empty comment.
-- After code on the same line, `stylelint-disable-line` is the one disable comment that works. Put
-  `stylelint-disable-next-line`, `stylelint-disable` and `stylelint-enable` on a line of their own.
 - A core rule such as `color-no-invalid-hex` can name the wrong line inside a value on several lines,
   and a disable comment on the right line has no effect there
   ([#198](https://github.com/theagenticengineer/stylelint-sass/issues/198)).
