@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { ESLint } from 'eslint';
 import stylelint from 'stylelint';
 import customSyntax from '../syntax.js';
+import { fixSyntax } from './fix-syntax.js';
 import plugin from '../index.js';
 import { stylelintAtLeast } from './core-rules/lint.js';
 
@@ -52,13 +53,14 @@ describe('stylelint 18 plugin API', () => {
       }
     });
 
-    // sass-parser stringifies every root as SCSS, so the fixed selectors are read from the AST.
+    // sass-parser stringifies every root as SCSS, so the fixed selectors are read from the AST,
+    // and the run uses a syntax that lets the stringifier finish (#146).
     it('still fixes a redundant nesting selector through stylelint.lint({ fix: true })', async () => {
       const { results } = await stylelint.lint({
         code: '.a\n  & .b\n    color: $c\n',
         fix: true,
         config: {
-          customSyntax,
+          customSyntax: fixSyntax,
           plugins: ['./src/index.ts'],
           rules: { 'sass/selector-no-redundant-nesting-selector': true },
         },

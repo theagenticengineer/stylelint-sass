@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `stylelint --fix` now stops with a clear error on a `.sass` file, and the `.sass` file stays
+  as it is. Before, every `.sass` file of the run was rewritten as SCSS, because sass-parser
+  writes every node as SCSS. In a run that mixes `.css` and `.sass` files, the `.css` files are
+  fixed, then the run stops with no report ([#146]).
+- `recommended` sets `disableFix: true` on its fixable rules: `length-zero-no-unit`,
+  `shorthand-property-no-redundant-values`, `selector-no-deprecated`,
+  `sass/operator-no-unspaced` and `sass/selector-no-redundant-nesting-selector`. Every report
+  stays, and no report carries an edit, because the edit of a `.sass` node is SCSS ([#146]).
+
 ### Fixed
 
 - A percentage selector, such as `0%`, `50%, to` or `#{$step}%`, no longer stops the parser.
@@ -206,6 +217,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#128]: https://github.com/theagenticengineer/stylelint-sass/issues/128
 [#137]: https://github.com/theagenticengineer/stylelint-sass/issues/137
 [#139]: https://github.com/theagenticengineer/stylelint-sass/issues/139
+[#146]: https://github.com/theagenticengineer/stylelint-sass/issues/146
 [#158]: https://github.com/theagenticengineer/stylelint-sass/issues/158
 [#166]: https://github.com/theagenticengineer/stylelint-sass/issues/166
 [#175]: https://github.com/theagenticengineer/stylelint-sass/issues/175

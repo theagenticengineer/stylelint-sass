@@ -216,9 +216,21 @@ text:
 
 ## Known limitations
 
-- `stylelint --fix` rewrites `.sass` files as SCSS, because sass-parser stringifies every root as
-  SCSS ([#146](https://github.com/theagenticengineer/stylelint-sass/issues/146)). Run Stylelint on
-  `.sass` without `--fix`.
+- `stylelint --fix` stops with an error on a `.sass` file, and the `.sass` file stays as it is.
+  sass-parser writes every node as SCSS, so a fix would write SCSS into the file
+  ([#146](https://github.com/theagenticengineer/stylelint-sass/issues/146)).
+  - The error is `stylelint-sass cannot write the indented syntax`, and it names the file.
+  - A `.sass` file with no problem stops a `--fix` run too.
+  - In a run that mixes `.css` and `.sass` files, the `.css` files are fixed on disk, then the
+    run stops and prints no report. Keep `.sass` files out of a `--fix` run:
+    `stylelint --fix "src/**/*.css"`, then `stylelint "src/**/*.sass"`.
+- `recommended` offers no edit on `.sass`. It sets `disableFix: true` on each fixable rule, so
+  every report stays, and no report carries an edit for an editor (`computeEditInfo`).
+  - A fixable rule that you turn on outside `recommended` needs the same setting, because its
+    edit is SCSS: `"some-fixable-rule": [true, { "disableFix": true }]`.
+  - Stylelint as a PostCSS plugin with `fix: true` loses the reports of a fixable rule that has
+    no `disableFix: true`: the rule changes the tree in place of the report, and the changed tree
+    is never written.
 - A Sass syntax error is reported as a `CssSyntaxError` problem in its file, and the other files
   of the run are still linted.
 

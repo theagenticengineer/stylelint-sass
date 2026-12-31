@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import stylelint from 'stylelint';
 import customSyntax from '../../syntax.js';
+import { fixSyntax } from '../../__tests__/fix-syntax.js';
 
 const config = {
   plugins: ['./src/index.ts'],
@@ -16,14 +17,18 @@ async function lint(code: string) {
 /**
  * Run lint with autofix and return the selectors from the fixed PostCSS root.
  *
- * Stylelint stringifies fixed output with the default CSS stringifier, so we
- * walk the PostCSS root directly to inspect fixed selectors.
+ * sass-parser stringifies fixed output as SCSS, so we walk the PostCSS root directly to
+ * inspect fixed selectors.
  *
  * @param code - Sass indented-syntax source
  * @returns Array of selector strings from the fixed AST
  */
 async function lintFix(code: string) {
-  const result = await stylelint.lint({ code, config, fix: true });
+  const result = await stylelint.lint({
+    code,
+    config: { ...config, customSyntax: fixSyntax },
+    fix: true,
+  });
   const selectors: string[] = [];
   result.results[0]!._postcssResult!.root.walkRules((r: { selector: string }) => {
     selectors.push(r.selector);

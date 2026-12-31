@@ -56,6 +56,68 @@ function adoptSassParserNodes(): void {
 
 adoptSassParserNodes();
 
+/** The issue that tracks a writer for the indented syntax. */
+const FIX_ISSUE = 'https://github.com/theagenticengineer/stylelint-sass/issues/146';
+
+/** A sourceMappingURL comment at the start of a line, with the line break after it. */
+const SOURCE_MAP_COMMENT = /^\/\*# sourceMappingURL=.*?\*\/[^\S\n]*\n?/gm;
+
+/** The roots that PostCSS has written once, right after the parse. */
+const writtenOnce = new WeakSet<object>();
+
+/**
+ * Stringifies one node, and never writes a whole file as SCSS.
+ *
+ * sass-parser writes every node as SCSS. With `fix` on, Stylelint stringifies the root and
+ * writes that text over the `.sass` file. PostCSS also stringifies each root once, right after
+ * the parse and before any rule runs. That first call gets the source text as it is. Every
+ * later call comes from `fix`, and the error stops the run before the write.
+ *
+ * Limits:
+ * - The first write is the source text, whatever a PostCSS plugin did to the tree before it. So
+ *   a tree changed outside a Stylelint `fix` run is never written.
+ * - A `sourceMappingURL` comment that PostCSS took out of the tree stays out of the text, because
+ *   PostCSS adds its own.
+ * - A single node still stringifies as SCSS. That is the edit that Stylelint computes for a
+ *   fixable rule (`computeEditInfo`), and the text that a fix writes into the tree. `recommended`
+ *   sets `disableFix: true` on each fixable rule, so it gives no such edit. A fixable rule
+ *   turned on outside `recommended` needs the same setting.
+ *
+ * @param node - The node that PostCSS asks to write
+ * @param builder - The PostCSS builder that receives the text
+ * @throws An `Error` that names the file, when a root is written a second time
+ *
+ * @example
+ * ```ts
+ * root.toString(syntax); // the source text, unchanged
+ * root.toString(syntax); // throws: stylelint-sass cannot write the indented syntax
+ * ```
+ */
+const stringify: typeof sass.stringify = (node, builder) => {
+  if (node.type !== 'root' && node.type !== 'document') {
+    sass.stringify(node, builder);
+    return;
+  }
+  const input = node.source?.input;
+  if (input && !writtenOnce.has(node)) {
+    writtenOnce.add(node);
+    // No node goes with the text: PostCSS maps a node to a position, and the text of a whole
+    // file has none, so a file with an inline source map would print "Invalid mapping".
+    // PostCSS takes the sourceMappingURL comment out of the tree before it adds its own. The
+    // source text then loses that comment too, so the output holds one.
+    const annotated = node.nodes.some(
+      (child) => child.type === 'comment' && child.text.startsWith('# sourceMappingURL='),
+    );
+    builder(annotated ? input.css : input.css.replace(SOURCE_MAP_COMMENT, ''));
+    return;
+  }
+  throw new Error(
+    `stylelint-sass cannot write the indented syntax${input?.file ? ` (${input.file})` : ''}. ` +
+      'sass-parser writes every file as SCSS, so --fix stops before it changes a .sass file. ' +
+      `Run Stylelint on .sass files without --fix. See ${FIX_ISSUE}`,
+  );
+};
+
 /**
  * PostCSS syntax for `.sass` (indented syntax) files, for Stylelint's `customSyntax`.
  *
@@ -64,6 +126,8 @@ adoptSassParserNodes();
  * A Sass syntax error becomes a `CssSyntaxError`, which Stylelint reports as a problem in that
  * file instead of aborting the run.
  * A percentage selector, such as `50%` in `@keyframes`, parses although sass-parser rejects it.
+ * `stringify` never writes a whole file as SCSS, so `stylelint --fix` stops before it changes a
+ * `.sass` file.
  * Loading this module marks sass-parser's nodes as native to Stylelint's postcss, so they
  * keep their sass-parser prototype even when the consumer holds two postcss copies.
  *
@@ -83,7 +147,7 @@ const syntax: { parse: typeof sass.parse; stringify: typeof sass.stringify } = {
       throw toCssSyntaxError(error, opts?.from);
     }
   },
-  stringify: sass.stringify.bind(sass),
+  stringify,
 };
 
 export default syntax;

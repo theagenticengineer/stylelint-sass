@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import stylelint from 'stylelint';
 import customSyntax from '../syntax.js';
+import { fixSyntax } from './fix-syntax.js';
 
 /**
  * Lints `.sass` with one plugin rule and returns where each problem starts and ends.
@@ -50,7 +51,7 @@ describe('selector rule positions', () => {
       code: '.card\n  & .a,\n  & .b\n    color: $c\n',
       fix: true,
       config: {
-        customSyntax,
+        customSyntax: fixSyntax,
         plugins: ['./src/index.ts'],
         rules: { 'sass/selector-no-redundant-nesting-selector': true },
       },
