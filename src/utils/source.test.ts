@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { AtRule, Declaration } from 'postcss';
 import { sass } from 'sass-parser';
 import {
+  commentRanges,
   declarationText,
   headerText,
   importantMark,
@@ -307,6 +308,27 @@ describe('rangeInNode', () => {
     const copy = decl!.clone();
     copy.source = undefined;
     expect(rangeInNode(copy, 1, 2)).toEqual({ index: 1, endIndex: 2 });
+  });
+});
+
+describe('commentRanges', () => {
+  it.each([
+    ['a // comment', 'top: 0 // a', ['// a']],
+    ['a block comment', 'top: 0 /* a */ // b\nleft: 0', ['/* a */', '// b']],
+    ['a comment inside brackets', '$m: (a: 1, // a\n  b: 2) /* b */', ['// a', '/* b */']],
+    ['a mark inside a comment', 'top: 0 // a // b /* c */', ['// a // b /* c */']],
+    ['a string', 'content: "// a" // b', ['// b']],
+    ['an escaped quote', ".a\\'b // b", ['// b']],
+    ['url()', 'src: url(//a.b/c) // b', ['// b']],
+    ['no comment', 'top: 0', []],
+    ['a quote in an interpolated string', `content: "#{f($n, "it's")}" // b`, ['// b']],
+    ['a quote three interpolations deep', `content: "#{f("#{g("#{"it's"}")}")}" // b`, ['// b']],
+    ['a mark in an interpolated string', `content: "#{"//"}" // b`, ['// b']],
+    ['a brace in an interpolated string', `content: "#{"}"}'" // b`, ['// b']],
+    ['a quote in a comment of an interpolation', `content: "#{$a /* ' */}" // b`, ['// b']],
+    ['an escaped #{', `content: "\\#{'" // b`, ['// b']],
+  ])('finds the comments beside %s', (_name, text, comments) => {
+    expect(commentRanges(text).map(([start, end]) => text.slice(start, end))).toEqual(comments);
   });
 });
 

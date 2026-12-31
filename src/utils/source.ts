@@ -6,6 +6,7 @@
  * helpers read the text of a node as the author wrote it.
  */
 import type { AtRule, Declaration, Node, Rule } from 'postcss';
+import { interpolationEnd } from './interpolation.js';
 
 /**
  * Returns the source text of a node, from its first to its last character.
@@ -96,10 +97,20 @@ export interface DeclarationText {
   important: boolean;
 }
 
+/** How {@link withoutComments} reads a text. */
+interface ReadOptions {
+  /** `true` when the text ends where the statement ends. */
+  whole?: boolean;
+  /** `true` when a line that ends with a comma goes on, as in a selector list. */
+  list?: boolean;
+  /** Called with the index of the start and the end of each comment. */
+  onComment?: (start: number, end: number) => void;
+}
+
 /**
  * Reads source text from an index, and replaces each comment by spaces, so every index stays
- * the same. A string and the content of `url()` hide brackets and comment marks. A comment hides
- * brackets too.
+ * the same. A string, with its interpolations, and the content of `url()` hide brackets and comment
+ * marks. A comment hides brackets too.
  *
  * With `whole` unset, the text ends where the first logical line ends: at a line break outside
  * `( )` and `[ ]`, or at a `//` comment outside them. With `whole` set, the text has its end
@@ -107,11 +118,14 @@ export interface DeclarationText {
  *
  * @param text - The source text of a node
  * @param from - The index to start at
- * @param whole - `true` when the text ends where the statement ends
- * @param list - `true` when a line that ends with a comma goes on, as in a selector list
+ * @param options - Where the text ends, and a listener for the comments
  * @returns The text with each comment replaced by spaces
  */
-function withoutComments(text: string, from: number, whole = false, list = false): string {
+function withoutComments(
+  text: string,
+  from: number,
+  { whole = false, list = false, onComment }: ReadOptions = {},
+): string {
   let line = '';
   // In a list, a line that ends with a comma goes on in the next line.
   const goesOn = (): boolean => whole || (list && line.trimEnd().endsWith(','));
@@ -121,16 +135,28 @@ function withoutComments(text: string, from: number, whole = false, list = false
   for (let i = from; i < text.length; i++) {
     const char = text[i]!;
     if (quote) {
+      if (text.startsWith('#{', i)) {
+        // The interpolation can hold strings of its own, with the same quotes.
+        const end = interpolationEnd(text, i);
+        line += text.slice(i, end);
+        i = end - 1;
+        continue;
+      }
       line += char;
       if (char === '\\') line += text[++i] ?? '';
       else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '\\') {
+      // An escape: the next character is part of a name, so `\'` opens no string.
+      line += char + (text[++i] ?? '');
       continue;
     }
     if (char === '"' || char === "'") {
       quote = char;
     } else if (char === '(' || char === '[') {
       depth++;
-      if (char === '(' && rawUrlDepth === -1 && /url$/i.test(line)) rawUrlDepth = depth;
+      if (char === '(' && rawUrlDepth === -1 && /url$/i.test(line.slice(-3))) rawUrlDepth = depth;
     } else if (char === ')' || char === ']') {
       if (rawUrlDepth === depth) rawUrlDepth = -1;
       depth = Math.max(0, depth - 1);
@@ -139,12 +165,14 @@ function withoutComments(text: string, from: number, whole = false, list = false
       // The statement goes on after the comment, on the next line.
       const end = text.indexOf('\n', i);
       const stop = end === -1 ? text.length : end;
+      onComment?.(i, stop);
       line += ' '.repeat(stop - i);
       i = stop - 1;
       continue;
     } else if (rawUrlDepth === -1 && char === '/' && text[i + 1] === '*') {
       const end = text.indexOf('*/', i + 2);
       const stop = end === -1 ? text.length : end + 2;
+      onComment?.(i, stop);
       line += ' '.repeat(stop - i);
       i = stop - 1;
       continue;
@@ -154,6 +182,24 @@ function withoutComments(text: string, from: number, whole = false, list = false
     line += char;
   }
   return line;
+}
+
+/**
+ * Finds each comment of a text, past strings and the content of `url()`.
+ *
+ * @param text - A source text
+ * @returns The index of the start and the end of each comment, in source order
+ *
+ * @example
+ * ```ts
+ * commentRanges('top: 0 // note'); // [[7, 14]]
+ * commentRanges('src: url(//a.b)'); // []
+ * ```
+ */
+export function commentRanges(text: string): [number, number][] {
+  const ranges: [number, number][] = [];
+  withoutComments(text, 0, { whole: true, onComment: (start, end) => ranges.push([start, end]) });
+  return ranges;
 }
 
 /** A block comment, or white space, between the name of a declaration and its colon. */
@@ -188,7 +234,7 @@ export function declarationText(decl: Declaration): DeclarationText | null {
   }
   const name = written.replace(/\/\*[\s\S]*?\*\//g, '').trim();
   const valueIndex = written.length + between[0].length;
-  let value = withoutComments(text, valueIndex, true).trimEnd();
+  let value = withoutComments(text, valueIndex, { whole: true }).trimEnd();
   // A semicolon ends a statement of the indented syntax, and one line holds one statement.
   if (value.endsWith(';')) value = value.slice(0, -1).trimEnd();
   const flag = /!\s*important$/i.exec(value);
@@ -222,7 +268,7 @@ export function importantMark(decl: Declaration): { index: number; endIndex: num
   if (childOffset !== undefined && ownOffset !== undefined) {
     text = text.slice(0, childOffset - ownOffset);
   }
-  let statement = withoutComments(text, 0, true).trimEnd();
+  let statement = withoutComments(text, 0, { whole: true }).trimEnd();
   if (statement.endsWith(';')) statement = statement.slice(0, -1).trimEnd();
   const mark = IMPORTANT_MARK.exec(statement);
   return mark ? { index: mark.index, endIndex: mark.index + mark[0].length } : null;
@@ -265,5 +311,5 @@ export function headerText(atRule: AtRule): string {
  * ```
  */
 export function selectorText(rule: Rule): string {
-  return withoutComments(nodeText(rule), 0, false, true).trimEnd();
+  return withoutComments(nodeText(rule), 0, { list: true }).trimEnd();
 }

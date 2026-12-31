@@ -11,6 +11,7 @@
  */
 import type { Input } from 'postcss';
 import type { AnyExpression, ChildNode, Root, Rule, TypeSelector } from 'sass-parser';
+import { interpolationEnd } from './interpolation.js';
 
 /** A percentage as the keyframe selector grammar of Sass defines it. */
 const PERCENTAGE = /^\+?(?:\d+(?:\.\d*)?|\.\d*)(?:e[+-]?\d+)?%$/i;
@@ -38,27 +39,6 @@ type Mask = { offset: number; text: string }[];
 
 /** The parts to hide of each percentage selector, by the offset of the selector in the source. */
 type Masks = Map<number, Mask>;
-
-/**
- * Finds the end of an interpolation.
- *
- * @param line - A line of the source
- * @param start - The index of its `#{`
- * @returns The index after the closing brace, or the length of the line when it stays open
- */
-function interpolationEnd(line: string, start: number): number {
-  let depth = 0;
-  let quote = '';
-  for (let i = start + 1; i < line.length; i++) {
-    const char = line[i]!;
-    if (char === '\\') i++;
-    else if (quote) quote = char === quote ? '' : quote;
-    else if (char === '"' || char === "'") quote = char;
-    else if (char === '{') depth++;
-    else if (char === '}' && --depth === 0) return i + 1;
-  }
-  return line.length;
-}
 
 /**
  * Finds the end of the spaces and the comments that start at an index.
