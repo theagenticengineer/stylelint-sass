@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { sass } from 'sass-parser';
+import { parseWithPercentages } from './utils/percentage-selectors.js';
 import { toCssSyntaxError } from './utils/syntax-error.js';
 
 /**
@@ -62,6 +63,7 @@ adoptSassParserNodes();
  * syntax. The methods are bound because `sass-parser` loses `this` when they are detached.
  * A Sass syntax error becomes a `CssSyntaxError`, which Stylelint reports as a problem in that
  * file instead of aborting the run.
+ * A percentage selector, such as `50%` in `@keyframes`, parses although sass-parser rejects it.
  * Loading this module marks sass-parser's nodes as native to Stylelint's postcss, so they
  * keep their sass-parser prototype even when the consumer holds two postcss copies.
  *
@@ -76,7 +78,7 @@ adoptSassParserNodes();
 const syntax: { parse: typeof sass.parse; stringify: typeof sass.stringify } = {
   parse: (css, opts) => {
     try {
-      return sass.parse(css, opts);
+      return parseWithPercentages(css.toString(), (text) => sass.parse(text, opts));
     } catch (error) {
       throw toCssSyntaxError(error, opts?.from);
     }

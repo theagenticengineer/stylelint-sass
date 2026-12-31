@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A percentage selector, such as `0%`, `50%, to` or `#{$step}%`, no longer stops the parser.
+  sass-parser rejects it in `@keyframes`, in a mixin and in the content block of a mixin, so such a
+  file got one `CssSyntaxError` and no other report. A percentage inside a style rule stays a syntax
+  error, as in Sass ([#175]).
 - `recommended` no longer turns on `value-no-invalid` on stylelint 18. The rule reports every
   `$variable` inside a plain function call, such as `double($gap)` or `rgba($c, 0.5)`, and in
   space-separated lists such as `1px solid $c` ([#166]).
@@ -204,3 +208,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#139]: https://github.com/theagenticengineer/stylelint-sass/issues/139
 [#158]: https://github.com/theagenticengineer/stylelint-sass/issues/158
 [#166]: https://github.com/theagenticengineer/stylelint-sass/issues/166
+[#175]: https://github.com/theagenticengineer/stylelint-sass/issues/175
