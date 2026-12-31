@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { sass } from 'sass-parser';
-import { showDisableComments } from './utils/disable-comments.js';
+import { insertDisableComments, showDisableComments } from './utils/disable-comments.js';
 import { parseWithPercentages } from './utils/percentage-selectors.js';
 import { toCssSyntaxError } from './utils/syntax-error.js';
 
@@ -129,6 +129,7 @@ const stringify: typeof sass.stringify = (node, builder) => {
  * A percentage selector, such as `50%` in `@keyframes`, parses although sass-parser rejects it.
  * A disable comment after code, such as `stylelint-disable-line`, reaches Stylelint, although the
  * tree has no node for it.
+ * In the `<style lang="sass">` block of a Vue or an HTML file, each report has its place in that file.
  * `stringify` never writes a whole file as SCSS, so `stylelint --fix` stops before it changes a
  * `.sass` file.
  * Loading this module marks sass-parser's nodes as native to Stylelint's postcss, so they
@@ -145,9 +146,13 @@ const stringify: typeof sass.stringify = (node, builder) => {
 const syntax: { parse: typeof sass.parse; stringify: typeof sass.stringify } = {
   parse: (css, opts) => {
     try {
-      return showDisableComments(
-        parseWithPercentages(css.toString(), (text) => sass.parse(text, opts)),
-      );
+      const root = parseWithPercentages(css.toString(), (text) => sass.parse(text, opts));
+      // postcss-html names the whole file for a `<style>` block, and counts from its start. PostCSS
+      // reads this text for the place of a word, and sass-parser leaves it out.
+      const { document } = (opts ?? {}) as { document?: string };
+      if (document === undefined) return showDisableComments(root);
+      Object.assign(root.source!.input, { document });
+      return insertDisableComments(root);
     } catch (error) {
       throw toCssSyntaxError(error, opts?.from);
     }

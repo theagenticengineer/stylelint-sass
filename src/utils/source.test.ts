@@ -7,6 +7,7 @@ import {
   declarationText,
   headerText,
   importantMark,
+  isPlainCss,
   nodeText,
   rangeInNode,
   selectorText,
@@ -47,6 +48,13 @@ describe('nodeText', () => {
     const copy = decl!.clone();
     copy.source = undefined;
     expect(nodeText(copy)).toBe('');
+  });
+
+  it('reads a node that a rule took out of its tree', () => {
+    const rule = sass.parse('$a: 1px\n.b\n  top: 2px\n').nodes[1]! as unknown as Rule;
+    const child = rule.first!;
+    child.remove();
+    expect(nodeText(child)).toBe('top: 2px');
   });
 });
 
@@ -375,6 +383,18 @@ describe('commentRanges', () => {
     ['an escaped #{', `content: "\\#{'" // b`, ['// b']],
   ])('finds the comments beside %s', (_name, text, comments) => {
     expect(commentRanges(text).map(([start, end]) => text.slice(start, end))).toEqual(comments);
+  });
+});
+
+describe('isPlainCss', () => {
+  it.each([
+    ['css', true],
+    ['CSS', true],
+    ['scss', false],
+  ])('reads the language of a style block, here %s', (lang, expected) => {
+    const root = postcss.parse('.a { top: 0 }', { from: 'a.vue' });
+    Object.assign(root.source!, { lang });
+    expect(isPlainCss(root)).toBe(expected);
   });
 });
 

@@ -7,7 +7,7 @@ import type { AnyExpression, StringExpression } from 'sass-parser';
 import { argumentOf, callReader, type Arguments } from './calls.js';
 import { walkExpressions, withoutParentheses } from './expressions.js';
 import { loadedModules, type LoadedModules } from './modules.js';
-import { nodeText, withoutCommentText } from './source.js';
+import { nodeText, startOffset, withoutCommentText } from './source.js';
 
 /** One URL that a stylesheet loads. */
 export interface Load {
@@ -86,7 +86,7 @@ export function loadsOf(root: Root, escapes = false): Load[] {
   root.walkAtRules((node) => {
     const rule = node as LoadRule;
     const text = nodeText(node);
-    const from = node.source?.start?.offset ?? 0;
+    const from = startOffset(node);
 
     /**
      * Adds a URL. An escape can stand for any character, so it needs a caller that decodes it.

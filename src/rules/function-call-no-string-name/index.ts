@@ -17,7 +17,7 @@ import type { AnyExpression } from 'sass-parser';
 import stylelint from 'stylelint';
 import { argumentOf, callReader } from '../../utils/calls.js';
 import { isVariable, walkExpressions } from '../../utils/expressions.js';
-import { rangeInNode } from '../../utils/source.js';
+import { rangeInNode, startOffset } from '../../utils/source.js';
 import { assignmentsOf } from '../../utils/variable-values.js';
 
 const { createPlugin, utils } = stylelint;
@@ -86,7 +86,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
         const called = argumentOf(call.expression.arguments, 'function', 0);
         if (!called || !isString(called, node)) return;
         const { start, end } = called.source!;
-        const from = node.source!.start!.offset;
+        const from = startOffset(node);
         utils.report({
           message: messages.rejected(call.fullName),
           node,

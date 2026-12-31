@@ -61,6 +61,7 @@
     "lint-staged": "^16.4.0",
     "markdownlint-cli2": "^0.21.0",
     "postcss": "^8.5.35",
+    "postcss-html": "1.8.1",
     "prettier": "^3.8.1",
     "sass": "1.109.0",
     "sass-2": "npm:sass@2.3.0",

@@ -3,8 +3,9 @@ import { describe, it, expect } from 'vitest';
 import type { ChildNode, Comment } from 'postcss';
 import postcss from 'postcss';
 import stylelint from 'stylelint';
-import { Rule } from 'sass-parser';
+import { Rule, sass } from 'sass-parser';
 import customSyntax from '../syntax.js';
+import { insertDisableComments } from './disable-comments.js';
 
 const HEX = 'color-no-invalid-hex';
 const PATTERN = 'sass/dollar-variable-pattern';
@@ -635,5 +636,75 @@ describe('disable comments in a group of `//` lines', () => {
       'b',
       'decl',
     ]);
+  });
+});
+
+describe('insertDisableComments', () => {
+  /**
+   * Describes each node of a tree with the line of its start.
+   *
+   * @param code - The text of a block
+   * @returns One text for each node, with one dash for each level
+   */
+  const shape = (code: string): string[] => {
+    const nodes: string[] = [];
+    insertDisableComments(sass.parse(code)).walk((node) => {
+      let level = '';
+      for (let up = node.parent; up && up.type !== 'root'; up = up.parent) level += '-';
+      const { type, source } = node as unknown as postcss.ChildNode;
+      nodes.push(`${level}${type} ${source!.start!.line}`);
+    });
+    return nodes;
+  };
+
+  it('puts a comment after its statement, or first in the block of its header', () => {
+    expect(
+      shape('.a // stylelint-disable x\n  top: 0 // stylelint-enable x\n.b\n  top: 0\n'),
+    ).toEqual(['rule 1', '-comment 1', '-decl 2', '-comment 2', 'rule 3', '-decl 4']);
+  });
+
+  it('keeps a comment in the clause of its line', () => {
+    const code = '@if $a\n  $b: 0 // stylelint-disable-line\n@else\n  $b: 1\n';
+    expect(shape(code)).toEqual(['atrule 1', '-decl 2', '-comment 2', 'atrule 1', '-decl 4']);
+  });
+
+  it('gives each line of a group its own comment', () => {
+    expect(shape('// why\n// stylelint-disable x\n.a\n  top: 0\n')).toEqual([
+      'comment 1',
+      'comment 2',
+      'rule 3',
+      '-decl 4',
+    ]);
+  });
+
+  it('writes the space before a comment, which tells that it shares its line with code', () => {
+    const root = insertDisableComments(sass.parse('.a // stylelint-disable-line\n  top: 0\n'));
+    expect((root.first as unknown as postcss.Rule).first!.raws.before).toBe(' ');
+  });
+
+  it('keeps a group in the block that holds it, below a deeper block', () => {
+    const code = '.a\n  .b\n    top: 0\n  // why\n  // stylelint-disable-next-line x\n  left: 0\n';
+    expect(shape(code)).toEqual([
+      'rule 1',
+      '-rule 2',
+      '--decl 3',
+      '-comment 4',
+      '-comment 5',
+      '-decl 6',
+    ]);
+  });
+
+  it('puts a comment after a rule with no block, so the rule stays empty', () => {
+    const code = '.a // stylelint-disable-line x\n.b\n  top: 0\n';
+    expect(shape(code)).toEqual(['rule 1', 'comment 1', 'rule 2', '-decl 3']);
+  });
+
+  it('puts a comment in @charset first, because the tree leaves @charset out', () => {
+    const code = '@charset /* stylelint-disable x */ "utf-8"\n.a\n  top: 0\n';
+    expect(shape(code)).toEqual(['comment 1', 'rule 2', '-decl 3']);
+  });
+
+  it('leaves a tree with no command as it is', () => {
+    expect(shape('// a\n// b\n.a // c\n  top: 0\n')).toEqual(['comment 1', 'rule 3', '-decl 4']);
   });
 });

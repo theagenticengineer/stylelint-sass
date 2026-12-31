@@ -189,6 +189,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README shows the setup beside `stylelint-config-standard-scss` and
   `stylelint-config-recommended-scss`: one override for `.scss` files and one for `.sass` files. Both
   configs turn on rules of stylelint-scss that stop the run on valid `.sass` ([#240]).
+- The rules read the `<style>` blocks of a `.vue` or `.html` file by the text of the block, through
+  postcss-html. A valid block gets no false report, and a mistake gets the report of a file of its
+  own. `/syntax` reads `<style lang="sass">` with its disable comments. The README shows the setup,
+  with postcss-scss for `<style lang="scss">` ([#222]).
 - `sass/dollar-variable-no-missing-interpolation` reads each at-rule that Sass writes to the CSS as
   text, such as `@layer`, `@container`, `@property` and an unknown at-rule. It reports `$small` in
   `@container (width > $small)`, and in the parts of an `@import` that Sass writes as text, such as
@@ -463,6 +467,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#216]: https://github.com/theagenticengineer/stylelint-sass/issues/216
 [#219]: https://github.com/theagenticengineer/stylelint-sass/issues/219
 [#221]: https://github.com/theagenticengineer/stylelint-sass/issues/221
+[#222]: https://github.com/theagenticengineer/stylelint-sass/issues/222
 [#225]: https://github.com/theagenticengineer/stylelint-sass/issues/225
 [#229]: https://github.com/theagenticengineer/stylelint-sass/issues/229
 [#230]: https://github.com/theagenticengineer/stylelint-sass/issues/230

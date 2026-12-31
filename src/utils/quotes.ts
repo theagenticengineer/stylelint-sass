@@ -5,6 +5,7 @@ import type { Node, Root } from 'postcss';
 import type { AnyExpression, FunctionExpression } from 'sass-parser';
 import { callReader } from './calls.js';
 import { isVariable, walkExpressions } from './expressions.js';
+import { startOffset } from './source.js';
 import { assignmentsOf } from './variable-values.js';
 
 /** The name of one of the two functions. */
@@ -90,7 +91,7 @@ export function walkRedundantCalls(
       callback({
         node,
         name: namespace ? `${namespace}.${name}` : name,
-        index: expression.source!.start!.offset - node.source!.start!.offset,
+        index: expression.source!.start!.offset - startOffset(node),
       });
     });
   });

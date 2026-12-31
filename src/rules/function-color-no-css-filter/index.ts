@@ -18,7 +18,7 @@ import { callReader } from '../../utils/calls.js';
 import { CHANNEL_CALLS } from '../../utils/color-channels.js';
 import { filterReader } from '../../utils/color-filters.js';
 import { walkExpressions } from '../../utils/expressions.js';
-import { rangeInNode } from '../../utils/source.js';
+import { rangeInNode, startOffset } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -60,7 +60,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
         const advice = readFilter(call, node);
         // `sass/function-color-channel` reports `color.alpha()` and `color.opacity()`.
         if (!call || !advice || CHANNEL_CALLS.has(call.name)) return;
-        const index = expression.source!.start!.offset - node.source!.start!.offset;
+        const index = expression.source!.start!.offset - startOffset(node);
         utils.report({
           message: messages.rejected(call.fullName, advice),
           node,

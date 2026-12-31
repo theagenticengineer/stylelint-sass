@@ -20,7 +20,7 @@ import { isCssFunction } from '../../utils/css-functions.js';
 import { isVariable, walkExpressions } from '../../utils/expressions.js';
 import { loadedModules } from '../../utils/modules.js';
 import { rawText, rawValueText } from '../../utils/raw-text.js';
-import { headerText, nodeText, rangeInNode } from '../../utils/source.js';
+import { headerText, nodeText, rangeInNode, startOffset } from '../../utils/source.js';
 import { holdsQuotedString } from '../../utils/variable-values.js';
 
 const { createPlugin, utils } = stylelint;
@@ -201,7 +201,7 @@ function fullName(decl: Declaration): string {
 function stringItems(decl: Declaration): Found[] {
   const found: Found[] = [];
   const text = nodeText(decl);
-  const from = decl.source?.start?.offset ?? 0;
+  const from = startOffset(decl);
   walkExpressions(decl, (expression) => {
     if (isVariable(expression)) {
       const { variableName, namespace, source } = expression;

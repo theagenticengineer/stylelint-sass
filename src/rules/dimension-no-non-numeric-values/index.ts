@@ -26,7 +26,7 @@ import stylelint from 'stylelint';
 import { walkExpressions } from '../../utils/expressions.js';
 import { isOperation } from '../../utils/operators.js';
 import { rawText } from '../../utils/raw-text.js';
-import { nodeText, rangeInNode } from '../../utils/source.js';
+import { nodeText, rangeInNode, startOffset } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -149,7 +149,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
     root.walk((node) => {
       if (!holdsValues(node)) return;
       const text = nodeText(node);
-      const from = node.source!.start!.offset;
+      const from = startOffset(node);
       const report = (message: string, index: number, endIndex: number): void => {
         utils.report({
           message,

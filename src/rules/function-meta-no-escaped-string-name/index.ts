@@ -19,7 +19,7 @@ import stylelint from 'stylelint';
 import { argumentOf, callReader } from '../../utils/calls.js';
 import { walkExpressions, withoutParentheses } from '../../utils/expressions.js';
 import { configurationReader } from '../../utils/loads.js';
-import { rangeInNode } from '../../utils/source.js';
+import { rangeInNode, startOffset } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -182,7 +182,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
       const value = nameWithEscape(expression);
       if (value === null) return;
       const { start, end } = expression.source!;
-      const from = node.source!.start!.offset;
+      const from = startOffset(node);
       utils.report({
         message: messages.rejected(caller, repairOf(value, named, functionName)),
         node,

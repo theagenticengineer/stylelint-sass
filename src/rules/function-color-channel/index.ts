@@ -19,7 +19,7 @@ import { callReader } from '../../utils/calls.js';
 import { CHANNEL_CALLS } from '../../utils/color-channels.js';
 import { filterReader } from '../../utils/color-filters.js';
 import { walkExpressions } from '../../utils/expressions.js';
-import { rangeInNode } from '../../utils/source.js';
+import { rangeInNode, startOffset } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -60,7 +60,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
         const call = readCall(expression);
         const replacement = call?.module === 'color' && CHANNEL_CALLS.get(call.name);
         if (!replacement) return;
-        const index = expression.source!.start!.offset - node.source!.start!.offset;
+        const index = expression.source!.start!.offset - startOffset(node);
         utils.report({
           message: messages.rejected(
             call.fullName,

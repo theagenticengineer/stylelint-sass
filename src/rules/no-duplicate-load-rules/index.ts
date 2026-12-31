@@ -21,7 +21,7 @@ import type { AtRule, Node, Root } from 'postcss';
 import stylelint from 'stylelint';
 import { loadsOf } from '../../utils/loads.js';
 import { unescapeIdentifier } from '../../utils/patterns.js';
-import { nodeText, rangeInNode, withoutCommentText } from '../../utils/source.js';
+import { nodeText, rangeInNode, startOffset, withoutCommentText } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -123,7 +123,7 @@ function cssFilesOf(node: ImportRule): LoadedUrl[] {
     const [whole, before, written, queries] = plain;
     return [fileAt(before!.length, whole.length, written!, queries!)];
   }
-  const from = node.source!.start!.offset;
+  const from = startOffset(node);
   return node.imports.nodes
     .filter(({ sassType }) => sassType === 'static-import')
     .map(({ source, staticUrl, modifiers }) =>
