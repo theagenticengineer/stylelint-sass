@@ -2,7 +2,7 @@
 
 Enforce a naming pattern for mixin names in `@mixin` declarations. Default enforces `kebab-case`.
 
-**Default**: `/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
+**Default**: `/^[-_]?[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
 **Fixable**: No
 
 ## Why?
@@ -23,9 +23,32 @@ and `@mixin flex-center` are checked by this rule.
 
 ```json
 {
-  "sass/at-mixin-pattern": ["/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/"]
+  "sass/at-mixin-pattern": ["/^[-_]?[a-z][a-z0-9]*(-[a-z0-9]+)*$/"]
 }
 ```
+
+`true` selects the default pattern:
+
+```json
+{
+  "sass/at-mixin-pattern": true
+}
+```
+
+## Private members
+
+Sass reads one leading `-` or `_` as the mark of a private member: `@use` hides the member from
+other files. The default pattern accepts that prefix, so `=-box` and `@mixin _box` pass:
+
+```sass
+=-box
+  top: 0
+
+@mixin _box
+  top: 0
+```
+
+Two leading prefixes, such as `--name`, are reported.
 
 ## Options
 

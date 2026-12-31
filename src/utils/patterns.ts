@@ -88,3 +88,18 @@ export function unescapeIdentifier(name: string): string {
     return String.fromCodePoint(valid ? codePoint : 0xfffd);
   });
 }
+
+/**
+ * The naming pattern of variables, mixins, placeholders and functions: kebab-case, with one
+ * leading `-` or `_`. Sass reads that prefix as the mark of a private module member.
+ *
+ * The four pattern rules use it as their default, and `recommended` sets it on each of them.
+ *
+ * @example
+ * ```ts
+ * PRIVATE_OR_PUBLIC_KEBAB_CASE.test('font-size'); // true
+ * PRIVATE_OR_PUBLIC_KEBAB_CASE.test('-gap');      // true
+ * PRIVATE_OR_PUBLIC_KEBAB_CASE.test('fontSize');  // false
+ * ```
+ */
+export const PRIVATE_OR_PUBLIC_KEBAB_CASE = /^[-_]?[a-z][a-z0-9]*(-[a-z0-9]+)*$/;

@@ -1,4 +1,5 @@
 import stylelint from 'stylelint';
+import { PRIVATE_OR_PUBLIC_KEBAB_CASE } from './utils/patterns.js';
 
 /**
  * Core rules newer than stylelint 17.8.0, the floor of the peer range. The recommended config
@@ -64,6 +65,8 @@ export default {
     'shorthand-property-no-redundant-values': NO_FIX,
     'length-zero-no-unit': NO_FIX,
     'selector-no-deprecated': NO_FIX,
+    // stylelint-config-recommended-scss turns on the scss counterpart. It reports `//` and `/* */`.
+    'comment-no-empty': true,
     // Off: CSS does not define user-defined Sass functions such as `double()`, so the rule
     // reports them. sass/no-global-function-names covers the global Sass built-ins.
     'function-no-unknown': null,
@@ -73,7 +76,8 @@ export default {
     // 'declaration-block-no-duplicate-properties': true,
     // 'declaration-no-important': true,
 
-    // Removed in Stylelint 16 (use Prettier instead):
+    // Removed in Stylelint 16, with the other formatting rules. Prettier formats SCSS and Less,
+    // and has no parser for the indented syntax, so no tool takes their place on `.sass`:
     // 'no-eol-whitespace': true,
     // 'no-missing-end-of-source-newline': true,
 
@@ -81,10 +85,10 @@ export default {
     'sass/no-debug': true,
     'sass/no-warn': true,
     'sass/no-import': true,
-    'sass/dollar-variable-pattern': [/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/],
-    'sass/at-mixin-pattern': [/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/],
-    'sass/percent-placeholder-pattern': [/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/],
-    'sass/at-function-pattern': [/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/],
+    'sass/dollar-variable-pattern': [PRIVATE_OR_PUBLIC_KEBAB_CASE],
+    'sass/at-mixin-pattern': [PRIVATE_OR_PUBLIC_KEBAB_CASE],
+    'sass/percent-placeholder-pattern': [PRIVATE_OR_PUBLIC_KEBAB_CASE],
+    'sass/at-function-pattern': [PRIVATE_OR_PUBLIC_KEBAB_CASE],
     'sass/at-extend-no-missing-placeholder': true,
     'sass/extends-before-declarations': true,
     'sass/mixins-before-declarations': true,

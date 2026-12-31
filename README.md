@@ -173,6 +173,7 @@ at its default, and these core Stylelint rules:
 - `at-rule-no-unknown`, with the Sass at-rules in `ignoreAtRules`
 - `block-no-empty`
 - `color-no-invalid-hex`
+- `comment-no-empty`
 - `length-zero-no-unit`
 - `max-nesting-depth: 3`
 - `no-descending-specificity`
@@ -184,6 +185,9 @@ at its default, and these core Stylelint rules:
 It turns `function-no-unknown` off. Core rules newer than Stylelint 17.8 join only when the
 installed Stylelint ships them, because a config that names an unknown rule makes Stylelint report
 `Unknown rule` in every file.
+
+The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
+prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.
 
 ## Core rules on `.sass`
 
@@ -231,6 +235,10 @@ text:
   - Stylelint as a PostCSS plugin with `fix: true` loses the reports of a fixable rule that has
     no `disableFix: true`: the rule changes the tree in place of the report, and the changed tree
     is never written.
+- `comment-no-empty` reads a block of `//` lines by its line endings. With LF line endings,
+  sass-parser joins the lines into one comment, so a blank `//` line inside the block passes.
+  With CRLF line endings, each line is a comment of its own, and the blank `//` line is reported
+  as an empty comment.
 - A Sass syntax error is reported as a `CssSyntaxError` problem in its file, and the other files
   of the run are still linted.
 

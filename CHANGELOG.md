@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `recommended` accepts private members. The patterns of `sass/dollar-variable-pattern`,
+  `sass/at-mixin-pattern`, `sass/percent-placeholder-pattern` and `sass/at-function-pattern` take
+  one leading `-` or `_`, which Sass reads as the mark of a private module member: `$-gap`,
+  `%_base`, `=-box`, `@function _double` ([#179]).
+- The four pattern rules take the option `true`, which selects that default pattern. An empty
+  string is an invalid option ([#179]).
+- `recommended` turns on the core rule `comment-no-empty`, which reports an empty `//` comment
+  and an empty `/* */` comment ([#179]).
 - `stylelint --fix` now stops with a clear error on a `.sass` file, and the `.sass` file stays
   as it is. Before, every `.sass` file of the run was rewritten as SCSS, because sass-parser
   writes every node as SCSS. In a run that mixes `.css` and `.sass` files, the `.css` files are
@@ -221,3 +229,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#158]: https://github.com/theagenticengineer/stylelint-sass/issues/158
 [#166]: https://github.com/theagenticengineer/stylelint-sass/issues/166
 [#175]: https://github.com/theagenticengineer/stylelint-sass/issues/175
+[#179]: https://github.com/theagenticengineer/stylelint-sass/issues/179
