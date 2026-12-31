@@ -1389,6 +1389,15 @@
         }
       ]
     },
+    "sass/function-if-no-legacy-syntax": {
+      "purpose": "Disallow the old syntax of `if()`, with commas between the arguments.",
+      "proof": [
+        {
+          "file": "u-function-if-no-legacy-syntax.sass",
+          "lines": [3]
+        }
+      ]
+    },
     "sass/function-meta-no-escaped-string-name": {
       "purpose": "Disallow a string that needs an escape as a name in a function of `sass:meta`.",
       "proof": [

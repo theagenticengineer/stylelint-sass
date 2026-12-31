@@ -84,6 +84,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/function-no-list-slash` reports `list.slash()`, which Dart Sass 2 deprecates:
   `$row / $column` makes the same list there. It is opt-in, because Dart Sass 1 divides at that slash.
   Turn it on in a project that compiles with Dart Sass 2 alone ([#213]).
+- `sass/function-if-no-legacy-syntax` reports the old syntax of `if()`, such as `if($a, 1px, 2px)`.
+  Dart Sass 1.95.0 and later warn there. Write `if(sass($a): 1px; else: 2px)`, which needs Dart Sass
+  1.95.0. `recommended` turns it on: set the rule to `null` for an older version ([#229]).
 
 ### Changed
 
@@ -443,3 +446,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#216]: https://github.com/theagenticengineer/stylelint-sass/issues/216
 [#219]: https://github.com/theagenticengineer/stylelint-sass/issues/219
 [#221]: https://github.com/theagenticengineer/stylelint-sass/issues/221
+[#229]: https://github.com/theagenticengineer/stylelint-sass/issues/229

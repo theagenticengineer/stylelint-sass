@@ -1,0 +1,5 @@
+$a: true
+.a
+  top: if($a, 1px, 2px)
+.b
+  top: if(sass($a): 1px; else: 2px)

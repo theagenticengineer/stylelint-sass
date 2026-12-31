@@ -143,5 +143,6 @@ export default {
     'sass/function-call-no-string-name': true,
     'sass/selector-no-bogus-combinators': true,
     'sass/function-meta-no-escaped-string-name': true,
+    'sass/function-if-no-legacy-syntax': true,
   },
 };
