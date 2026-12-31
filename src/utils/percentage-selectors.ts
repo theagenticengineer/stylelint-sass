@@ -18,8 +18,11 @@ const PERCENTAGE = /^\+?(?:\d+(?:\.\d*)?|\.\d*)(?:e[+-]?\d+)?%$/i;
 /** A selector that starts as a number, valid or not. */
 const NUMERIC = /^[+-]?[\d.].*%$/;
 
-/** The literal parts that can stand around an interpolation in a percentage, as in `1#{$p}.5%`. */
-const NUMBER_PART = /^[\d.e+]*%?$/i;
+/**
+ * The literal parts that can stand around an interpolation in a percentage, as in `1#{$p}.5%`. A
+ * minus sign stands in an exponent only, as in `#{$p}e-1%`.
+ */
+const NUMBER_PART = /^(?:[\d.+]|e-?)*%?$/i;
 
 /** The whitespace of Sass. Any other space, such as U+00A0, belongs to an identifier. */
 const WHITESPACE = /[ \t\n\r\f]/;
