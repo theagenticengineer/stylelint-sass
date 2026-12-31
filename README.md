@@ -181,6 +181,7 @@ npx stylelint "src/**/*.sass"
 | [`sass/load-no-private-configuration`](docs/rules/load-no-private-configuration.md)                                               | `true`       | Module System  |
 | [`sass/function-call-no-string-name`](docs/rules/function-call-no-string-name.md)                                                 | `true`       | Modern Sass    |
 | [`sass/selector-no-bogus-combinators`](docs/rules/selector-no-bogus-combinators.md)                                               | `true`       | Modern Sass    |
+| [`sass/function-meta-no-escaped-string-name`](docs/rules/function-meta-no-escaped-string-name.md)                                 | `true`       | Modern Sass    |
 
 <!-- markdownlint-enable MD013 -->
 

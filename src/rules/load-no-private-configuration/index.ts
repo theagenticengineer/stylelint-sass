@@ -12,13 +12,10 @@
  * @use "theme" with ($gap: 8px)
  * ```
  */
-import type { AtRule, Node } from 'postcss';
-import type { AnyExpression, ForwardRule, IncludeRule, UseRule } from 'sass-parser';
+import type { Node } from 'postcss';
+import type { ForwardRule, UseRule } from 'sass-parser';
 import stylelint from 'stylelint';
-import { argumentOf, callReader } from '../../utils/calls.js';
-import { withoutParentheses, walkExpressions } from '../../utils/expressions.js';
-import { isLoadCss } from '../../utils/loads.js';
-import { loadedModules } from '../../utils/modules.js';
+import { configurationReader } from '../../utils/loads.js';
 import { nodeText, rangeInNode } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
@@ -56,9 +53,6 @@ const ruleFunction: stylelint.Rule = (primary) => {
     const validOptions = utils.validateOptions(result, ruleName, { actual: primary });
     if (!validOptions) return;
 
-    const modules = loadedModules(root);
-    const readCall = callReader(root);
-
     /**
      * Reports a private name.
      *
@@ -78,40 +72,20 @@ const ruleFunction: stylelint.Rule = (primary) => {
       });
     };
 
-    /**
-     * Reads the keys of the map that `load-css()` or `load()` gives to a module.
-     *
-     * @param node - The statement that holds the map
-     * @param argument - The argument `$with`
-     */
-    const checkMap = (node: Node, argument: AnyExpression | undefined): void => {
-      const map = argument && withoutParentheses(argument);
-      if (map?.sassType !== 'map') return;
-      const from = node.source!.start!.offset;
-      for (const entry of map.nodes) {
-        const key = withoutParentheses(entry.key);
-        const name = key.sassType === 'string' ? key.text.asPlain : null;
-        if (name === null) continue;
-        const { start, end } = key.source!;
-        const index = start!.offset - from;
-        check(node, index, nodeText(node).slice(index, end!.offset - from), name);
-      }
-    };
-
+    const readConfiguration = configurationReader(root);
     root.walk((node) => {
       const { configuration } = node as object as Partial<UseRule | ForwardRule>;
       for (const { source } of configuration?.variables() ?? []) {
         const index = source!.start!.offset - node.source!.start!.offset;
         check(node, index, /^\$[^\s:/]+/.exec(nodeText(node).slice(index))![0]);
       }
-      if (node.type === 'atrule' && isLoadCss(node as AtRule, modules)) {
-        checkMap(node, argumentOf((node as object as IncludeRule).arguments, 'with', 1));
+      for (const { key } of readConfiguration(node)) {
+        const name = key.sassType === 'string' ? key.text.asPlain : null;
+        if (name === null) continue;
+        const from = node.source!.start!.offset;
+        const index = key.source!.start!.offset - from;
+        check(node, index, nodeText(node).slice(index, key.source!.end!.offset - from), name);
       }
-      walkExpressions(node, (expression) => {
-        const call = readCall(expression);
-        if (call?.name !== 'load') return;
-        checkMap(node, argumentOf(call.expression.arguments, 'with', 1));
-      });
     });
   };
 };

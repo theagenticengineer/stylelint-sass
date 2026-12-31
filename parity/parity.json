@@ -1562,6 +1562,19 @@
       ]
     },
     {
+      "name": "sass/function-meta-no-escaped-string-name",
+      "purpose": "Disallow a string that needs an escape as a name in a function of `sass:meta`.",
+      "state": "covered",
+      "by": "sass/function-meta-no-escaped-string-name",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-function-meta-no-escaped-string-name.sass",
+          "reported": ["4:sass/function-meta-no-escaped-string-name"]
+        }
+      ]
+    },
+    {
       "name": "sass/load-no-private-configuration",
       "purpose": "Disallow a private variable in the configuration of a module.",
       "state": "covered",

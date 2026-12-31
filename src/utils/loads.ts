@@ -2,9 +2,10 @@
  * The files that a stylesheet loads: `@use`, `@forward`, `@import` of a Sass file, and
  * `meta.load-css()`.
  */
-import type { AtRule, Root } from 'postcss';
-import type { StringExpression } from 'sass-parser';
-import { argumentOf, type Arguments } from './calls.js';
+import type { AtRule, Node, Root } from 'postcss';
+import type { AnyExpression, StringExpression } from 'sass-parser';
+import { argumentOf, callReader, type Arguments } from './calls.js';
+import { walkExpressions, withoutParentheses } from './expressions.js';
 import { loadedModules, type LoadedModules } from './modules.js';
 import { nodeText, withoutCommentText } from './source.js';
 
@@ -116,6 +117,50 @@ export function loadsOf(root: Root, escapes = false): Load[] {
     }
   });
   return loads;
+}
+
+/** A key of the map that configures a module. */
+export interface ConfigurationKey {
+  /** The mixin or the function that loads the module, as the author wrote it: `meta.load-css`. */
+  caller: string;
+  /** The key, without the parentheses around it. */
+  key: AnyExpression;
+}
+
+/**
+ * Prepares the reading of the maps that configure a module: the argument `$with` of
+ * `meta.load-css()` and of `meta.load()`. A map in a variable stays out.
+ *
+ * @param root - The root of the sass-parser tree
+ * @returns A function that lists the keys in one statement
+ *
+ * @example
+ * ```ts
+ * // +meta.load-css("card", $with: ("gap": 8px))
+ * configurationReader(root)(rule); // [{ caller: 'meta.load-css', key }]
+ * ```
+ */
+export function configurationReader(root: Root): (node: Node) => ConfigurationKey[] {
+  const modules = loadedModules(root);
+  const readCall = callReader(root);
+  return (node) => {
+    const keys: ConfigurationKey[] = [];
+    const add = (caller: string, args: Arguments | undefined): void => {
+      const argument = argumentOf(args, 'with', 1);
+      const map = argument && withoutParentheses(argument);
+      if (map?.sassType !== 'map') return;
+      keys.push(...map.nodes.map(({ key }) => ({ caller, key: withoutParentheses(key) })));
+    };
+    const rule = node as LoadRule;
+    if (node.type === 'atrule' && isLoadCss(rule, modules)) {
+      add(rule.namespace ? `${rule.namespace}.load-css` : 'load-css', rule.arguments);
+    }
+    walkExpressions(node, (expression) => {
+      const call = readCall(expression);
+      if (call?.name === 'load') add(call.fullName, call.expression.arguments);
+    });
+    return keys;
+  };
 }
 
 /**
