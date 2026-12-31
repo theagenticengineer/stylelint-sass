@@ -1,7 +1,7 @@
 /**
  * The modules that a file loads with `@use`, and the functions that Sass defines.
  */
-import type { Root } from 'postcss';
+import type { AtRule, Root } from 'postcss';
 import type { UseRule } from 'sass-parser';
 
 /** The functions of each `sass:` module, by the name of the module. */
@@ -175,4 +175,28 @@ export function isGlobalFunction(name: string, modules: LoadedModules): boolean 
       (url) => url.startsWith('sass:') && MODULE_FUNCTIONS.get(url.slice(5))?.has(written),
     )
   );
+}
+
+/**
+ * Tells whether a file loads members with no namespace from a file that a rule cannot read.
+ *
+ * @param root - The root of the sass-parser tree
+ * @param modules - The modules of the file
+ * @returns `true` for `as *` on a module of a project, and for `@import` of a Sass file
+ *
+ * @example
+ * ```ts
+ * // @use "helpers" as *
+ * hasForeignMembers(root, loadedModules(root)); // true
+ * ```
+ */
+export function hasForeignMembers(root: Root, { unnamespaced }: LoadedModules): boolean {
+  if (unnamespaced.some((url) => !url.startsWith('sass:'))) return true;
+  let found = false;
+  root.walkAtRules('import', (atRule) => {
+    const { imports } = atRule as AtRule & { imports?: { nodes: { sassType: string }[] } };
+    // `@import "a.css"` and `@import url(a)` are CSS.
+    if (imports?.nodes.some(({ sassType }) => sassType === 'dynamic-import')) found = true;
+  });
+  return found;
 }
