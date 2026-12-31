@@ -9,43 +9,35 @@ Disallow use of global Sass function names that have been moved to built-in modu
 
 ## Why?
 
-Sass historically provided dozens of built-in functions — `darken()`, `map-get()`, `str-length()`,
-etc. — available globally without any import. Since Dart Sass 1.80, `@import` is deprecated and
-these functions have been reorganized into namespaced modules (`sass:color`, `sass:map`,
-`sass:math`, etc.) accessed via `@use`.
+Dart Sass deprecates the global functions since 1.80. Each one lives in a module that `@use` loads:
+`sass:color`, `sass:map`, `sass:math` and others. The name of the module shows the reader that the
+function belongs to Sass.
 
-The global names still work but are deprecated. Using them creates two problems:
+Dart Sass 2 treats them in two ways:
 
-- **Migration debt** — global functions will eventually be removed, so code using them will break in
-  a future Sass release.
-- **Ambiguity** — some global names overlap with CSS-native functions. For example, both Sass and
-  CSS define `min()` and `max()`. The namespaced `math.min()` makes it unambiguous that you intend
-  the Sass version.
+- It removed the global functions that read or change one channel of a color, and `feature-exists()`.
+  The call goes to the CSS as text, with no error and no warning: `color: darken($brand, 10%)` gives
+  `color: darken(#036, 10%)`. They are `red()`, `green()`, `blue()`, `hue()`, `saturation()`,
+  `lightness()`, `adjust-hue()`, `saturate()`, `desaturate()`, `lighten()`, `darken()`,
+  `opacify()`, `fade-in()`, `transparentize()` and `fade-out()`.
+- It runs the others, such as `percentage()` and `map-get()`, with a warning. Dart Sass 3 removes
+  them.
 
-```sass
-// Global — deprecated
-.btn
-  background: darken($primary, 10%)
-  color: mix($white, $primary, 80%)
+The message names the replacement. Dart Sass 2 runs each one with no warning:
 
-$keys: map-get($theme, colors)
-```
-
-```sass
-// Namespaced — recommended
-@use "sass:color"
-@use "sass:map"
-
-.btn
-  background: color.adjust($primary, $lightness: -10%)
-  color: color.mix($white, $primary, $weight: 80%)
-
-$keys: map.get($theme, colors)
-```
-
-This rule flags calls to deprecated global Sass functions and recommends their namespaced
-replacements. CSS-native functions like `min()`, `max()`, `round()`, `invert()`, and `grayscale()`
-are intentionally excluded to prevent false positives on valid CSS.
+- `map-get()` is `map.get()`, `percentage()` is `math.percentage()`, and so on.
+- `darken()`, `lighten()`, `saturate()`, `desaturate()`, `fade-in()`, `opacify()`, `fade-out()` and
+  `transparentize()` have two replacements. `color.scale()` moves a channel by a part of the way to
+  its end, so the result differs. `color.adjust()` gives the same color while the channel stays
+  inside its range. Past the end, `darken($c, 90%)` stops at black, and
+  `color.adjust($c, $lightness: -90%)` goes on to a negative lightness.
+- `red()`, `green()`, `blue()`, `hue()`, `saturation()`, `lightness()`, `alpha()` and `opacity()`
+  are `color.channel()`, with the name of the channel.
+- `red()`, `green()` and `blue()` round to a whole number, and `color.channel()` gives the exact
+  value, such as `53.13`. Where you need a whole number, write
+  `math.round(color.channel($c, "red", $space: rgb))`.
+- `feature-exists()` has no replacement. `meta.feature-exists()` is an error in Dart Sass 2, so the
+  rule reports it too.
 
 ## Configuration
 
@@ -55,45 +47,75 @@ are intentionally excluded to prevent false positives on valid CSS.
 }
 ```
 
+## What the rule reads
+
+Each call with no namespace in a Sass expression: a value, a variable, a condition, a `@return`, an
+argument, a default and `#{}`. The report names the function.
+
+CSS has some of the names too. The rule reports these calls when Sass runs its own function:
+
+- `alpha($color)`. `alpha(opacity=50)` is a filter of Internet Explorer.
+- `saturate($color, 10%)` and `invert($color, 10%)`, with two arguments.
+- `invert()`, `grayscale()` and `opacity()` on a color, or on a variable of the file that holds a
+  color. A color is a name, a hex color, `rgb()`, `rgba()`, `hsl()`, `hsla()` or `hwb()`.
+
+## What the rule skips
+
+- `min()`, `max()`, `round()` and `abs()`, which CSS has. See the known limits.
+- The CSS filters `invert(50%)`, `grayscale(1)`, `opacity(50%)` and `saturate(140%)`.
+- A function of the file with the name of a global function.
+- A function that `@use "sass:math" as *` loads.
+- The text of a string, of a comment and of a custom property.
+
+## Known limits
+
+- Sass runs its own `round()`, `abs()`, `min()` or `max()` for some arguments and gives a warning,
+  such as `round(7px)` and `max(-$a, 1px)`. The rule is silent there
+  ([#162](https://github.com/theagenticengineer/stylelint-sass/issues/162)).
+- `invert($color)`, `grayscale($color)` and `opacity($color)` get no report when `$color` is a
+  parameter, a variable of another file or the result of a function. The value can be a number.
+- A file that `@import` or `as *` loads can define a function with the name of a global one. The
+  rule reads one file, and reports the call.
+
 ## BAD
 
 ```sass
-// Global adjust-color — should use color.adjust()
+// Global adjust-color: use color.adjust()
 .link
   color: adjust-color($primary, $lightness: -10%)
 ```
 
 ```sass
-// Global darken — should use color.adjust()
+// Global darken: use color.scale() or color.adjust()
 .btn
   background: darken($primary, 10%)
 ```
 
 ```sass
-// Global lighten — should use color.adjust()
+// Global lighten: use color.scale() or color.adjust()
 .surface
   background: lighten($gray, 20%)
 ```
 
 ```sass
-// Global mix — should use color.mix()
+// Global mix: use color.mix()
 .blend
   color: mix($black, $primary, 50%)
 ```
 
 ```sass
-// Global map-get — should use map.get()
+// Global map-get: use map.get()
 .theme
   color: map-get($colors, primary)
 ```
 
 ```sass
-// Global str-index — should use string.index()
+// Global str-index: use string.index()
 $pos: str-index("helvetica", "vet")
 ```
 
 ```sass
-// Global unitless — should use math.is-unitless()
+// Global unitless: use math.is-unitless()
 @function to-rem($val)
   @if unitless($val)
     @return $val * 1px
@@ -101,9 +123,14 @@ $pos: str-index("helvetica", "vet")
 ```
 
 ```sass
-// Global percentage — should use math.percentage()
+// Global percentage: use math.percentage()
 .col-half
   width: percentage(0.5)
+```
+
+```sass
+// Global red: use color.channel()
+$red: red($primary)
 ```
 
 ## GOOD

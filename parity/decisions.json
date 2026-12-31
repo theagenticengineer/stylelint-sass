@@ -645,48 +645,37 @@
       "rank": 12
     },
     "function-color-channel": {
-      "state": "partial",
+      "state": "covered",
       "purpose": "Encourage the use of the color.channel function over related deprecated color functions.",
-      "by": "sass/no-global-function-names",
-      "reason": "Reports global red, green, blue, hue, saturation and lightness, and misses blackness, alpha, opacity, whiteness and every color.* module call.",
+      "by": "sass/function-color-channel",
+      "reason": "Reports the ten functions of `sass:color` that read one channel, also under an alias and `as *`. Dart Sass 2 stops at eight of them, and warns on `color.alpha()` and `color.opacity()`. `sass/no-global-function-names` reports the global forms and names `color.channel()` too, so one call gets one report.",
+      "issue": 161,
       "proof": [
         {
           "file": "function-color-channel.sass",
-          "lines": [5, 8]
+          "lines": [6, 7]
         },
-        {
-          "file": "x-function-color-channel.sass",
-          "lines": [2, 3, 4, 5, 6, 7]
-        }
-      ],
-      "gaps": [
         {
           "file": "x-function-color-channel-module.sass",
           "lines": [3, 4, 5]
         },
         {
-          "file": "function-color-channel.sass",
-          "lines": [4, 6, 7]
-        },
-        {
           "file": "x-function-color-channel.sass",
-          "lines": [8, 9, 10, 11]
+          "lines": []
         }
       ],
       "scss_on_sass": "crashes"
     },
     "function-color-relative": {
-      "state": "partial",
+      "state": "covered",
       "purpose": "Encourage the use of the scale-color function over regular color functions.",
       "by": "sass/no-global-function-names",
-      "reason": "Reports darken, lighten, desaturate, fade-in, fade-out, opacify and transparentize, and misses saturate; its advice names another replacement than scale-color (see issue 161).",
+      "reason": "Reports the eight functions, in each Sass expression, and names `color.scale()` first. `saturate()` with one argument is the CSS filter, and stays accepted.",
       "proof": [
         {
           "file": "function-color-relative.sass",
-          "lines": [3, 4, 6, 7, 8, 9, 10]
-        }
-      ],
-      "gaps": [
+          "lines": [3, 4, 5, 6, 7, 8, 9, 10]
+        },
         {
           "file": "x-function-color-relative-saturate.sass",
           "lines": [3]
@@ -934,10 +923,10 @@
       }
     },
     "no-global-function-names": {
-      "state": "partial",
+      "state": "covered",
       "purpose": "Disallows the use of global function names, as these global functions are now located inside built-in Sass modules.",
       "by": "sass/no-global-function-names",
-      "reason": "A comparison over 69 global names gives 66 reported by sass and 68 by scss; sass misses abs and keywords.",
+      "reason": "Reports the global functions that Dart Sass deprecates, without the four that CSS has too: `abs()`, `min()`, `max()` and `round()`. Sass warns on them for some arguments, such as `round(26px)`, and issue 162 tracks these. The counterpart reports `abs()` alone of the four.",
       "proof": [
         {
           "file": "no-global-function-names.sass",
@@ -946,16 +935,14 @@
         {
           "file": "x-no-global-function-names.sass",
           "lines": [3, 6, 12, 13]
-        }
-      ],
-      "gaps": [
+        },
         {
           "file": "x-no-global-function-names-keywords.sass",
           "lines": [3]
         },
         {
           "file": "x-no-global-function-names-abs.sass",
-          "lines": [1]
+          "lines": []
         }
       ],
       "scss_on_sass": "reports"

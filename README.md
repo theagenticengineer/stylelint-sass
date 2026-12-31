@@ -174,6 +174,7 @@ npx stylelint "src/**/*.sass"
 | [`sass/operator-no-newline-before`](docs/rules/operator-no-newline-before.md)                                                     | `true`       | Best Practices |
 | [`sass/function-quote-no-quoted-strings-inside`](docs/rules/function-quote-no-quoted-strings-inside.md)                           | `true`       | Best Practices |
 | [`sass/function-unquote-no-unquoted-strings-inside`](docs/rules/function-unquote-no-unquoted-strings-inside.md)                   | `true`       | Best Practices |
+| [`sass/function-color-channel`](docs/rules/function-color-channel.md)                                                             | `true`       | Modern Sass    |
 
 <!-- markdownlint-enable MD013 -->
 

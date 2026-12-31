@@ -1,37 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
 import stylelint from 'stylelint';
 import customSyntax from '../syntax.js';
 import plugin from '../index.js';
 import recommended from '../recommended.js';
+import { compile, sass1, sass2 } from './dart-sass.js';
 
-const root = resolve(import.meta.dirname, '../..');
-
-/** A Dart Sass version as the JS API exposes it. */
-interface SassVersion {
-  major: number;
-  minor: number;
-  patch: number;
-}
-
-/** A deprecation as the JS API exposes it. */
-interface Deprecation {
-  id: string;
-  status: string;
-  deprecatedIn: SassVersion | null;
-}
-
-/** The Dart Sass that sass-parser depends on. */
-const sass = createRequire(createRequire(join(root, 'package.json')).resolve('sass-parser'))(
-  'sass',
-) as {
-  deprecations: Record<string, Deprecation> & {
-    dartSass2?: { include: SassVersion; exclude: Deprecation[] };
-  };
-};
-
-/** How the plugin meets one Dart Sass 2 fatal deprecation. */
+/** How the plugin meets one deprecation that Dart Sass 2 ended. */
 type Coverage =
   | { rule: string }
   | { parser: string }
@@ -40,15 +14,16 @@ type Coverage =
   | { outOfScope: string };
 
 /**
- * Every deprecation Dart Sass 2.0.0 makes fatal, mapped to what reports it. `rule` names a rule
+ * Every deprecation that Dart Sass 2 ended, mapped to what reports it. `rule` names a rule
  * in `recommended`, `parser` a source that sass-parser rejects, `coreRule` a core rule outside
  * `recommended`, `gap` the issue that tracks a missing rule, and `outOfScope` why no lint rule
  * can see it.
  */
 const COVERAGE: Record<string, Coverage> = {
   'adjacent-compounds': { rule: 'sass/selector-no-adjacent-compounds' },
-  'color-functions': { rule: 'sass/no-global-function-names' },
+  'color-functions': { rule: 'sass/function-color-channel' },
   elseif: { rule: 'at-rule-no-unknown' },
+  'feature-exists': { rule: 'sass/no-global-function-names' },
   'function-name': { rule: 'sass/at-function-pattern' },
   'strict-unary': { rule: 'sass/operator-no-unspaced' },
   'misplaced-rest': { parser: '`@mixin m($args..., $b)` is a CssSyntaxError' },
@@ -60,69 +35,104 @@ const COVERAGE: Record<string, Coverage> = {
   'new-global': { gap: '#162' },
   'with-private': { gap: '#162' },
   'slash-div': { gap: '#160' },
-  'color-4-api': { gap: '#161' },
-  'feature-exists': { gap: '#161' },
   'function-units': { outOfScope: 'units of runtime values reach built-in functions' },
   'relative-canonical': { outOfScope: 'importer API' },
   'fs-importer-cwd': { outOfScope: 'load-path configuration' },
+  'color-4-api': { outOfScope: 'the color classes of the JavaScript API' },
   'null-alpha': { outOfScope: 'JavaScript API' },
   'legacy-js-api': { outOfScope: 'JavaScript API' },
   'compile-string-relative-url': { outOfScope: 'JavaScript API' },
 };
 
 /**
- * Compares two Dart Sass versions.
+ * Names what reports a deprecation.
  *
- * @param a - The first version
- * @param b - The second version
- * @returns `true` when `a` is `b` or older
+ * @param id - The id of the deprecation
+ * @returns The first key of its entry, such as `rule` or `gap`
  */
-function atMost(a: SassVersion, b: SassVersion): boolean {
-  return a.major !== b.major
-    ? a.major < b.major
-    : a.minor !== b.minor
-      ? a.minor < b.minor
-      : a.patch <= b.patch;
+const kindOf = (id: string): string => Object.keys(COVERAGE[id]!)[0]!;
+
+/** A stylesheet with a deprecated form, and what Dart Sass 2 makes of it. */
+interface Sample {
+  /** The stylesheet. */
+  code: string;
+  /** `error` when Dart Sass 2 stops, or a part of the CSS that it writes with no warning. */
+  dartSass2: 'error' | { css: string };
 }
 
-/** A source that triggers each deprecation that `recommended` or the parser reports. */
-const SAMPLES: Record<string, string> = {
-  'adjacent-compounds': '[class]a\n  color: $c\n',
-  'color-functions': '.a\n  color: darken($c, 5%)\n',
-  elseif: '@if $a\n  .x\n    y: z\n@elseif $b\n  .x\n    y: w\n',
-  'function-name': '@function URL($x)\n  @return $x\n',
-  'strict-unary': '.a\n  margin: $a -$b\n',
-  'misplaced-rest': '@mixin m($args..., $b)\n  a: b\n',
+/** A sample of each deprecation that a stylesheet can show. */
+const SAMPLES: Record<string, Sample> = {
+  'adjacent-compounds': { code: '[class]a\n  color: red\n', dartSass2: 'error' },
+  'color-functions': {
+    code: '@use "sass:color"\n\n$a: color.red(#abc)\n',
+    dartSass2: 'error',
+  },
+  'feature-exists': {
+    code: '@use "sass:meta"\n\n$a: meta.feature-exists("at-error")\n',
+    dartSass2: 'error',
+  },
+  elseif: {
+    code: '@if false\n  .x\n    y: z\n@elseif true\n  .x\n    y: w\n',
+    dartSass2: { css: '@elseif true' },
+  },
+  'function-name': { code: '@function URL($x)\n  @return $x\n', dartSass2: 'error' },
+  'slash-div': { code: '$a: 7px\n.a\n  margin: $a / 2\n', dartSass2: { css: '7px / 2' } },
+  'strict-unary': { code: '$a: 2px\n$b: 1px\n.a\n  margin: $a -$b\n', dartSass2: 'error' },
+  'misplaced-rest': { code: '@mixin m($args..., $b)\n  a: b\n', dartSass2: 'error' },
+  'moz-document': {
+    code: '@-moz-document url(a)\n  .a\n    top: 0\n',
+    dartSass2: { css: '@-moz-document url(a)' },
+  },
+  'abs-percent': { code: '.a\n  top: abs(-10%)\n', dartSass2: { css: 'abs(-10%)' } },
+  'bogus-combinators': { code: '> .a\n  top: 0\n', dartSass2: 'error' },
+  'call-string': {
+    code: '@use "sass:meta"\n\n$a: meta.call("lab", 1% 2 3)\n',
+    dartSass2: 'error',
+  },
+  'duplicate-var-flags': { code: '$a: 1 !default !default\n', dartSass2: 'error' },
+  'new-global': { code: '.a\n  $x: 1 !global\n', dartSass2: 'error' },
+  'with-private': { code: '@use "a" with ($-p: 2)\n', dartSass2: 'error' },
 };
 
-const dartSass2 = sass.deprecations.dartSass2;
-
-// `sass.deprecations.dartSass2` arrived in Dart Sass 1.107.0. It holds every active
-// deprecation up to `include`, minus `exclude`.
-describe.skipIf(!dartSass2)('Dart Sass 2 fatal deprecations', () => {
-  const fatal = Object.values(sass.deprecations)
-    .filter(
-      (d): d is Deprecation =>
-        typeof d === 'object' && d !== null && 'id' in d && d.status === 'active',
-    )
-    .filter((d) => d.deprecatedIn && atMost(d.deprecatedIn, dartSass2!.include))
-    .filter((d) => !dartSass2!.exclude.some((excluded) => excluded.id === d.id))
-    .map((d) => d.id)
+describe('the deprecations that Dart Sass 2 ended', () => {
+  const ended = Object.values(sass2.deprecations)
+    .filter(({ status, obsoleteIn }) => status === 'obsolete' && obsoleteIn?.major === 2)
+    .map(({ id }) => id as string)
     .sort();
 
   it('are each mapped to what reports them, with no stale entry', () => {
-    expect(Object.keys(COVERAGE).sort()).toEqual(fatal);
+    expect(Object.keys(COVERAGE).sort()).toEqual(ended);
+    const visible = Object.keys(COVERAGE).filter((id) => !('outOfScope' in COVERAGE[id]!));
+    expect(Object.keys(SAMPLES).sort()).toEqual(visible.sort());
   });
 
-  it.each(Object.entries(SAMPLES))('%s is reported by recommended', async (id, code) => {
-    const coverage = COVERAGE[id]!;
-    const expected = 'rule' in coverage ? coverage.rule : 'CssSyntaxError';
-    const { results } = await stylelint.lint({
-      code,
-      config: { customSyntax, plugins: ['./src/index.ts'], rules: recommended.rules },
-    });
-    expect(results[0]!.warnings.map((w) => w.rule)).toContain(expected);
+  it.each(Object.entries(SAMPLES))('%s: what Dart Sass 2 does', (id, { code, dartSass2 }) => {
+    const { css, error, ids } = compile(sass2, code);
+    if (dartSass2 === 'error') {
+      expect(error).toBeDefined();
+    } else {
+      expect(css).toContain(dartSass2.css);
+      expect(ids).toEqual([]);
+    }
+    // Dart Sass 1 warns. It has no warning for `@elseif` in the indented syntax, and
+    // `misplaced-rest` is an error there.
+    if (id !== 'elseif' && id !== 'misplaced-rest') {
+      expect(compile(sass1, code).ids).toContain(id);
+    }
   });
+
+  it.each(Object.entries(SAMPLES).filter(([id]) => /^(?:rule|parser)$/.test(kindOf(id))))(
+    '%s is reported by recommended',
+    async (id, { code }) => {
+      const coverage = COVERAGE[id]!;
+      const expected = 'rule' in coverage ? coverage.rule : 'CssSyntaxError';
+      const { results } = await stylelint.lint({
+        code,
+        config: { customSyntax, plugins: ['./src/index.ts'], rules: recommended.rules },
+      });
+      expect(results[0]!.warnings.map((w) => w.rule)).toContain(expected);
+    },
+  );
 
   it('name rules that exist', () => {
     const pluginRules = new Set(plugin.map((p) => p.ruleName));

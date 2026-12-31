@@ -74,6 +74,16 @@ describe('recommended config', () => {
     expect(results[0]!.warnings.map(({ rule }) => rule)).toEqual(['sass/function-no-unknown']);
   });
 
+  // Each of the two calls gets one report.
+  it('reports the global and the module function of a color channel', async () => {
+    const code = '@use "sass:color"\n\n$a: red($c)\n$b: color.red($c)\n';
+    const { results } = await stylelint.lint({ code, config });
+    expect(results[0]!.warnings.map(({ rule, line }) => `${line} ${rule}`)).toEqual([
+      '3 sass/no-global-function-names',
+      '4 sass/function-color-channel',
+    ]);
+  });
+
   it('reports quote() and unquote() that change nothing', async () => {
     const code =
       '@use "sass:string"\n\n$a: string.quote("b")\n$c: string.unquote(d)\n$e: string.quote(f)\n';

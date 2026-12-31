@@ -135,5 +135,6 @@ export default {
     'sass/operator-no-newline-before': true,
     'sass/function-quote-no-quoted-strings-inside': true,
     'sass/function-unquote-no-unquoted-strings-inside': true,
+    'sass/function-color-channel': true,
   },
 };
