@@ -1,0 +1,12 @@
+$v: 4
+$s: #{$v * 2}rem
+@mixin m($a)
+  top: $a
+a
+  @include m(#{$v}px)
+  @if $v == #{$v}px
+    top: 0
+@each $i in #{$v}px
+  b
+    top: 0
+@debug #{$v}px

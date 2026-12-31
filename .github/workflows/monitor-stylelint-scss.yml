@@ -1,74 +1,131 @@
 name: Monitor stylelint-scss releases
 
+# Compares the latest stylelint-scss release with the decisions in parity/decisions.json, and
+# writes one comment for each new release on the tracking issue.
+#
+# Two jobs keep the code of a new package away from a token that writes:
+# - compare installs the release and runs its code, with a token that reads.
+# - comment holds the token that writes issues, checks out nothing and runs no package code.
 on:
   schedule:
     - cron: '0 9 * * *' # Daily at 9am UTC
   workflow_dispatch:
 
-permissions:
-  issues: write
+permissions: {}
+
+env:
+  # The issue "Parity with stylelint-scss".
+  TRACKING_ISSUE: 173
 
 jobs:
-  check-release:
+  compare:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.latest.outputs.version }}
+      report: ${{ steps.report.outputs.report }}
     steps:
-      - name: Fetch latest release
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Fetch the latest release
         id: latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           release_json=$(gh api repos/stylelint-scss/stylelint-scss/releases/latest)
-          version=$(echo "$release_json" | jq -r '.tag_name')
-          url=$(echo "$release_json" | jq -r '.html_url')
-          echo "$release_json" | jq -r '.body' > /tmp/release-notes.md
+          version=$(echo "$release_json" | jq -r '.tag_name | ltrimstr("v")')
+          if ! echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "Unexpected release tag: $version"
+            exit 1
+          fi
+          echo "$release_json" | jq -r '.body' > "$RUNNER_TEMP/release-notes.md"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
 
-      - name: Check for existing issue
-        id: existing
+      # `pnpm check` already compares the pinned release.
+      - name: Skip the pinned release
+        id: pinned
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.latest.outputs.version }}
         run: |
-          title="chore: new stylelint-scss release $VERSION"
-          count=$(gh issue list --repo "$GITHUB_REPOSITORY" --search "\"$title\" in:title" --state all --json number --jq 'length')
-          if [ "$count" -gt 0 ]; then
-            echo "Issue already exists for $VERSION"
-            echo "exists=true" >> "$GITHUB_OUTPUT"
+          pinned=$(jq -r '.devDependencies["stylelint-scss"]' package.json)
+          if [ "$VERSION" = "$pinned" ]; then
+            echo "stylelint-scss $VERSION is the pinned release"
+            echo "pinned=true" >> "$GITHUB_OUTPUT"
           else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "pinned=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Open issue for new release
-        if: steps.existing.outputs.exists == 'false'
+      - name: Install the release in a scratch folder
+        if: steps.pinned.outputs.pinned == 'false'
+        env:
+          VERSION: ${{ steps.latest.outputs.version }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/latest" --ignore-scripts --no-audit --no-fund \
+            "stylelint-scss@$VERSION"
+
+      # The report leaves the job as one base64 line. The next job reads it as untrusted text.
+      - name: Write the report
+        id: report
+        if: steps.pinned.outputs.pinned == 'false'
+        run: |
+          node scripts/parity.mjs --against "$RUNNER_TEMP/latest" \
+            --notes "$RUNNER_TEMP/release-notes.md" --output "$RUNNER_TEMP/comment.md"
+          echo "report=$(base64 < "$RUNNER_TEMP/comment.md" | tr -d '\n')" >> "$GITHUB_OUTPUT"
+
+  comment:
+    needs: compare
+    if: needs.compare.outputs.report != ''
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      # The report is the output of a job that ran new package code, so it is untrusted: the
+      # version has the shape of a version, the first line is the marker of that version, and
+      # the size stays inside the limit of an issue comment.
+      - name: Check the report
+        env:
+          VERSION: ${{ needs.compare.outputs.version }}
+          REPORT: ${{ needs.compare.outputs.report }}
+        run: |
+          if ! printf '%s' "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "Unexpected version"
+            exit 1
+          fi
+          printf '%s' "$REPORT" | base64 --decode > "$RUNNER_TEMP/comment.md"
+          marker="<!-- parity: stylelint-scss $VERSION -->"
+          if [ "$(head -n 1 "$RUNNER_TEMP/comment.md")" != "$marker" ]; then
+            echo "The report does not start with the marker of stylelint-scss $VERSION"
+            exit 1
+          fi
+          size=$(wc -c < "$RUNNER_TEMP/comment.md")
+          if [ "$size" -gt 60000 ]; then
+            echo "The report has $size bytes, more than the limit of 60000"
+            exit 1
+          fi
+
+      # A release has one comment: a comment of github-actions that starts with its marker.
+      # `gh` gives the login of the bot as "github-actions". `shell: bash` runs the step with
+      # pipefail, so a failed read of the issue stops the step before it comments.
+      - name: Comment on the tracking issue
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.latest.outputs.version }}
-          RELEASE_URL: ${{ steps.latest.outputs.url }}
+          VERSION: ${{ needs.compare.outputs.version }}
         run: |
-          {
-            echo '## New stylelint-scss release'
-            echo
-            echo "**Version**: $VERSION"
-            echo "**Release**: $RELEASE_URL"
-            echo
-            echo '### Release notes'
-            echo
-          } > /tmp/issue-body.md
-
-          cat /tmp/release-notes.md >> /tmp/issue-body.md
-
-          cat <<'FOOTER' >> /tmp/issue-body.md
-
-          ---
-
-          **Action required**: Review the release notes above for new or changed rules
-          that may affect `stylelint-sass`. Check whether any new rules map to existing
-          or planned rules in the [wiki](https://github.com/theagenticengineer/stylelint-sass/wiki).
-          FOOTER
-
-          gh issue create \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "chore: new stylelint-scss release $VERSION" \
-            --body-file /tmp/issue-body.md \
-            --label "enhancement"
+          marker="<!-- parity: stylelint-scss $VERSION -->"
+          comments=$(gh issue view "$TRACKING_ISSUE" --repo "$GITHUB_REPOSITORY" --json comments \
+            | jq --arg marker "$marker" '[.comments[]
+                | select(.author.login == "github-actions")
+                | select(.body | startswith($marker))] | length')
+          if [ "$comments" -gt 0 ]; then
+            echo "stylelint-scss $VERSION has its comment"
+            exit 0
+          fi
+          gh issue comment "$TRACKING_ISSUE" --repo "$GITHUB_REPOSITORY" \
+            --body-file "$RUNNER_TEMP/comment.md"

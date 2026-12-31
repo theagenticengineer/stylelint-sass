@@ -1,0 +1,8 @@
+$a: 1
+a
+  width: #{$a+$a}px
+  @include m($a+$a)
+  height: calc(1px * #{$a*2})
+@if $a>0
+  b
+    top: 0

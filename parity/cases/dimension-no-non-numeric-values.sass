@@ -1,0 +1,11 @@
+$v: 4
+a
+  padding: #{$v}px
+  margin: #{$v * 2}rem
+  width: calc(100% - #{$v}em)
+@function f($n)
+  @return #{$n}px
+b
+  @include m(#{$v}px)
+  @if $v == #{$v}px
+    top: 0

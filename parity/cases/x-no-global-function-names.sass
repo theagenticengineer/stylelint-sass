@@ -1,0 +1,13 @@
+@use "sass:math"
+$m: (a: 1)
+@if map-has-key($m, a)
+  a
+    top: 0
+@each $k in map-keys($m)
+  b
+    top: 0
+=x($v)
+  top: $v
+c
+  +x(str-length("a"))
+  width: calc(1px + #{unit(1px)})

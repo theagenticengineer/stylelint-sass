@@ -1,0 +1,6 @@
+@use "sass:map"
+$weights: ("regular": 400, "bold": 700)
+@each $key in map.keys($weights)
+  .w-#{$key}
+    $value: map.get($weights, $key)
+    font-weight: $value
