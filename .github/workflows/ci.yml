@@ -38,7 +38,11 @@ jobs:
           STYLELINT_VERSION: ${{ matrix.stylelint }}
           SASS_PARSER_VERSION: ${{ matrix.sass-parser }}
         run: pnpm add --save-dev "stylelint@${STYLELINT_VERSION}" "sass-parser@${SASS_PARSER_VERSION}"
+      # The generated parity files hold the reports of the lock file versions, so the job that
+      # installs other versions checks the decisions and skips the comparison of the files.
       - run: pnpm run check
+        env:
+          PARITY_GENERATED: ${{ matrix.stylelint && 'skip' || 'compare' }}
 
   # The other corners of the supported matrix.
   compat:
@@ -70,3 +74,5 @@ jobs:
           SASS_PARSER_VERSION: ${{ matrix.sass-parser }}
         run: pnpm add --save-dev "stylelint@${STYLELINT_VERSION}" "sass-parser@${SASS_PARSER_VERSION}"
       - run: pnpm run check
+        env:
+          PARITY_GENERATED: skip

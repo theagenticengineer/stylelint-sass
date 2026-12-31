@@ -161,6 +161,10 @@ npx stylelint "src/**/*.sass"
 
 <!-- markdownlint-enable MD013 -->
 
+[docs/parity.md](docs/parity.md) compares these rules with every rule of
+[stylelint-scss](https://github.com/stylelint-scss/stylelint-scss): covered, answered by a core
+rule, partial, missing or excluded. `pnpm check` proves each answer.
+
 ## Recommended config
 
 `@theagenticengineer/stylelint-sass/recommended` turns on every `sass/*` rule in the table below,

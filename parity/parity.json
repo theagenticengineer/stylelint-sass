@@ -1,0 +1,1416 @@
+{
+  "date": "2026-12-31",
+  "versions": {
+    "stylelint-sass": "0.2.0",
+    "stylelint-scss": "7.6.1",
+    "stylelint": "18.0.0",
+    "sass-parser": "0.5.6",
+    "sass": "1.108.2",
+    "stylelint-config-recommended-scss": "18.0.0",
+    "stylelint-config-standard-scss": "18.0.0"
+  },
+  "counts": {
+    "stylelint_scss": { "covered": 12, "core": 2, "partial": 9, "missing": 46, "excluded": 4 },
+    "core_since_17_8": { "covered": 0, "core": 5, "partial": 0, "missing": 0, "excluded": 3 }
+  },
+  "rows": [
+    {
+      "name": "at-each-key-value-single-line",
+      "purpose": "Disallow looping over the keys of a map to get each value inside the loop, instead of using `@each $key, $value in $map`.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on an @each over map.keys() followed by map.get().",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/at-each-key-value-single-line.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 26
+    },
+    {
+      "name": "at-else-closing-brace-newline-after",
+      "purpose": "Require or disallow a newline after the closing brace of `@else` statements.",
+      "scss_config": "standard",
+      "state": "excluded",
+      "by": null,
+      "reason": "The indented syntax delimits blocks by indentation. A closing brace is a syntax error, so no newline or space can follow one.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-else-closing-brace-newline-after.sass",
+          "reported": ["4:CssSyntaxError"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": null
+    },
+    {
+      "name": "at-else-closing-brace-space-after",
+      "purpose": "Require a single space or disallow whitespace after the closing brace of `@else` statements.",
+      "scss_config": "standard",
+      "state": "excluded",
+      "by": null,
+      "reason": "The indented syntax delimits blocks by indentation. A closing brace is a syntax error, so no newline or space can follow one.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-else-closing-brace-space-after.sass",
+          "reported": ["4:CssSyntaxError"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": null
+    },
+    {
+      "name": "at-else-empty-line-before",
+      "purpose": "Require an empty line or disallow empty lines before `@`-else.",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "A blank line before @else compiles in .sass and recommended reports nothing.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/at-else-empty-line-before.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "silent",
+      "value_rank": 32
+    },
+    {
+      "name": "at-else-if-parentheses-space-before",
+      "purpose": "Require or disallow a space before `@else if` parentheses.",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "\"@else if($a == 1)\" parses in .sass and recommended reports nothing.",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/at-else-if-parentheses-space-before.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "silent",
+      "value_rank": 33
+    },
+    {
+      "name": "at-extend-no-missing-placeholder",
+      "purpose": "Disallow at-extends (`@extend`) with missing placeholders.",
+      "scss_config": "recommended",
+      "state": "covered",
+      "by": "sass/at-extend-no-missing-placeholder",
+      "reason": "Reports @extend of a class and of an id, also with !optional and in a comma list.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-extend-no-missing-placeholder.sass",
+          "reported": [
+            "4:sass/at-extend-no-missing-placeholder",
+            "6:sass/at-extend-no-missing-placeholder"
+          ]
+        },
+        {
+          "file": "parity/cases/x-at-extend-no-missing-placeholder.sass",
+          "reported": [
+            "2:sass/at-extend-no-missing-placeholder",
+            "3:sass/at-extend-no-missing-placeholder"
+          ]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "at-function-named-arguments",
+      "purpose": "Require named parameters in SCSS function call rule.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on a positional call of a user function.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/at-function-named-arguments.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "crashes",
+      "value_rank": 37
+    },
+    {
+      "name": "at-function-parentheses-space-before",
+      "purpose": "Require or disallow a space before `@function` parentheses.",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "\"@function sum ($a)\" parses in .sass and recommended reports nothing.",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/at-function-parentheses-space-before.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "silent",
+      "value_rank": 31
+    },
+    {
+      "name": "at-function-pattern",
+      "purpose": "Specify a pattern for Sass/SCSS-like function names.",
+      "scss_config": "standard",
+      "state": "covered",
+      "by": "sass/at-function-pattern",
+      "reason": "Reports a function name outside the configured pattern (kebab-case by default).",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-function-pattern.sass",
+          "reported": ["1:sass/at-function-pattern"]
+        },
+        {
+          "file": "parity/cases/x-at-function-pattern.sass",
+          "reported": ["1:sass/at-function-pattern"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "at-if-closing-brace-newline-after",
+      "purpose": "Require or disallow a newline after the closing brace of `@if` statements.",
+      "scss_config": "standard",
+      "state": "excluded",
+      "by": null,
+      "reason": "The indented syntax delimits blocks by indentation. A closing brace is a syntax error, so no newline or space can follow one.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-if-closing-brace-newline-after.sass",
+          "reported": ["4:CssSyntaxError"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": null
+    },
+    {
+      "name": "at-if-closing-brace-space-after",
+      "purpose": "Require a single space or disallow whitespace after the closing brace of `@if` statements.",
+      "scss_config": "standard",
+      "state": "excluded",
+      "by": null,
+      "reason": "The indented syntax delimits blocks by indentation. A closing brace is a syntax error, so no newline or space can follow one.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-if-closing-brace-space-after.sass",
+          "reported": ["4:CssSyntaxError"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": null
+    },
+    {
+      "name": "at-if-no-null",
+      "purpose": "Disallow `null` in `@if` statements.",
+      "scss_config": "recommended",
+      "state": "partial",
+      "by": "sass/at-if-no-null",
+      "reason": "Reports \"== null\", \"!= null\" and \"null != $a\" after @if, and misses the same test after @else if.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-if-no-null.sass",
+          "reported": ["3:sass/at-if-no-null", "5:sass/at-if-no-null"]
+        },
+        { "file": "parity/cases/x-at-if-no-null.sass", "reported": ["8:sass/at-if-no-null"] }
+      ],
+      "gaps": [
+        { "file": "x-at-if-no-null.sass", "lines": [5] },
+        { "file": "at-if-no-null.sass", "lines": [9] }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "at-import-partial-extension-allowed-list",
+      "purpose": "Specify a list of allowed file extensions for partial names in `@import` commands.",
+      "scss_config": null,
+      "state": "covered",
+      "by": "sass/no-import",
+      "reason": "Every @import is reported, so a disallowed extension is always caught; an allowed list cannot be configured.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-import-partial-extension-allowed-list.sass",
+          "reported": ["1:sass/no-import"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "at-import-partial-extension-disallowed-list",
+      "purpose": "Specify a list of disallowed file extensions for partial names in `@import` commands.",
+      "scss_config": null,
+      "state": "covered",
+      "by": "sass/no-import",
+      "reason": "Every @import is reported, so a listed extension is always caught; the list cannot be configured.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-import-partial-extension-disallowed-list.sass",
+          "reported": ["1:sass/no-import"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "at-mixin-argumentless-call-parentheses",
+      "purpose": "Require or disallow parentheses in argumentless `@mixin` calls.",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "\"@include box()\" and \"+box()\" parse and recommended reports nothing.",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/at-mixin-argumentless-call-parentheses.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "silent",
+      "value_rank": 25
+    },
+    {
+      "name": "at-mixin-named-arguments",
+      "purpose": "Require named parameters in at-mixin call rule.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on a positional @include argument.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/at-mixin-named-arguments.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 36
+    },
+    {
+      "name": "at-mixin-no-risky-nesting-selector",
+      "purpose": "Disallow risky nesting selectors within a mixin.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \".b &\" nested in a rule inside a mixin.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/at-mixin-no-risky-nesting-selector.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 13
+    },
+    {
+      "name": "at-mixin-parentheses-space-before",
+      "purpose": "Require or disallow a space before `@mixin` parentheses.",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "\"@mixin size ($w)\" and \"=other ($w)\" parse and recommended reports nothing.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/at-mixin-parentheses-space-before.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "silent",
+      "value_rank": 30
+    },
+    {
+      "name": "at-mixin-pattern",
+      "purpose": "Specify a pattern for Sass/SCSS-like mixin names.",
+      "scss_config": "standard",
+      "state": "covered",
+      "by": "sass/at-mixin-pattern",
+      "reason": "Reports bad names in both \"@mixin\" and the \"=\" shorthand.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-mixin-pattern.sass",
+          "reported": ["1:sass/at-mixin-pattern", "3:sass/at-mixin-pattern"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "at-root-no-redundant",
+      "purpose": "Disallow redundant `@at-root` rule.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on a top-level @at-root or on \"@at-root .c &\".",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/at-root-no-redundant.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 17
+    },
+    {
+      "name": "at-rule-conditional-no-parentheses",
+      "purpose": "Disallow parentheses in conditional @ rules (if, elsif, while)",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "\"@if ($a == 1)\" and \"@while ($a > 2)\" parse and recommended reports nothing.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/at-rule-conditional-no-parentheses.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 24
+    },
+    {
+      "name": "at-rule-no-unknown",
+      "purpose": "Disallow unknown at-rules.",
+      "scss_config": "recommended",
+      "state": "core",
+      "by": "at-rule-no-unknown",
+      "reason": "Core rule with the Sass at-rules in ignoreAtRules reports @unknown; @content raised no false positive.",
+      "issue": null,
+      "proof": [
+        { "file": "parity/cases/at-rule-no-unknown.sass", "reported": ["2:at-rule-no-unknown"] }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "at-use-no-redundant-alias",
+      "purpose": "Disallow redundant namespace aliases.",
+      "scss_config": null,
+      "state": "covered",
+      "by": "sass/at-use-no-redundant-alias",
+      "reason": "Reports \"as math\" on sass:math and \"as corners\" on a path.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-use-no-redundant-alias.sass",
+          "reported": ["1:sass/at-use-no-redundant-alias", "2:sass/at-use-no-redundant-alias"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "silent"
+    },
+    {
+      "name": "at-use-no-unnamespaced",
+      "purpose": "Disallow usage of `@use` without a namespace.",
+      "scss_config": null,
+      "state": "covered",
+      "by": "sass/at-use-no-unnamespaced",
+      "reason": "Reports \"@use ... as *\".",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/at-use-no-unnamespaced.sass",
+          "reported": ["1:sass/at-use-no-unnamespaced"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "block-no-redundant-nesting",
+      "purpose": "Disallow nesting a single block if it could be merged with its parent block.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "A plain single-child block (\".foo\" then \".bar\") passes; sass/selector-no-union-class-name reports only the \"&-a\" chains, for another reason.",
+      "issue": 173,
+      "proof": [
+        {
+          "file": "parity/cases/block-no-redundant-nesting.sass",
+          "reported": ["5:sass/selector-no-union-class-name", "6:sass/selector-no-union-class-name"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 18
+    },
+    {
+      "name": "comment-no-empty",
+      "purpose": "Disallow empty comments.",
+      "scss_config": "recommended",
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"//\" and \"/* */\"; the core rule comment-no-empty reports both on .sass when enabled.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/comment-no-empty.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 10
+    },
+    {
+      "name": "comment-no-loud",
+      "purpose": "Disallow `/*`-comments.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on a \"/*\" comment; the wiki deferred sass/comment-no-loud to v0.2 and 0.2.0 ships without it.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/comment-no-loud.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 8
+    },
+    {
+      "name": "declaration-nested-properties",
+      "purpose": "Require or disallow properties with `-` in their names to be in a form of a nested group.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"margin-left\" plus \"margin-right\"; the Roadmap lists this rule for v0.2.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/declaration-nested-properties.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 39
+    },
+    {
+      "name": "declaration-nested-properties-no-divided-groups",
+      "purpose": "Disallow nested properties of the same \"namespace\" to be divided into multiple groups.",
+      "scss_config": "recommended",
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on two \"font:\" groups in one block.",
+      "issue": 173,
+      "proof": [
+        {
+          "file": "parity/cases/declaration-nested-properties-no-divided-groups.sass",
+          "reported": []
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "silent",
+      "value_rank": 16
+    },
+    {
+      "name": "declaration-property-value-no-unknown",
+      "purpose": "Disallow unknown values for properties within declarations.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"display: blok\"; the core rule is off because Sass nested properties make it report an empty value (README).",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/declaration-property-value-no-unknown.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "crashes",
+      "value_rank": 4
+    },
+    {
+      "name": "dimension-no-non-numeric-values",
+      "purpose": "Disallow non-numeric values when interpolating a value with a unit.",
+      "scss_config": null,
+      "state": "partial",
+      "by": "sass/dimension-no-non-numeric-values",
+      "reason": "Reports declaration values and @return, and misses @include, @if, @each and @debug params.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/dimension-no-non-numeric-values.sass",
+          "reported": [
+            "3:sass/dimension-no-non-numeric-values",
+            "4:sass/dimension-no-non-numeric-values",
+            "5:sass/dimension-no-non-numeric-values",
+            "7:sass/dimension-no-non-numeric-values"
+          ]
+        },
+        {
+          "file": "parity/cases/x-dimension-no-non-numeric-values.sass",
+          "reported": ["2:sass/dimension-no-non-numeric-values", "12:sass/no-debug"]
+        }
+      ],
+      "gaps": [{ "file": "x-dimension-no-non-numeric-values.sass", "lines": [6, 7, 9, 12] }],
+      "stylelint_scss_rule_on_sass": "crashes"
+    },
+    {
+      "name": "dollar-variable-colon-newline-after",
+      "purpose": "Require a newline after the colon in `$`-variable declarations.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "A newline after the colon compiles in .sass (Dart Sass 2.3.0) and no rule requires it.",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/dollar-variable-colon-newline-after.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "crashes",
+      "value_rank": 43
+    },
+    {
+      "name": "dollar-variable-colon-space-after",
+      "purpose": "Require or disallow whitespace after the colon in `$`-variable declarations.",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"$a:1px\".",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/dollar-variable-colon-space-after.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "crashes",
+      "value_rank": 28
+    },
+    {
+      "name": "dollar-variable-colon-space-before",
+      "purpose": "Require a single space or disallow whitespace before the colon in `$`-variable declarations.",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"$a : 1px\".",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/dollar-variable-colon-space-before.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "crashes",
+      "value_rank": 29
+    },
+    {
+      "name": "dollar-variable-default",
+      "purpose": "Require `!default` flag for `$`-variable declarations",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on a variable without !default.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/dollar-variable-default.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 45
+    },
+    {
+      "name": "dollar-variable-empty-line-after",
+      "purpose": "Require an empty line or disallow empty lines after `$`-variable declarations.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on a variable followed directly by a rule.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/dollar-variable-empty-line-after.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 41
+    },
+    {
+      "name": "dollar-variable-empty-line-before",
+      "purpose": "Require an empty line or disallow empty lines before `$`-variable declarations.",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on a variable after a declaration.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/dollar-variable-empty-line-before.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 34
+    },
+    {
+      "name": "dollar-variable-first-in-block",
+      "purpose": "Require `$`-variable declarations to be placed first in a block (root or a rule).",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on a variable declared after a declaration.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/dollar-variable-first-in-block.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 40
+    },
+    {
+      "name": "dollar-variable-no-missing-interpolation",
+      "purpose": "Disallow Sass variables that are used without interpolation with CSS features that require interpolation.",
+      "scss_config": "recommended",
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"animation-name: $name\" and \"--x: $name\", which emit broken CSS.",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/dollar-variable-no-missing-interpolation.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 2
+    },
+    {
+      "name": "dollar-variable-no-namespaced-assignment",
+      "purpose": "Disallow assignment to namespaced variables.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"config.$foo: 1px\".",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/dollar-variable-no-namespaced-assignment.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 14
+    },
+    {
+      "name": "dollar-variable-pattern",
+      "purpose": "Specify a pattern for Sass-like variables.",
+      "scss_config": "standard",
+      "state": "covered",
+      "by": "sass/dollar-variable-pattern",
+      "reason": "Reports variable declarations outside the pattern at root and inside a rule.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/dollar-variable-pattern.sass",
+          "reported": ["1:sass/dollar-variable-pattern", "3:sass/dollar-variable-pattern"]
+        },
+        {
+          "file": "parity/cases/x-dollar-variable-private.sass",
+          "reported": [
+            "1:sass/dollar-variable-pattern",
+            "2:sass/percent-placeholder-pattern",
+            "4:sass/at-mixin-pattern"
+          ]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "double-slash-comment-empty-line-before",
+      "purpose": "Require or disallow an empty line before `//`-comments.",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on a \"//\" comment with no blank line before it.",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/double-slash-comment-empty-line-before.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "silent",
+      "value_rank": 35
+    },
+    {
+      "name": "double-slash-comment-inline",
+      "purpose": "Require or disallow `//`-comments to be inline comments.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "A trailing \"//\" comment compiles in .sass and recommended reports nothing.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/double-slash-comment-inline.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 42
+    },
+    {
+      "name": "double-slash-comment-whitespace-inside",
+      "purpose": "Require or disallow whitespace after the `//` in `//`-comments",
+      "scss_config": "standard",
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"//comment\".",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/double-slash-comment-whitespace-inside.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "silent",
+      "value_rank": 27
+    },
+    {
+      "name": "function-calculation-no-interpolation",
+      "purpose": "Disallow interpolation in `calc()`, `clamp()`, `min()`, and `max()` functions.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"calc(#{$c} + 1px)\".",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/function-calculation-no-interpolation.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 12
+    },
+    {
+      "name": "function-color-channel",
+      "purpose": "Encourage the use of the color.channel function over related deprecated color functions.",
+      "scss_config": null,
+      "state": "partial",
+      "by": "sass/no-global-function-names",
+      "reason": "Reports global red, green, blue, hue, saturation and lightness, and misses blackness, alpha, opacity, whiteness and every color.* module call.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/function-color-channel.sass",
+          "reported": ["5:sass/no-global-function-names", "8:sass/no-global-function-names"]
+        },
+        {
+          "file": "parity/cases/x-function-color-channel.sass",
+          "reported": [
+            "2:sass/no-global-function-names",
+            "3:sass/no-global-function-names",
+            "4:sass/no-global-function-names",
+            "5:sass/no-global-function-names",
+            "6:sass/no-global-function-names",
+            "7:sass/no-global-function-names"
+          ]
+        },
+        { "file": "parity/cases/x-function-color-channel-module.sass", "reported": [] }
+      ],
+      "gaps": [
+        { "file": "x-function-color-channel-module.sass", "lines": [3, 4, 5] },
+        { "file": "function-color-channel.sass", "lines": [4, 6, 7] },
+        { "file": "x-function-color-channel.sass", "lines": [8, 9, 10, 11] }
+      ],
+      "stylelint_scss_rule_on_sass": "crashes"
+    },
+    {
+      "name": "function-color-relative",
+      "purpose": "Encourage the use of the scale-color function over regular color functions.",
+      "scss_config": null,
+      "state": "partial",
+      "by": "sass/no-global-function-names",
+      "reason": "Reports darken, lighten, desaturate, fade-in, fade-out, opacify and transparentize, and misses saturate; its advice names another replacement than scale-color (see issue 161).",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/function-color-relative.sass",
+          "reported": [
+            "3:sass/no-global-function-names",
+            "4:sass/no-global-function-names",
+            "6:sass/no-global-function-names",
+            "7:sass/no-global-function-names",
+            "8:sass/no-global-function-names",
+            "9:sass/no-global-function-names",
+            "10:sass/no-global-function-names"
+          ]
+        },
+        { "file": "parity/cases/x-function-color-relative-saturate.sass", "reported": [] }
+      ],
+      "gaps": [{ "file": "x-function-color-relative-saturate.sass", "lines": [3] }],
+      "stylelint_scss_rule_on_sass": "crashes"
+    },
+    {
+      "name": "function-disallowed-list",
+      "purpose": "Specify a list of disallowed functions.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended has no disallow list; the core rule function-disallowed-list works on .sass values when configured (at-rule params untested).",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/function-disallowed-list.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 15
+    },
+    {
+      "name": "function-no-missing-interpolation-in-custom-property",
+      "purpose": "Disallow Sass function calls without interpolation in CSS custom property values.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"--size: math.div(16px, 2)\", which ships the call as text.",
+      "issue": 173,
+      "proof": [
+        {
+          "file": "parity/cases/function-no-missing-interpolation-in-custom-property.sass",
+          "reported": []
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "crashes",
+      "value_rank": 1
+    },
+    {
+      "name": "function-no-unknown",
+      "purpose": "Disallow unknown functions.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended turns the core rule off, so \"unknwn(1px)\" passes; the wiki deferred sass/function-no-unknown to v0.2 and 0.2.0 ships without it.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/function-no-unknown.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 3
+    },
+    {
+      "name": "function-quote-no-quoted-strings-inside",
+      "purpose": "Disallow quoted strings inside the quote function",
+      "scss_config": "recommended",
+      "state": "missing",
+      "by": null,
+      "reason": "On quote(\"x\"), recommended reports only that quote() is global (sass/no-global-function-names), and nothing reports the quoted string.",
+      "issue": 173,
+      "proof": [
+        {
+          "file": "parity/cases/function-quote-no-quoted-strings-inside.sass",
+          "reported": ["2:sass/no-global-function-names"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "crashes",
+      "value_rank": 19
+    },
+    {
+      "name": "function-unquote-no-unquoted-strings-inside",
+      "purpose": "Disallow unquoted strings inside the unquote function",
+      "scss_config": "recommended",
+      "state": "missing",
+      "by": null,
+      "reason": "On unquote(x), recommended reports only that unquote() is global (sass/no-global-function-names), and nothing reports the unquoted string.",
+      "issue": 173,
+      "proof": [
+        {
+          "file": "parity/cases/function-unquote-no-unquoted-strings-inside.sass",
+          "reported": ["2:sass/no-global-function-names"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "crashes",
+      "value_rank": 20
+    },
+    {
+      "name": "load-no-partial-leading-underscore",
+      "purpose": "Disallow leading underscore in partial names in `@import`, `@use`, `@forward`, and `meta.load-css` `$url` parameter.",
+      "scss_config": "recommended",
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"@use \\\"path/_file\\\"\".",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/load-no-partial-leading-underscore.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 6
+    },
+    {
+      "name": "load-partial-extension",
+      "purpose": "Require or disallow extension in `@import`, `@use`, `@forward`, and `meta.load-css` commands.",
+      "scss_config": "recommended",
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"@use \\\"file.sass\\\"\".",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/load-partial-extension.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 7
+    },
+    {
+      "name": "map-keys-quotes",
+      "purpose": "Require quoted keys in Sass maps.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on unquoted map keys.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/map-keys-quotes.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 21
+    },
+    {
+      "name": "media-feature-value-dollar-variable",
+      "purpose": "Require a media feature value be a `$`-variable or disallow `$`-variables in media feature values.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on a literal media feature value.",
+      "issue": 173,
+      "proof": [
+        { "file": "parity/cases/media-feature-value-dollar-variable.sass", "reported": [] }
+      ],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 44
+    },
+    {
+      "name": "no-dollar-variables",
+      "purpose": "Disallow dollar variables within a stylesheet.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended has no rule that bans $ variables.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/no-dollar-variables.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 46
+    },
+    {
+      "name": "no-duplicate-dollar-variables",
+      "purpose": "Disallow duplicate dollar variables within a stylesheet.",
+      "scss_config": null,
+      "state": "partial",
+      "by": "sass/no-duplicate-dollar-variables",
+      "reason": "Reports repeated variables of one scope, at root and inside a rule, and treats \"-\" and \"_\" as equal. It misses a variable that a nested block declares again, with and without \"!global\".",
+      "issue": 184,
+      "proof": [
+        {
+          "file": "parity/cases/no-duplicate-dollar-variables.sass",
+          "reported": [
+            "2:sass/no-duplicate-dollar-variables",
+            "5:sass/no-duplicate-dollar-variables"
+          ]
+        },
+        {
+          "file": "parity/cases/x-no-duplicate-dollar-variables.sass",
+          "reported": [
+            "4:sass/no-duplicate-dollar-variables",
+            "7:sass/no-duplicate-dollar-variables"
+          ]
+        },
+        { "file": "parity/cases/x-no-duplicate-dollar-variables-nested.sass", "reported": [] }
+      ],
+      "gaps": [{ "file": "x-no-duplicate-dollar-variables-nested.sass", "lines": [3, 5, 9] }],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "no-duplicate-load-rules",
+      "purpose": "Disallow duplicate `@import`, `@use` and `@forward` rules.",
+      "scss_config": null,
+      "state": "covered",
+      "by": "sass/no-duplicate-load-rules",
+      "reason": "Reports repeated @use, @forward and @import, including \"a\" and \"a.sass\".",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/no-duplicate-load-rules.sass",
+          "reported": [
+            "2:sass/no-duplicate-load-rules",
+            "4:sass/no-duplicate-load-rules",
+            "5:sass/no-import",
+            "6:sass/no-duplicate-load-rules",
+            "6:sass/no-import"
+          ]
+        },
+        {
+          "file": "parity/cases/x-no-duplicate-load-rules.sass",
+          "reported": ["2:sass/no-duplicate-load-rules"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "no-duplicate-mixins",
+      "purpose": "Disallow duplicate mixins within a stylesheet.",
+      "scss_config": "recommended",
+      "state": "partial",
+      "by": "sass/no-duplicate-mixins",
+      "reason": "Reports repeated mixins of one scope in both \"@mixin\" and \"=\" forms, and misses a mixin that a nested block defines again.",
+      "issue": 184,
+      "proof": [
+        {
+          "file": "parity/cases/no-duplicate-mixins.sass",
+          "reported": ["3:sass/no-duplicate-mixins", "7:sass/no-duplicate-mixins"]
+        },
+        { "file": "parity/cases/x-no-duplicate-mixins-nested.sass", "reported": [] }
+      ],
+      "gaps": [{ "file": "x-no-duplicate-mixins-nested.sass", "lines": [4] }],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "no-global-function-names",
+      "purpose": "Disallows the use of global function names, as these global functions are now located inside built-in Sass modules.",
+      "scss_config": "recommended",
+      "state": "partial",
+      "by": "sass/no-global-function-names",
+      "reason": "A comparison over 69 global names gives 66 reported by sass and 68 by scss; sass misses abs and keywords.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/no-global-function-names.sass",
+          "reported": [
+            "3:sass/no-global-function-names",
+            "4:sass/no-global-function-names",
+            "5:sass/no-global-function-names"
+          ]
+        },
+        {
+          "file": "parity/cases/x-no-global-function-names.sass",
+          "reported": [
+            "3:sass/no-global-function-names",
+            "6:sass/no-global-function-names",
+            "12:sass/no-global-function-names",
+            "13:sass/no-global-function-names"
+          ]
+        },
+        {
+          "file": "parity/cases/x-no-global-function-names-keywords.sass",
+          "reported": ["4:sass/no-debug"]
+        },
+        { "file": "parity/cases/x-no-global-function-names-abs.sass", "reported": [] }
+      ],
+      "gaps": [
+        { "file": "x-no-global-function-names-keywords.sass", "lines": [3] },
+        { "file": "x-no-global-function-names-abs.sass", "lines": [1] }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "no-unused-private-members",
+      "purpose": "Disallow unused private members such as functions, mixins, variables or placeholder selectors.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing about unused members; its naming patterns report the private \"-\" and \"_\" prefixes instead.",
+      "issue": 173,
+      "proof": [
+        {
+          "file": "parity/cases/no-unused-private-members.sass",
+          "reported": [
+            "2:sass/dollar-variable-pattern",
+            "3:sass/at-function-pattern",
+            "5:sass/at-mixin-pattern",
+            "7:sass/percent-placeholder-pattern"
+          ]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 11
+    },
+    {
+      "name": "operator-no-newline-after",
+      "purpose": "Disallow linebreaks after Sass operators.",
+      "scss_config": "recommended",
+      "state": "missing",
+      "by": null,
+      "reason": "A line break after \"+\" inside parentheses compiles in .sass and recommended reports nothing.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/operator-no-newline-after.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "crashes",
+      "value_rank": 22
+    },
+    {
+      "name": "operator-no-newline-before",
+      "purpose": "Disallow linebreaks before Sass operators.",
+      "scss_config": "recommended",
+      "state": "missing",
+      "by": null,
+      "reason": "A line break before \"+\" inside parentheses compiles in .sass and recommended reports nothing.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/operator-no-newline-before.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "crashes",
+      "value_rank": 23
+    },
+    {
+      "name": "operator-no-unspaced",
+      "purpose": "Disallow unspaced operators in Sass operations.",
+      "scss_config": "recommended",
+      "state": "partial",
+      "by": "sass/operator-no-unspaced",
+      "reason": "Reports variable initialisers, values, @include args and @if tests, and misses operators inside #{} interpolation.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/operator-no-unspaced.sass",
+          "reported": [
+            "2:sass/operator-no-unspaced",
+            "3:sass/operator-no-unspaced",
+            "5:sass/operator-no-unspaced",
+            "6:sass/operator-no-unspaced",
+            "7:sass/operator-no-unspaced"
+          ]
+        },
+        {
+          "file": "parity/cases/x-operator-no-unspaced.sass",
+          "reported": [
+            "3:sass/dimension-no-non-numeric-values",
+            "4:sass/mixins-before-declarations",
+            "4:sass/operator-no-unspaced",
+            "6:sass/operator-no-unspaced"
+          ]
+        },
+        {
+          "file": "parity/cases/x-operator-no-unspaced-interpolation.sass",
+          "reported": ["3:sass/dimension-no-non-numeric-values"]
+        }
+      ],
+      "gaps": [{ "file": "x-operator-no-unspaced-interpolation.sass", "lines": [3, 4] }],
+      "stylelint_scss_rule_on_sass": "crashes"
+    },
+    {
+      "name": "partial-no-import",
+      "purpose": "Disallow non-CSS `@import`s in partial files.",
+      "scss_config": null,
+      "state": "covered",
+      "by": "sass/no-import",
+      "reason": "Every @import is reported, in partials and elsewhere.",
+      "issue": null,
+      "proof": [
+        { "file": "parity/cases/_partial-no-import.sass", "reported": ["1:sass/no-import"] }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "percent-placeholder-pattern",
+      "purpose": "Specify a pattern for `%`-placeholders.",
+      "scss_config": "standard",
+      "state": "partial",
+      "by": "sass/percent-placeholder-pattern",
+      "reason": "Reports a placeholder name outside the pattern when the selector starts with the placeholder, and misses a placeholder in another place of the selector, such as \".a, %fooBar\" and \".a %fooBar\".",
+      "issue": 184,
+      "proof": [
+        {
+          "file": "parity/cases/percent-placeholder-pattern.sass",
+          "reported": ["1:sass/percent-placeholder-pattern"]
+        },
+        {
+          "file": "parity/cases/x-percent-placeholder-pattern.sass",
+          "reported": ["1:selector-no-invalid", "3:selector-no-invalid"]
+        }
+      ],
+      "gaps": [{ "file": "x-percent-placeholder-pattern.sass", "lines": [1, 3] }],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "property-no-unknown",
+      "purpose": "Disallow unknown properties, including nested properties.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \"colr\"; the core rule reports it but also flags nested property children such as \"family\" under \"font:\".",
+      "issue": 173,
+      "proof": [
+        {
+          "file": "parity/cases/property-no-unknown.sass",
+          "reported": ["2:sass/no-color-literals"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 5
+    },
+    {
+      "name": "selector-class-pattern",
+      "purpose": "Specify a pattern for class selectors.",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \".Bad_Name\"; the core rule selector-class-pattern reports it on .sass when configured.",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/selector-class-pattern.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 9
+    },
+    {
+      "name": "selector-nest-combinators",
+      "purpose": "Require or disallow nesting of combinators in selectors",
+      "scss_config": null,
+      "state": "missing",
+      "by": null,
+      "reason": "recommended reports nothing on \".foo .bar\" or \".a > .b\".",
+      "issue": 173,
+      "proof": [{ "file": "parity/cases/selector-nest-combinators.sass", "reported": [] }],
+      "stylelint_scss_rule_on_sass": "reports",
+      "value_rank": 38
+    },
+    {
+      "name": "selector-no-invalid",
+      "purpose": "Disallow invalid selectors.",
+      "scss_config": null,
+      "state": "core",
+      "by": "selector-no-invalid",
+      "reason": "Core rule in recommended on Stylelint 17.10 or later reports \"c::before d\", the same line stylelint-scss reports; core also flags the suffix \"&-1\".",
+      "issue": null,
+      "proof": [
+        { "file": "parity/cases/selector-no-invalid.sass", "reported": ["3:selector-no-invalid"] }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "selector-no-redundant-nesting-selector",
+      "purpose": "Disallow redundant nesting selectors (`&`).",
+      "scss_config": null,
+      "state": "covered",
+      "by": "sass/selector-no-redundant-nesting-selector",
+      "reason": "Reports \"& .b\", \"& > .c\", bare \"&\", \"& + .b\", \"& ~ .c\" and \"& d\".",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/selector-no-redundant-nesting-selector.sass",
+          "reported": [
+            "2:sass/selector-no-redundant-nesting-selector",
+            "4:sass/selector-no-redundant-nesting-selector",
+            "6:no-duplicate-selectors"
+          ]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    },
+    {
+      "name": "selector-no-union-class-name",
+      "purpose": "Disallow union class names with the parent selector (`&`).",
+      "scss_config": null,
+      "state": "covered",
+      "by": "sass/selector-no-union-class-name",
+      "reason": "Reports \"&-b\" and \"&_c\", also when nested deeper.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/selector-no-union-class-name.sass",
+          "reported": ["2:sass/selector-no-union-class-name", "4:sass/selector-no-union-class-name"]
+        },
+        {
+          "file": "parity/cases/x-selector-no-union-class-name.sass",
+          "reported": [
+            "2:sass/selector-no-redundant-nesting-selector",
+            "3:sass/selector-no-union-class-name",
+            "5:sass/selector-no-union-class-name"
+          ]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
+    }
+  ],
+  "only_in_stylelint_sass": [
+    {
+      "name": "sass/declarations-before-nesting",
+      "purpose": "Require declarations before nested rules.",
+      "state": "covered",
+      "by": "sass/declarations-before-nesting",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-declarations-before-nesting.sass",
+          "reported": ["4:sass/declarations-before-nesting"]
+        }
+      ]
+    },
+    {
+      "name": "sass/extends-before-declarations",
+      "purpose": "Require @extend before declarations.",
+      "state": "covered",
+      "by": "sass/extends-before-declarations",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-extends-before-declarations.sass",
+          "reported": ["5:sass/extends-before-declarations"]
+        }
+      ]
+    },
+    {
+      "name": "sass/mixins-before-declarations",
+      "purpose": "Require @include before declarations.",
+      "state": "covered",
+      "by": "sass/mixins-before-declarations",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-mixins-before-declarations.sass",
+          "reported": ["5:sass/mixins-before-declarations"]
+        }
+      ]
+    },
+    {
+      "name": "sass/no-color-literals",
+      "purpose": "Disallow color literals outside variable declarations.",
+      "state": "covered",
+      "by": "sass/no-color-literals",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-no-color-literals.sass",
+          "reported": ["2:sass/no-color-literals"]
+        }
+      ]
+    },
+    {
+      "name": "sass/no-debug",
+      "purpose": "Disallow @debug.",
+      "state": "covered",
+      "by": "sass/no-debug",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [{ "file": "parity/cases/u-no-debug.sass", "reported": ["2:sass/no-debug"] }]
+    },
+    {
+      "name": "sass/no-warn",
+      "purpose": "Disallow @warn.",
+      "state": "covered",
+      "by": "sass/no-warn",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [{ "file": "parity/cases/u-no-warn.sass", "reported": ["1:sass/no-warn"] }]
+    },
+    {
+      "name": "sass/selector-no-adjacent-compounds",
+      "purpose": "Disallow compound selectors written without whitespace.",
+      "state": "covered",
+      "by": "sass/selector-no-adjacent-compounds",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-selector-no-adjacent-compounds.sass",
+          "reported": ["1:sass/selector-no-adjacent-compounds"]
+        }
+      ]
+    }
+  ],
+  "core_rules_added_since_17_8": [
+    {
+      "name": "at-charset-rule-no-invalid",
+      "added_in": "18.0.0",
+      "purpose": "Disallow invalid @charset rules.",
+      "state": "excluded",
+      "by": null,
+      "tier": null,
+      "reason": "sass-parser leaves @charset out of the tree, because Sass writes the charset itself. The rule receives nothing.",
+      "issue": null,
+      "options": { "at-charset-rule-no-invalid": true },
+      "proof": [{ "file": "parity/cases/core-at-charset-rule-no-invalid.sass", "reported": [] }]
+    },
+    {
+      "name": "declaration-property-custom-property-allowed-list",
+      "added_in": "18.0.0",
+      "purpose": "Specify allowed custom properties per property.",
+      "state": "core",
+      "by": "declaration-property-custom-property-allowed-list",
+      "tier": "opt-in",
+      "reason": "It reports on .sass. The allowed lists belong to each project.",
+      "issue": null,
+      "options": {
+        "declaration-property-custom-property-allowed-list": { "/^margin/": ["/^--space-/"] }
+      },
+      "proof": [
+        {
+          "file": "parity/cases/core-declaration-property-custom-property-allowed-list.sass",
+          "reported": ["2:declaration-property-custom-property-allowed-list"]
+        }
+      ]
+    },
+    {
+      "name": "selector-no-invalid",
+      "added_in": "17.10.0",
+      "purpose": "Disallow invalid selectors.",
+      "state": "core",
+      "by": "selector-no-invalid",
+      "tier": "recommended",
+      "reason": "It is on in recommended when the installed Stylelint ships it.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/core-selector-no-invalid.sass",
+          "reported": ["1:selector-no-invalid"]
+        }
+      ]
+    },
+    {
+      "name": "selector-no-unmatchable",
+      "added_in": "17.15.0",
+      "purpose": "Disallow selectors that can never match.",
+      "state": "excluded",
+      "by": null,
+      "tier": null,
+      "reason": "It reads \"&\" as CSS nesting does and reports valid Sass: \"&:hover\" under \"a::before\" compiles to a selector that matches.",
+      "issue": null,
+      "options": { "selector-no-unmatchable": true },
+      "proof": [
+        {
+          "file": "parity/cases/core-selector-no-unmatchable.sass",
+          "reported": ["2:selector-no-unmatchable"]
+        }
+      ]
+    },
+    {
+      "name": "unit-layout-mappings",
+      "added_in": "17.10.0",
+      "purpose": "Require or disallow logical or physical units.",
+      "state": "core",
+      "by": "unit-layout-mappings",
+      "tier": "opt-in",
+      "reason": "It reports on .sass. Logical or physical units are a choice of each project.",
+      "issue": null,
+      "options": { "unit-layout-mappings": "flow-relative" },
+      "proof": [
+        {
+          "file": "parity/cases/core-unit-layout-mappings.sass",
+          "reported": ["2:unit-layout-mappings"]
+        }
+      ]
+    },
+    {
+      "name": "value-keyword-layout-mappings",
+      "added_in": "17.10.0",
+      "purpose": "Require or disallow logical or physical keywords.",
+      "state": "core",
+      "by": "value-keyword-layout-mappings",
+      "tier": "opt-in",
+      "reason": "It reports on .sass. Logical or physical keywords are a choice of each project.",
+      "issue": null,
+      "options": { "value-keyword-layout-mappings": "flow-relative" },
+      "proof": [
+        {
+          "file": "parity/cases/core-value-keyword-layout-mappings.sass",
+          "reported": ["2:value-keyword-layout-mappings"]
+        }
+      ]
+    },
+    {
+      "name": "value-no-invalid",
+      "added_in": "18.0.0",
+      "purpose": "Disallow invalid values.",
+      "state": "excluded",
+      "by": null,
+      "tier": null,
+      "reason": "It reports a $variable inside a plain function call, which is valid Sass (issue 166).",
+      "issue": null,
+      "options": { "value-no-invalid": true },
+      "proof": [
+        { "file": "parity/cases/core-value-no-invalid.sass", "reported": ["5:value-no-invalid"] }
+      ]
+    },
+    {
+      "name": "value-type-custom-property-required-list",
+      "added_in": "18.0.0",
+      "purpose": "Require custom properties for value types (experimental).",
+      "state": "core",
+      "by": "value-type-custom-property-required-list",
+      "tier": "opt-in",
+      "reason": "It reports on .sass. The value types belong to each project.",
+      "issue": null,
+      "options": { "value-type-custom-property-required-list": ["length"] },
+      "proof": [
+        {
+          "file": "parity/cases/core-value-type-custom-property-required-list.sass",
+          "reported": ["2:value-type-custom-property-required-list"]
+        }
+      ]
+    }
+  ]
+}
