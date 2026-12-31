@@ -17,7 +17,8 @@
  * ```
  */
 import stylelint from 'stylelint';
-import type { AtRule, ChildNode, Container, Declaration } from 'postcss';
+import type { AtRule, ChildNode, Declaration, Node } from 'postcss';
+import { Scopes } from '../../utils/scopes.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -40,21 +41,12 @@ const messages = utils.ruleMessages(ruleName, {
   rejected: (variable: string) => `Unexpected duplicate variable declaration '${variable}'`,
 });
 
-/**
- * Checks whether a declaration node represents a `!default` variable.
- *
- * @param node - The PostCSS `Declaration` node
- * @returns `true` if the value ends with `!default`
- */
-function isDefaultDeclaration(node: Declaration): boolean {
-  // sass-parser's Declaration.important is not yet implemented (throws),
-  // so we check the raw source text for !default instead
-  if (node.source?.start && node.source?.end) {
-    const raw = node.source.input.css.slice(node.source.start.offset, node.source.end.offset + 1);
-    return raw.includes('!default');
-  }
-  const value = node.value ?? '';
-  return value.trim().endsWith('!default');
+/** What sass-parser gives to a variable, beside the PostCSS fields. */
+interface VariableDeclaration extends Declaration {
+  /** `true` with `!default`. PostCSS leaves the flag in the value. */
+  guarded?: boolean;
+  /** `true` with `!global`. */
+  global: boolean;
 }
 
 /**
@@ -90,16 +82,32 @@ function isInsideAtRule(node: ChildNode): boolean {
   return false;
 }
 
+/**
+ * Tells whether a block writes the root variables, also with no `!global`. Sass does so in `@if`,
+ * `@else`, `@each`, `@for` and `@while` when no other block stands around them.
+ *
+ * @param node - A declaration in a block
+ * @returns `true` when only control flow stands between the node and the root
+ */
+function sharesRoot(node: Node): boolean {
+  const { parent } = node;
+  if (parent?.type !== 'atrule') return parent?.type === 'root';
+  return /^(?:if|else|each|for|while)$/.test((parent as AtRule).name) && sharesRoot(parent);
+}
+
 interface SecondaryOptions {
   ignoreDefaults?: boolean;
   ignoreInside?: string[];
+  nestedScopes?: boolean;
 }
 
 /**
  * Stylelint rule function for `sass/no-duplicate-dollar-variables`.
  *
- * Walks all declarations starting with `$` and tracks seen variable names
- * per scope (parent node). Reports duplicates within the same scope.
+ * Walks all declarations starting with `$` and tracks the variable names of each scope (parent
+ * node). Reports duplicates within the same scope. `!global` in a block writes another variable than
+ * a local one of the same name. With `nestedScopes` it counts for the root, and a variable that a
+ * scope around it holds is reported too.
  *
  * @param primary - The primary option (boolean `true` to enable)
  * @param secondaryOptions - Optional secondary options
@@ -116,6 +124,7 @@ const ruleFunction: stylelint.Rule = (primary, secondaryOptions) => {
         possible: {
           ignoreDefaults: [true, false],
           ignoreInside: ['at-rule', 'if-else'],
+          nestedScopes: [true, false],
         },
         optional: true,
       },
@@ -126,36 +135,36 @@ const ruleFunction: stylelint.Rule = (primary, secondaryOptions) => {
     const ignoreDefaults = opts.ignoreDefaults === true;
     const ignoreInside = opts.ignoreInside ?? [];
 
-    // Track seen variable names per scope (using parent node identity)
-    const scopeMap = new Map<Container | undefined, Set<string>>();
+    const { nestedScopes } = opts;
+    const scopes = new Scopes(nestedScopes);
 
     root.walkDecls((decl) => {
       const prop = decl.prop;
       if (!prop.startsWith('$')) return;
+      const { global, guarded = decl.value.includes('!default') } = decl as VariableDeclaration;
 
       // Check ignoreInside options
       if (ignoreInside.includes('if-else') && isInsideIfElse(decl)) return;
       if (ignoreInside.includes('at-rule') && isInsideAtRule(decl)) return;
 
       // Check ignoreDefaults
-      if (ignoreDefaults && isDefaultDeclaration(decl)) return;
+      if (ignoreDefaults && guarded) return;
 
-      const scope = decl.parent;
-      let seen = scopeMap.get(scope);
-      if (!seen) {
-        seen = new Set<string>();
-        scopeMap.set(scope, seen);
-      }
-
-      if (seen.has(prop)) {
+      const writesRoot = global && decl.parent !== root;
+      // A block writes a root variable with `!global` on purpose, so by default only a second write
+      // of the same block repeats it.
+      const known =
+        writesRoot && !nestedScopes
+          ? scopes.declare(sharesRoot(decl) ? prop : `${prop} !global`, decl.parent!)
+          : scopes.declare(prop, writesRoot ? root : decl.parent!);
+      // `!default !global` in a block keeps the value of the root variable.
+      if (known && !(writesRoot && guarded)) {
         utils.report({
           message: messages.rejected(prop),
           node: decl,
           result,
           ruleName,
         });
-      } else {
-        seen.add(prop);
       }
     });
   };

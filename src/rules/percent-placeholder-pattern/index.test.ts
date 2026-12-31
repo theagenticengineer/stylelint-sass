@@ -116,3 +116,53 @@ describe('sass/percent-placeholder-pattern', () => {
     expect(result.warnings).toHaveLength(0);
   });
 });
+
+describe('sass/percent-placeholder-pattern, each placeholder', () => {
+  /**
+   * Lints a text and lists its reports.
+   *
+   * @param code - A stylesheet of the indented syntax
+   * @returns The reports, as `line:column-endColumn name`
+   */
+  async function reports(code: string) {
+    const { warnings, parseErrors } = await lint(code);
+    expect(parseErrors).toEqual([]);
+    return warnings.map(
+      (w) => `${w.line}:${w.column}-${w.endColumn} ${/Expected (\S+)/.exec(w.text)![1]}`,
+    );
+  }
+
+  it.each([
+    ['in a list', '.a, %fooBar\n  top: 0\n', ['1:5-12 %fooBar']],
+    ['after a class', '.a %fooBar\n  top: 0\n', ['1:4-11 %fooBar']],
+    ['on another line', '.a,\n%fooBar // b\n  top: 0\n', ['2:1-8 %fooBar']],
+    ['before a pseudo-class', '%fooBar:hover\n  top: 0\n', ['1:1-8 %fooBar']],
+    ['in a compound selector', '.a%fooBar.b\n  top: 0\n', ['1:3-10 %fooBar']],
+    ['inside a pseudo-class', '.a:not(%fooBar)\n  top: 0\n', ['1:8-15 %fooBar']],
+    ['twice', '%fooBar > %x, %barFoo\n  top: 0\n', ['1:1-8 %fooBar', '1:15-22 %barFoo']],
+    ['beside an interpolated one', '%a-#{$b}, %fooBar\n  top: 0\n', ['1:11-18 %fooBar']],
+    [
+      'in a nested rule',
+      '.a\n  @media print\n    &:hover %fooBar\n      top: 0\n',
+      ['3:13-20 %fooBar'],
+    ],
+    ['with an escape', '%foo\\42 ar.b\n  top: 0\n', ['1:1-11 %fooBar']],
+  ])('reports a name %s', async (_name, code, expected) => {
+    expect(await reports(code)).toEqual(expected);
+  });
+
+  it.each([
+    ['before a pseudo-class', '%a:hover\n  top: 0\n'],
+    ['before a class', '%x.aB\n  top: 0\n'],
+    ['before a pseudo-element', '%x::before\n  top: 0\n'],
+    ['before an attribute', '%x[data-aB="%fooBar"]\n  top: 0\n'],
+    ['in a list', '%a, .fooBar, %b-c\n  top: 0\n'],
+    ['with an interpolation', '%fooBar#{$b}\n  top: 0\n'],
+  ])('accepts a name %s', async (_name, code) => {
+    expect(await reports(code)).toEqual([]);
+  });
+
+  it('accepts a keyframe percentage', async () => {
+    expect(await reports('@keyframes a\n  0%, 50%\n    top: 0\n')).toEqual([]);
+  });
+});

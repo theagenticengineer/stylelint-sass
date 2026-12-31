@@ -72,6 +72,9 @@ Two leading prefixes, such as `--name`, are reported.
 
 A regex pattern (string or RegExp) that function names must match.
 
+An invalid regular expression and an empty pattern (`""`, `"/"`, `"//"`) are refused as an invalid
+option.
+
 ## BAD
 
 ```sass

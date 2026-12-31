@@ -16,7 +16,12 @@
  * ```
  */
 import stylelint from 'stylelint';
-import { matchesPattern, PRIVATE_OR_PUBLIC_KEBAB_CASE, toRegExp } from '../../utils/patterns.js';
+import {
+  isPatternOption,
+  matchesPattern,
+  PRIVATE_OR_PUBLIC_KEBAB_CASE,
+  toRegExp,
+} from '../../utils/patterns.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -88,10 +93,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, {
       actual: primary,
-      // An empty string would be a pattern that accepts every name.
-      possible: [
-        (v: unknown) => v === true || v instanceof RegExp || (typeof v === 'string' && v !== ''),
-      ],
+      possible: [isPatternOption],
     });
     if (!validOptions) return;
 

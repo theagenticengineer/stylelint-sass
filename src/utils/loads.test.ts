@@ -81,6 +81,13 @@ describe('loadsOf', () => {
   ])('skips %s', (_name, code) => {
     expect(loads(code).filter((load) => !load.startsWith('use sass:'))).toEqual([]);
   });
+
+  it('lists a URL with an escape on demand', () => {
+    const code = '@use "a\\"b" as c\n@forward \'a\\62\' as d-*\n@import "\\5f a"\n';
+    const root = customSyntax.parse!(code) as unknown as Root;
+    expect(loadsOf(root, true).map(({ url }) => url)).toEqual(['a\\"b', 'a\\62', '\\5f a']);
+    expect(loadsOf(root)).toEqual([]);
+  });
 });
 
 describe('filePartOf', () => {

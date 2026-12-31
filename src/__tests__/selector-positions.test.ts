@@ -41,7 +41,8 @@ describe('selector rule positions', () => {
     ],
     ['sass/at-extend-no-missing-placeholder', '.a\n  @extend .b\n', ['2:3-2:14']],
     ['sass/declarations-before-nesting', '.a\n  .b\n    x: y\n  color: $c\n', ['4:3-4:13']],
-    ['sass/percent-placeholder-pattern', '%Bad\n  x: y\n', ['1:1-2:8'], /^[a-z-]+$/],
+    ['sass/percent-placeholder-pattern', '%Bad\n  x: y\n', ['1:1-1:5'], /^[a-z-]+$/],
+    ['sass/percent-placeholder-pattern', '\ufeff.a, %Bad\n  x: y\n', ['1:5-1:9'], /^[a-z-]+$/],
   ])('%s reports %j at %j', async (rule, code, expected, option = true) => {
     expect(await ranges(code, rule, option)).toEqual(expected);
   });
