@@ -67,6 +67,7 @@
     "sass-parser": "^0.5.6",
     "stylelint": "^18.0.0",
     "stylelint-config-recommended-scss": "18.0.0",
+    "stylelint-config-standard": "41.1.0",
     "stylelint-config-standard-scss": "18.0.0",
     "stylelint-scss": "7.6.1",
     "typescript": "^5.9.3",

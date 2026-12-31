@@ -181,6 +181,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   accepts a value such as `[full]minmax(0, 1fr)`, gives one report for a nested rule, and reads a
   selector on two lines. It also reads the lines after a comment in a selector list, reports `*a`,
   and accepts a string inside an interpolation of an attribute value ([#221]).
+- The README shows the setup beside another config, such as `stylelint-config-standard`: one override
+  for `.sass` files. That config stopped the run on a `.sass` file with a declaration, a variable or
+  a `//` comment. `recommended` now turns off `annotation-no-unknown`,
+  `keyframe-declaration-no-important` and `comment-whitespace-inside`, which throw on valid Sass, and
+  the override turns off the edits that stop the run in an editor ([#237]).
 - `sass/dollar-variable-no-missing-interpolation` reads each at-rule that Sass writes to the CSS as
   text, such as `@layer`, `@container`, `@property` and an unknown at-rule. It reports `$small` in
   `@container (width > $small)`, and in the parts of an `@import` that Sass writes as text, such as
@@ -459,3 +464,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#229]: https://github.com/theagenticengineer/stylelint-sass/issues/229
 [#230]: https://github.com/theagenticengineer/stylelint-sass/issues/230
 [#233]: https://github.com/theagenticengineer/stylelint-sass/issues/233
+[#237]: https://github.com/theagenticengineer/stylelint-sass/issues/237
