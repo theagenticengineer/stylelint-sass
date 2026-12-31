@@ -64,7 +64,7 @@ describe(RULE, () => {
     ['placeholders', '%base[x]\n  color: red\n'],
     ['interpolation', '.a#{$x}b\n  color: red\n[#{$attr}]\n  color: red\n'],
     ['a functional pseudo-class closing before a class', ':is(.a).b\n  color: red\n'],
-    // Dart Sass 1.108 accepts `[x]*` without a deprecation warning.
+    // Dart Sass 1.109 and 2.3 accept `[x]*` without a deprecation warning.
     ['the universal selector after an attribute selector', '[x]*\n  color: red\n'],
     ['attribute values with brackets in strings', '[data-x="]a"]\n  color: red\n'],
     ['at-rules and declarations', '@media (min-width: 1px)\n  .a\n    color: red\n'],

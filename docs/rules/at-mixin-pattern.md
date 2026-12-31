@@ -48,7 +48,8 @@ other files. The default pattern accepts that prefix, so `=-box` and `@mixin _bo
   top: 0
 ```
 
-Two leading prefixes, such as `--name`, are reported.
+Two leading prefixes are reported, such as `-_name`. Sass itself stops at a mixin with the name
+`--name`.
 
 ## Options
 

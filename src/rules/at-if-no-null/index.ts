@@ -2,19 +2,20 @@
  * Rule: `sass/at-if-no-null`
  *
  * Disallow explicit `null` comparisons in the conditions of `@if` and `@else if`.
- * Sass truthiness checks already handle `null` implicitly, so
- * `@if $x != null` can be replaced with `@if $x` and
- * `@if $x == null` can be replaced with `@if not $x`.
+ * A condition is false for `null`, so `@if $x` takes the place of `@if $x != null`, and
+ * `@if not $x` takes the place of `@if $x == null`. The two differ for `false` alone.
  *
  * @example
  * ```sass
  * // BAD — triggers the rule
- * @if $x != null
- *   color: red
+ * .card
+ *   @if $x != null
+ *     color: red
  *
- * // GOOD — use truthiness instead
- * @if $x
- *   color: red
+ * // GOOD: false for `null` too
+ * .card
+ *   @if $x
+ *     color: red
  * ```
  */
 import type { AnyExpression } from 'sass-parser';

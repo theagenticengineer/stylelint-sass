@@ -44,7 +44,8 @@ The report names the function.
 
 - The result of a CSS function, such as `var(--a)`, has no quotes, and `unquote(var(--a))` gets no
   report.
-- `unquote(a / b)` and `unquote("a" - b)` get no report.
+- `unquote("a" - b)` gets no report. `unquote(a / b)` gets none either: Dart Sass 1 returns the text,
+  and Dart Sass 2 stops, because `a / b` is a list there.
 - A file that `@import` or `as *` loads can define its own `unquote()` or assign the variable. The
   rule reads one file, and reports the call.
 

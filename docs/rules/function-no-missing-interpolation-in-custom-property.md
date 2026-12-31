@@ -23,11 +23,15 @@ CSS as it is. So `--size: math.div(16px, 2)` gives the text `math.div(16px, 2)`,
 
 - A call with the namespace of a loaded module: `lib.gap()` after `@use "lib"`.
 - A function of a `sass:` module under the name of the module, also with no `@use`: `map.get()`.
-- A global Sass function: `darken()`, `map-get()`, `percentage()`.
+- A global Sass function: `map-get()`, `percentage()`, `darken()`.
 - A `@function` of the same file, also one with the name of a CSS function.
 - A function of a `sass:` module that `as *` loads, when CSS has no function with that name.
 
 The report covers the name of the outer call. `#{}` around it covers the calls inside it.
+
+Dart Sass 2 removed `darken()`, `red()` and the other global functions for one channel of a color,
+and `feature-exists()`. It writes `#{darken(red, 10%)}` to the CSS as text too, so these calls need
+the replacement that [`sass/no-global-function-names`](no-global-function-names.md) names.
 
 ## What the rule skips
 

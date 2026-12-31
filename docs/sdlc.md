@@ -502,7 +502,9 @@ Create `docs/rules/<name>.md` with:
 
 - Description and rationale
 - Default severity and options
-- BAD/GOOD examples in `.sass` syntax
+- BAD/GOOD examples in `.sass` syntax. `rule-pages.test.ts` runs them: the rule reports each BAD
+  example, and each GOOD example compiles on Dart Sass 1 and 2 with no warning
+- A version beside each statement on Dart Sass that holds for one version alone
 
 ### Step 6 — Verify
 

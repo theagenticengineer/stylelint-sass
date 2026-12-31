@@ -46,12 +46,21 @@ namespace matches as it is written: `lib.gap`.
 - The CSS functions of the installed Stylelint, in any letter case, each vendor prefix, and each
   plain CSS function such as `--gap()`. The rule adds the functions that the list of Stylelint 17
   lacks, such as `tech()` and `inherit()`.
-- The global Sass functions, in lower case, as Sass reads them.
+- The global Sass functions of Dart Sass 1, in lower case, as Sass reads them.
 - Each `@function` of the file. Sass reads `_` as `-`, so `my_gap()` calls `my-gap`.
 - The functions of a `sass:` module that `as *` loads.
 - Each call with the namespace of a loaded module. Sass itself stops at an unknown member.
 
 A call with a namespace that no `@use` of the file loads is reported.
+
+Dart Sass 2 removed 16 global functions, and writes a call of one to the CSS as text, with no error
+and no warning:
+
+- 15 functions that read or change a channel of a color, such as `red()` and `darken()`.
+- `feature-exists()`.
+
+This rule stays silent on them. [`sass/no-global-function-names`](no-global-function-names.md) lists
+them, reports each call and names the replacement, so one call gets one report.
 
 ## What the rule skips
 

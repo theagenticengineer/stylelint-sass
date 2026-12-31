@@ -29,14 +29,23 @@ export interface Compiled {
   texts: string[];
 }
 
-/** The file behind each URL that a test loads. */
-const MODULE = '$a: 1 !default\n$-p: 1 !default\n';
+/** The file behind each URL that a test loads, when the test gives no other. */
+const MODULE = `$a: 1 !default
+$-p: 1 !default
+@function get-a()
+  @return $a
+=put-a
+  a: get-a()
+=put-b
+  +put-a
+`;
 
 /**
  * Compiles a stylesheet of the indented syntax.
  *
  * @param sass - The version of Dart Sass
  * @param source - The stylesheet
+ * @param module - The stylesheet behind each URL that the source loads
  * @returns The CSS, the error and the warnings
  *
  * @example
@@ -44,7 +53,11 @@ const MODULE = '$a: 1 !default\n$-p: 1 !default\n';
  * compile(sass2, 'a\n  top: red(blue)\n').css; // 'a {\n  top: red(blue);\n}'
  * ```
  */
-export function compile(sass: typeof sass1 | typeof sass2, source: string): Compiled {
+export function compile(
+  sass: typeof sass1 | typeof sass2,
+  source: string,
+  module = MODULE,
+): Compiled {
   const ids: string[] = [];
   const texts: string[] = [];
   const options: Sass1.StringOptions<'sync'> = {
@@ -53,7 +66,7 @@ export function compile(sass: typeof sass1 | typeof sass2, source: string): Comp
     importers: [
       {
         canonicalize: (url) => new URL(url, 'test:/'),
-        load: () => ({ contents: MODULE, syntax: 'indented' }),
+        load: () => ({ contents: module, syntax: 'indented' }),
       },
     ],
     logger: {

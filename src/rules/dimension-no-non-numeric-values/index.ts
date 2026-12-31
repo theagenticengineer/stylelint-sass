@@ -3,8 +3,7 @@
  *
  * Disallow constructing dimension values by concatenating a number with a
  * unit string (e.g., `$n + "px"`). Use multiplication by a unit literal
- * (`$n * 1px`) instead, which preserves type safety and avoids producing
- * unquoted strings that only look like dimensions.
+ * (`$n * 1px`) instead, which gives a number that Sass can compute with.
  *
  * @example
  * ```sass

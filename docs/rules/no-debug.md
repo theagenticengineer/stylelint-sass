@@ -12,8 +12,10 @@ useful while developing — for instance, inspecting a variable's value or verif
 return:
 
 ```sass
+@use "sass:math"
+
 @debug math.div(100px, 3)
-// Prints: 33.3333333333px
+// Prints: 33.333333333333336px
 ```
 
 However, `@debug` statements left in production code pollute build logs with noise that obscures

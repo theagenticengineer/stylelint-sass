@@ -1189,7 +1189,7 @@
       "scss_config": "recommended",
       "state": "covered",
       "by": "sass/operator-no-newline-before",
-      "reason": "Reports the operators of math and the comparisons, inside brackets: a break before an operator is a syntax error elsewhere. `(1px` with `-$b)` on the next line is a subtraction and gets a report, and with `-2px)` it is a list. Both accept `and`, `or` and a slash that Sass writes to the CSS.",
+      "reason": "Reports the operators of math and the comparisons, inside brackets: a break before an operator is a syntax error elsewhere. `(1px` with `-$b)` on the next line gets a report: it is a subtraction in Dart Sass 1 and an error in Dart Sass 2. With `-2px)` it is a list. Both accept `and`, `or` and a slash that Sass writes to the CSS.",
       "issue": null,
       "proof": [
         {

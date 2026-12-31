@@ -7,9 +7,13 @@ Disallow a line break between an operator and its left operand.
 
 ## Why?
 
-A `-` at the start of a line has two meanings. `(8px` with `-$gap)` on the next line is a
-subtraction. With `-4px)` on the next line it is a list of two values. An operation on one line
-shows which one you wrote.
+A `-` at the start of a line has two meanings. With `(8px` on the line above:
+
+- `-4px)` makes a list of two values.
+- `-$gap)` makes a subtraction in Dart Sass 1, with the warning `strict-unary`. Dart Sass 2 stops
+  there with an error.
+
+An operation on one line shows which one you wrote.
 
 ## Configuration
 

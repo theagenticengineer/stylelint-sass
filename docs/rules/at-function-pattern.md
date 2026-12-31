@@ -5,6 +5,8 @@ Unlike mixins (which output CSS), functions produce values you can use in any ex
 values, variable assignments, other function calls, etc.
 
 ```sass
+@use "sass:math"
+
 @function to-rem($px)
   @return math.div($px, 16) * 1rem
 
@@ -24,9 +26,10 @@ on their own. They appear inline in property values, variable assignments, and o
 their names are highly visible:
 
 ```sass
-font-size: to-rem(18)
-padding: spacing(2)
-z-index: z-index-above($modal)
+.modal
+  font-size: to-rem(18)
+  padding: spacing(2)
+  z-index: z-index-above($modal)
 ```
 
 Inconsistent naming conventions (`toRem`, `ToRem`, `to_rem`) make functions harder to recognize in
@@ -79,12 +82,16 @@ option.
 
 ```sass
 // camelCase
+@use "sass:math"
+
 @function toRem($px)
   @return math.div($px, 16) * 1rem
 ```
 
 ```sass
 // PascalCase
+@use "sass:math"
+
 @function ToRem($px)
   @return math.div($px, 16) * 1rem
 ```
@@ -93,6 +100,8 @@ option.
 
 ```sass
 // kebab-case
+@use "sass:math"
+
 @function to-rem($px)
   @return math.div($px, 16) * 1rem
 ```

@@ -130,12 +130,31 @@ describe(RULE, () => {
       '@use "sass:color" as *\n@function red($a)\n  @return $a\n$b: red($c)\n',
     ],
     ['a project module', '@use "ui/color"\n$a: color.red($b)\n'],
+    ['a project module as *', '@use "libs/color" as *\n$a: red($b)\n'],
     ['the function of another sass: module', '@use "sass:math" as color\n$a: color.red($b)\n'],
     ['a string', `${COLOR}$a: "color.red($b)"\n`],
     ['the text of a custom property', `${COLOR}a\n  --b: color.red($b)\n`],
   ])('accepts %s', async (_name, code) => {
     expect(await reports(code)).toEqual([]);
   });
+
+  it.each(['alpha(opacity=50)', 'opacity(50%)'])(
+    'reports the filter %s after sass:color as *, where Dart Sass 2 stops',
+    async (filter) => {
+      const code = (load: string) => `${load}\na\n  filter: ${filter}\n`;
+      const flat = code('@use "sass:color" as *');
+      expect(await reports(flat)).toHaveLength(1);
+      expect(compile(sass1, flat).ids).toEqual(['color-module-compat']);
+      expect(compile(sass2, flat).error).toContain('is not a color');
+
+      const named = code('@use "sass:color"');
+      expect(await reports(named)).toEqual([]);
+      for (const sass of [sass1, sass2]) {
+        const { css, texts } = compile(sass, named);
+        expect([css, texts]).toEqual([`a {\n  filter: ${filter};\n}`, []]);
+      }
+    },
+  );
 
   it.each(['valid.sass', 'sass-constructs.sass'])('reports nothing on %s', async (file) => {
     const files = resolve(import.meta.dirname, '../../__tests__/fixtures', file);

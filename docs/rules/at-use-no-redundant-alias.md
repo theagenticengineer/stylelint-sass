@@ -110,6 +110,6 @@ noise. Note that `@forward` rules are not checked — they have different aliasi
 ```
 
 ```sass
-// @forward is NOT flagged
-@forward "colors" as colors
+// @forward with a prefix is accepted
+@forward "colors" as colors-*
 ```

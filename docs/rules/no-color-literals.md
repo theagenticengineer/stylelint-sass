@@ -144,8 +144,10 @@ $primary: #036
 
 ```sass
 // design token map — colors in variable assignment
+@use "sass:map"
+
 $colors: (primary: #036, error: red, success: green)
 
 .link
-  color: map-get($colors, error)
+  color: map.get($colors, error)
 ```

@@ -408,7 +408,7 @@ function keepsSlashAt(slash: Part): boolean {
  */
 function isInCalculation(expression: Part): boolean {
   let part = expression.parent;
-  while (part && !/^(?:interpolation|function-call)$/.test(part.sassType ?? '')) part = part.parent;
+  while (part && !/(?:interpolation|function-call)$/.test(part.sassType ?? '')) part = part.parent;
   return part !== undefined && isCallOf(part, MATH_FUNCTION) && !takesSass(part);
 }
 

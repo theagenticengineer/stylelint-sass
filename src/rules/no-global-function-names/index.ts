@@ -161,9 +161,7 @@ function isColor(expression: AnyExpression | undefined, readCall: ReadCall, plac
   if (!expression) return false;
   if (expression.sassType === 'parenthesized') return isColor(expression.inParens, readCall, place);
   if (!isVariable(expression)) {
-    return (
-      expression.sassType === 'color' || COLOR_FUNCTION.test(readCall(expression)?.fullName ?? '')
-    );
+    return expression.sassType === 'color' || COLOR_FUNCTION.test(readCall(expression)?.name ?? '');
   }
   if (!place || expression.namespace) return false;
   const assignments = assignmentsOf(place, expression.variableName);

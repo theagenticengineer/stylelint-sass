@@ -10,15 +10,15 @@ a type selector first, then classes, IDs, attributes and pseudo-classes.
 ## Why?
 
 CSS never allowed `[class]a`, and it is unclear whether it means `a[class]` or `[class] a`. Sass
-used to read it as `[class] a`. Dart Sass 1.100.0 deprecates it, and Dart Sass 2.0.0 makes it an
-error ([deprecation page](https://sass-lang.com/d/adjacent-compounds)).
+used to read it as `[class] a`. It is deprecated since Dart Sass 1.100, and an error since 2.3
+([deprecation page](https://sass-lang.com/d/adjacent-compounds)).
 
 sass-parser rewrites `[class]a` to `[class] a` in the parsed selector, so core Stylelint selector
 rules see a descendant combinator. This rule reads the selector as written.
 
-It reports what Dart Sass 1.108 reports: a type selector, written with or without a namespace,
-right after `]` or `)`. Dart Sass accepts the universal selector there (`[x]*`), so the rule does
-too. It skips interpolation and strings.
+It reports what Dart Sass 1.109 warns on and 2.3 refuses: a type selector, written with or without a
+namespace, right after `]` or `)`. Dart Sass accepts the universal selector there (`[x]*`), so the
+rule does too. It skips interpolation and strings.
 
 ## Configuration
 

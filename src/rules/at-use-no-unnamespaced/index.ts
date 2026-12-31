@@ -1,9 +1,8 @@
 /**
  * Rule: `sass/at-use-no-unnamespaced`
  *
- * Disallow `@use` with `as *` (unnamespaced). Unnamespaced `@use` dumps
- * all members into the current scope, defeating the purpose of the module
- * system and risking name collisions — the same problem `@import` had.
+ * Disallow `@use` with `as *`. It brings each member into the file with no namespace, so the
+ * reader cannot tell which module a name comes from, and Sass stops at a name of two modules.
  *
  * @example
  * ```sass
