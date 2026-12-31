@@ -186,6 +186,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a `//` comment. `recommended` now turns off `annotation-no-unknown`,
   `keyframe-declaration-no-important` and `comment-whitespace-inside`, which throw on valid Sass, and
   the override turns off the edits that stop the run in an editor ([#237]).
+- The README shows the setup beside `stylelint-config-standard-scss` and
+  `stylelint-config-recommended-scss`: one override for `.scss` files and one for `.sass` files. Both
+  configs turn on rules of stylelint-scss that stop the run on valid `.sass` ([#240]).
 - `sass/dollar-variable-no-missing-interpolation` reads each at-rule that Sass writes to the CSS as
   text, such as `@layer`, `@container`, `@property` and an unknown at-rule. It reports `$small` in
   `@container (width > $small)`, and in the parts of an `@import` that Sass writes as text, such as
@@ -465,3 +468,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#230]: https://github.com/theagenticengineer/stylelint-sass/issues/230
 [#233]: https://github.com/theagenticengineer/stylelint-sass/issues/233
 [#237]: https://github.com/theagenticengineer/stylelint-sass/issues/237
+[#240]: https://github.com/theagenticengineer/stylelint-sass/issues/240

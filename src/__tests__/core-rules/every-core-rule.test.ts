@@ -5,21 +5,7 @@ import { describe, it, expect } from 'vitest';
 import stylelint from 'stylelint';
 import recommended from '../../recommended.js';
 import customSyntax from '../../syntax.js';
-import { lintSass, SASS_CONSTRUCTS } from './lint.js';
-
-/**
- * Valid `.sass`. The first file holds the constructs of the tests of each core rule. Each other file
- * stops a rule that no other file stops, with the four longhands and with the keyframe.
- */
-const FILES = [
-  SASS_CONSTRUCTS,
-  '$a: 1px !default\n$m: (b: 1, c: 2) !important\n=d($x)\n  left: $x\n@function e($x)\n  @return $x\n' +
-    '.f\n  color: red !important\n  --g: 1\n  margin: 1px 2px\n  font: 12px/1 serif\n' +
-    '  font-family: Arial, serif\n  grid-template-areas: "h i"\n  background: url("j.png")\n' +
-    '  border:\n    top: 1px solid\n  #{$a}-k: calc(1px + $a)\n  +d(1px)\n' +
-    '  margin-top: 1px\n  margin-right: 2px\n  margin-bottom: 3px\n  margin-left: 4px\n',
-  '@keyframes l\n  from\n    top: 0 !important\n  50%\n    top: $a\n  to\n    --g: 1px\n',
-];
+import { lintSass, VALID_FILES } from './lint.js';
 
 /** Options that make a core rule run. Each rule takes the first one that it accepts. */
 const OPTIONS: unknown[] = [
@@ -48,9 +34,9 @@ const OPTIONS: unknown[] = [
 async function run(name: string): Promise<string> {
   for (const option of OPTIONS) {
     try {
-      const { invalidOptions } = await lintSass(FILES[0]!, { [name]: option });
+      const { invalidOptions } = await lintSass(VALID_FILES[0]!, { [name]: option });
       if (invalidOptions.length > 0) continue;
-      for (const code of FILES.slice(1)) await lintSass(code, { [name]: option });
+      for (const code of VALID_FILES.slice(1)) await lintSass(code, { [name]: option });
       return 'ok';
     } catch (error) {
       return (error as Error).message;
@@ -162,7 +148,7 @@ describe('the README setup beside stylelint-config-standard', () => {
     ['a comment after a declaration', '.a\n  top: 1px\n  // c\n  left: 1px\n'],
     ['an at-rule after a rule', '.a\n  top: 1px\n@media print\n  .b\n    top: 1px\n'],
     ['an @import', '@import "a.css"\n'],
-    ...FILES.map((code, index) => [`file ${index + 1}`, code] as const),
+    ...VALID_FILES.map((code, index) => [`file ${index + 1}`, code] as const),
   ])('reads %s, also in an editor', async (_name, code) => {
     const reports = await lint(code);
     expect(reports.rules).not.toContain('CssSyntaxError');

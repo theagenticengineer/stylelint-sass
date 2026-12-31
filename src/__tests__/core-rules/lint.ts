@@ -17,6 +17,20 @@ export const SASS_CONSTRUCTS = readFileSync(
 );
 
 /**
+ * Valid `.sass`. The first file holds the constructs of the tests of each core rule. Each other file
+ * stops a rule that no other file stops, with the four longhands and with the keyframe.
+ */
+export const VALID_FILES = [
+  SASS_CONSTRUCTS,
+  '$a: 1px !default\n$m: (b: 1, c: 2) !important\n=d($x)\n  left: $x\n@function e($x)\n  @return $x\n' +
+    '.f\n  color: red !important\n  --g: 1\n  margin: 1px 2px\n  font: 12px/1 serif\n' +
+    '  font-family: Arial, serif\n  grid-template-areas: "h i"\n  background: url("j.png")\n' +
+    '  border:\n    top: 1px solid\n  #{$a}-k: calc(1px + $a)\n  +d(1px)\n' +
+    '  margin-top: 1px\n  margin-right: 2px\n  margin-bottom: 3px\n  margin-left: 4px\n',
+  '@keyframes l\n  from\n    top: 0 !important\n  50%\n    top: $a\n  to\n    --g: 1px\n',
+];
+
+/**
  * Tells whether the installed Stylelint ships a rule, so tests of rules newer than the oldest
  * supported Stylelint skip there.
  *
