@@ -28,6 +28,8 @@ drops.
 Each variable outside `#{}`, with or without a namespace, in raw text:
 
 - a custom property, also with an interpolated name: `--#{$key}: $value`;
+- a function of CSS, such as `@function --gap()`: its `result`, also inside `@media` and `@if`, the
+  defaults of its parameters, and its types;
 - the name after `@keyframes`, with or without a vendor prefix, and after `@counter-style`;
 - a custom property, `selector()`, `font-tech()` and `font-format()` in `@supports`, also inside
   nested parentheses: `selector(:is($name, .b))`.
@@ -52,10 +54,14 @@ quotes. An assignment with `!global` sets the variable of the file, also from in
   `url(https://a.b/?$filter=1)`. Any other `$` of a URL, such as `url(/api/$metadata)`, looks like
   a variable and is reported. Put such a URL in quotes.
 - `#{$name}: $value`, where `$name` holds `--x`. Sass evaluates this value.
+- `result` outside a function of CSS, also in a mixin that the function includes. Sass evaluates it.
+- Any other property in a function of CSS, except a custom property. Sass evaluates it, also a
+  `result` nested under another property.
 
 ## Comments in a custom property
 
-Sass writes a `//` comment after a custom property to the CSS as a part of the value. Use
+Sass writes a `//` comment after a custom property to the CSS as a part of the value. It does the same
+after the `result` of a function of CSS. Use
 `/* stylelint-disable-line sass/dollar-variable-no-missing-interpolation */` there.
 
 ## BAD
@@ -85,6 +91,13 @@ $name: "slide"
   animation-name: $name
 ```
 
+```sass
+$gap: 2px
+
+@function --double(--size: $gap)
+  result: calc($gap * 2)
+```
+
 ## GOOD
 
 ```sass
@@ -111,4 +124,11 @@ $name: slide
 
 .card
   animation-name: $name
+```
+
+```sass
+$gap: 2px
+
+@function --double(--size: #{$gap})
+  result: calc(#{$gap} * 2)
 ```

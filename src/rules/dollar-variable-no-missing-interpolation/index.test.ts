@@ -321,3 +321,187 @@ describe(`${RULE} in SCSS`, () => {
     expect(await reports(code, sassParserScss)).toEqual(expected);
   });
 });
+
+describe(`${RULE} in a function of CSS`, () => {
+  /** Two variables, and a mixin with a content block. */
+  const HEAD = { sass: '$g: 2px\n=m\n  @content\n', scss: '$g: 2px;\n@mixin m { @content; }\n' };
+
+  /**
+   * Compiles a source with both versions of Dart Sass.
+   *
+   * @param code - The stylesheet
+   * @param syntax - The syntax of the source
+   * @returns The CSS on one line, which is the same on both versions
+   */
+  const css = (code: string, syntax: 'indented' | 'scss'): string => {
+    const [first, second] = [sass1, sass2].map((sass) => compile(sass, code, undefined, syntax));
+    expect(first).toEqual({ css: first!.css, ids: [], texts: [] });
+    expect(second).toEqual(first);
+    return first!.css.replace(/\s+/g, ' ');
+  };
+
+  // The place, the source in both syntaxes after the head, the text in the CSS, and the report.
+  it.each([
+    [
+      'result',
+      '@function --f()\n  result: $g\n',
+      '@function --f() { result: $g; }',
+      '$g',
+      'result',
+    ],
+    [
+      'calc()',
+      '@function --f()\n  result: calc($g * 2)\n',
+      '@function --f() { result: calc($g * 2); }',
+      'calc($g * 2)',
+      'result',
+    ],
+    [
+      'a function with its at-rule in capitals',
+      '@FUNCTION --f()\n  result: $g\n',
+      '@FUNCTION --f() { result: $g; }',
+      'result: $g',
+      'result',
+    ],
+    [
+      'result in capitals',
+      '@function --f()\n  RESULT: $g\n',
+      '@function --f() { RESULT: $g; }',
+      'RESULT: $g',
+      'RESULT',
+    ],
+    [
+      '@media',
+      '@function --f()\n  @media print\n    result: $g\n',
+      '@function --f() { @media print { result: $g; } }',
+      'result: $g',
+      'result',
+    ],
+    [
+      '@supports',
+      '@function --f()\n  @supports (top: 0)\n    result: $g\n',
+      '@function --f() { @supports (top: 0) { result: $g; } }',
+      'result: $g',
+      'result',
+    ],
+    [
+      '@if',
+      '@function --f()\n  @if true\n    result: $g\n',
+      '@function --f() { @if true { result: $g; } }',
+      'result: $g',
+      'result',
+    ],
+    [
+      'the content block of an include',
+      '@function --f()\n  +m\n    result: $g\n',
+      '@function --f() { @include m { result: $g; } }',
+      'result: $g',
+      'result',
+    ],
+    [
+      'a rule around the function',
+      '.a\n  @function --f()\n    result: $g\n',
+      '.a { @function --f() { result: $g; } }',
+      'result: $g',
+      'result',
+    ],
+    [
+      'an interpolated name',
+      '@function --f-#{$g}()\n  result: $g\n',
+      '@function --f-#{$g}() { result: $g; }',
+      '--f-2px() { result: $g',
+      'result',
+    ],
+    [
+      'a default of a parameter',
+      '@function --f(--a <length>: $g)\n  result: 1px\n',
+      '@function --f(--a <length>: $g) { result: 1px; }',
+      '--a <length>: $g',
+      '@function',
+    ],
+    [
+      'a default on a second line',
+      '@function --f(--a: 1px,\n  --b: $g)\n  result: 1px\n',
+      '@function --f(--a: 1px,\n  --b: $g) { result: 1px; }',
+      '--b: $g',
+      '@function',
+    ],
+    [
+      'a type of the result',
+      '@function --f() returns type($g)\n  result: 1px\n',
+      '@function --f() returns type($g) { result: 1px; }',
+      'returns type($g)',
+      '@function',
+    ],
+  ])('reports a variable in %s', async (_name, sass, scssCode, text, place) => {
+    const indented = HEAD.sass + sass;
+    const braces = HEAD.scss + scssCode;
+    expect(css(indented, 'indented')).toContain(text);
+    expect(css(braces, 'scss')).toContain(text);
+    const expected = [expect.stringMatching(/^\d+:\d+-\d+ \$g \| /)];
+    expect(await reports(indented)).toEqual(expected);
+    for (const syntax of [postcssScss, sassParserScss]) {
+      expect(await reports(braces, syntax)).toEqual(expected);
+    }
+    expect((await reports(indented))[0]).toContain(` | ${place}`);
+  });
+
+  it('names the place of the variable', async () => {
+    const code = '@function --f(--a: $g)\n  result: calc($g + lib.$h)\n';
+    expect(await reports(code)).toEqual([
+      '2:16-18 $g | result',
+      '2:25-27 $h | result',
+      '1:20-22 $g | @function',
+    ]);
+  });
+
+  it.each([
+    [
+      'an interpolated variable',
+      '@function --f(--a: #{$g})\n  result: calc(#{$g} * 2)\n',
+      '--a: 2px) { result: calc(2px * 2)',
+    ],
+    ['another property', '@function --f()\n  color: $g\n', 'color: 2px'],
+    ['a property that ends with result', '@function --f()\n  my-result: $g\n', 'my-result: 2px'],
+    ['a property that starts with result', '@function --f()\n  result-b: $g\n', 'result-b: 2px'],
+    [
+      'result as a nested property',
+      '@function --f()\n  font:\n    result: $g\n',
+      'font-result: 2px',
+    ],
+    [
+      'result in @if in a nested property',
+      '@function --f()\n  font:\n    @if true\n      result: $g\n',
+      'font-result: 2px',
+    ],
+    ['a local variable', '@function --f()\n  $l: $g\n  result: #{$l}\n', 'result: 2px'],
+    ['a query of @media', '@function --f()\n  @media (min-width: $g)\n    result: 1px\n', ': 2px)'],
+    ['an interpolated property', '@function --f()\n  #{"result"}: $g\n', 'result: 2px'],
+    ['a string', '@function --f()\n  result: "$g"\n', 'result: "$g"'],
+    ['result in a rule', '.a\n  result: $g\n', 'result: 2px'],
+    ['result in a mixin', '=n\n  result: $g\n@function --f()\n  +n\n', 'result: 2px'],
+    ['result in another at-rule', '@-x-function --f()\n  result: $g\n', 'result: 2px'],
+    [
+      'a function of Sass with hyphens',
+      '@function __f($a: $g)\n  @return $a\n.a\n  top: __f()\n',
+      'top: 2px',
+    ],
+  ])('accepts %s', async (_name, code, text) => {
+    expect(css(HEAD.sass + code, 'indented')).toContain(text);
+    expect(await reports(HEAD.sass + code)).toEqual([]);
+  });
+
+  it('accepts result as a nested property in SCSS', async () => {
+    const code = `${HEAD.scss}@function --f() { font: { result: $g; } }\n`;
+    expect(css(code, 'scss')).toContain('font-result: 2px');
+    expect(await reports(code, postcssScss)).toEqual([]);
+    expect(await reports(code, sassParserScss)).toEqual([]);
+  });
+
+  it('accepts a function of Sass in SCSS', async () => {
+    const code = `${HEAD.scss}@function f($a: $g) { @return $a; }\n.a { result: f(); }\n`;
+    expect(css(code, 'scss')).toContain('result: 2px');
+    expect(await reports(code, postcssScss)).toEqual([]);
+    expect(await reports(code, sassParserScss)).toEqual([]);
+  });
+});

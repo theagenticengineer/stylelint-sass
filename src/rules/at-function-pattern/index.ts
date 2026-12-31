@@ -11,8 +11,8 @@
  *   @return $px * 0.0625rem
  * ```
  */
-import type { AtRule } from 'postcss';
 import stylelint from 'stylelint';
+import { isCssFunction } from '../../utils/css-functions.js';
 import {
   isPatternOption,
   matchesPattern,
@@ -67,25 +67,6 @@ function extractFunctionName(params: string): string {
   const trimmed = params.trim();
   const match = trimmed.match(/^([^\s(]+)/);
   return match ? match[1]! : trimmed;
-}
-
-/**
- * Tells whether an at-rule defines a function of CSS, such as `@function --gap()`. CSS asks for the
- * two hyphens, and Sass writes the function to the CSS.
- *
- * sass-parser gives the name of the Sass function `__gap` as `--gap` too, on a `function-rule`.
- *
- * @param atRule - A `@function` at-rule
- * @returns `true` for a function of CSS
- *
- * @example
- * ```ts
- * isCssFunction(atRule); // true for '@function --gap()', false for '@function __gap()'
- * ```
- */
-function isCssFunction(atRule: AtRule): boolean {
-  const { sassType } = atRule as { sassType?: string };
-  return sassType !== 'function-rule' && atRule.params.startsWith('--');
 }
 
 /**

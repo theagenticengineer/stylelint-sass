@@ -621,7 +621,7 @@
       "scss_config": "recommended",
       "state": "covered",
       "by": "sass/dollar-variable-no-missing-interpolation",
-      "reason": "Reports each variable outside interpolation in a custom property, `@keyframes` and `@counter-style`, and a quoted string in a property that takes a name and in `@supports`.",
+      "reason": "Reports each variable outside interpolation in a custom property, a function of CSS, `@keyframes` and `@counter-style`, and a quoted string in a property that takes a name and in `@supports`.",
       "issue": null,
       "proof": [
         {
@@ -638,6 +638,13 @@
             "7:sass/dollar-variable-no-missing-interpolation",
             "9:sass/dollar-variable-no-missing-interpolation",
             "11:sass/dollar-variable-no-missing-interpolation"
+          ]
+        },
+        {
+          "file": "parity/cases/x-dollar-variable-no-missing-interpolation-css-function.sass",
+          "reported": [
+            "2:sass/dollar-variable-no-missing-interpolation",
+            "4:sass/dollar-variable-no-missing-interpolation"
           ]
         }
       ],
@@ -829,7 +836,7 @@
       "scss_config": null,
       "state": "covered",
       "by": "sass/function-no-missing-interpolation-in-custom-property",
-      "reason": "Reports each call of a loaded module, of a Sass built-in and of a `@function` of the file outside interpolation.",
+      "reason": "Reports each call of a loaded module, of a Sass built-in and of a `@function` of the file outside interpolation, in a function of CSS too.",
       "issue": null,
       "proof": [
         {
@@ -843,6 +850,13 @@
             "5:sass/function-no-missing-interpolation-in-custom-property",
             "6:sass/function-no-missing-interpolation-in-custom-property",
             "8:sass/function-no-missing-interpolation-in-custom-property"
+          ]
+        },
+        {
+          "file": "parity/cases/x-function-no-missing-interpolation-in-custom-property-css-function.sass",
+          "reported": [
+            "2:sass/function-no-missing-interpolation-in-custom-property",
+            "3:sass/function-no-missing-interpolation-in-custom-property"
           ]
         }
       ],
