@@ -73,7 +73,9 @@ of this rule. Stylelint 18 removed them from the core rule.
 A value that Sass evaluates:
 
 - A variable or interpolation: `$gap`, `calc(100% - #{$gap})`.
-- A Sass function: `darken(red, 10%)`, `math.div(100%, 3)`, `double($gap)`.
+- A Sass function: `darken(red, 10%)`, `math.div(100%, 3)`, `double($gap)`. Each name that CSS
+  lacks counts as one. [`sass/function-no-unknown`](function-no-unknown.md) reports a misspelled
+  name, such as `clac(1px)`.
 - A Sass call of a CSS filter name on a color: `invert(red)`, `grayscale(#369)`.
 - An operator outside a CSS math function: `1px + 2px`, `10px * 2`.
 - Parentheses outside a function: `(1px + 2px)`.

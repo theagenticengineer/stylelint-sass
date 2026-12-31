@@ -743,14 +743,18 @@
       "rank": 1
     },
     "function-no-unknown": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow unknown functions.",
-      "reason": "recommended turns the core rule off, so \"unknwn(1px)\" passes; the wiki deferred sass/function-no-unknown to v0.2 and 0.2.0 ships without it.",
-      "issue": 173,
+      "by": "sass/function-no-unknown",
+      "reason": "Asks the core rule about each name that neither Sass nor the file defines. Silent in a file that loads members with no namespace.",
       "proof": [
         {
           "file": "function-no-unknown.sass",
-          "lines": []
+          "lines": [2]
+        },
+        {
+          "file": "x-function-no-unknown.sass",
+          "lines": [3, 7, 8, 9]
         }
       ],
       "scss_on_sass": "reports",

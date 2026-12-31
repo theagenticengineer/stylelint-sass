@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 18, "core": 2, "partial": 9, "missing": 40, "excluded": 4 },
+    "stylelint_scss": { "covered": 19, "core": 2, "partial": 9, "missing": 39, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -486,6 +486,7 @@
             "6:sass/declaration-property-value-no-unknown",
             "6:sass/no-color-literals",
             "7:sass/no-color-literals",
+            "9:sass/function-no-unknown",
             "11:sass/no-color-literals"
           ]
         }
@@ -742,7 +743,9 @@
             "4:sass/no-global-function-names",
             "5:sass/no-global-function-names",
             "6:sass/no-global-function-names",
-            "7:sass/no-global-function-names"
+            "7:sass/no-global-function-names",
+            "8:sass/function-no-unknown",
+            "11:sass/function-no-unknown"
           ]
         },
         { "file": "parity/cases/x-function-color-channel-module.sass", "reported": [] }
@@ -788,7 +791,12 @@
       "by": null,
       "reason": "recommended has no disallow list; the core rule function-disallowed-list works on .sass values when configured (at-rule params untested).",
       "issue": 173,
-      "proof": [{ "file": "parity/cases/function-disallowed-list.sass", "reported": [] }],
+      "proof": [
+        {
+          "file": "parity/cases/function-disallowed-list.sass",
+          "reported": ["2:sass/function-no-unknown"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 15
     },
@@ -823,11 +831,25 @@
       "name": "function-no-unknown",
       "purpose": "Disallow unknown functions.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended turns the core rule off, so \"unknwn(1px)\" passes; the wiki deferred sass/function-no-unknown to v0.2 and 0.2.0 ships without it.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/function-no-unknown.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/function-no-unknown",
+      "reason": "Asks the core rule about each name that neither Sass nor the file defines. Silent in a file that loads members with no namespace.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/function-no-unknown.sass",
+          "reported": ["2:sass/function-no-unknown"]
+        },
+        {
+          "file": "parity/cases/x-function-no-unknown.sass",
+          "reported": [
+            "3:sass/function-no-unknown",
+            "7:sass/function-no-unknown",
+            "8:sass/function-no-unknown",
+            "9:sass/function-no-unknown"
+          ]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 3
     },

@@ -167,6 +167,7 @@ npx stylelint "src/**/*.sass"
 | [`sass/selector-no-invalid`](docs/rules/selector-no-invalid.md)                                                                   | `true`       | Selector view  |
 | [`sass/dollar-variable-no-missing-interpolation`](docs/rules/dollar-variable-no-missing-interpolation.md)                         | `true`       | Interpolation  |
 | [`sass/function-no-missing-interpolation-in-custom-property`](docs/rules/function-no-missing-interpolation-in-custom-property.md) | `true`       | Interpolation  |
+| [`sass/function-no-unknown`](docs/rules/function-no-unknown.md)                                                                   | `true`       | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -190,10 +191,11 @@ has a default, at that default, and these core Stylelint rules:
 - `selector-no-deprecated`
 - `shorthand-property-no-redundant-values`
 
-It turns `function-no-unknown` off. It also turns off each core rule that a `sass/*` rule
-takes the place of, because the core rule reports valid Sass or throws on a `.sass` file. So list
-`recommended` after a config that turns one of them on:
+It turns off each core rule that a `sass/*` rule takes the place of, because the core rule
+reports valid Sass or throws on a `.sass` file. So list `recommended` after a config that turns
+one of them on:
 
+- `function-no-unknown`, which reports each `@function` of the stylesheet
 - `property-no-unknown`
 - `declaration-property-value-no-unknown`
 - `declaration-block-no-duplicate-properties`
@@ -286,6 +288,9 @@ text:
 - A core rule such as `color-no-invalid-hex` can name the wrong line inside a value on several lines,
   and a disable comment on the right line has no effect there
   ([#198](https://github.com/theagenticengineer/stylelint-sass/issues/198)).
+- `sass/function-no-unknown` reads one file at a time. In a project on `@import`, it reports a partial
+  that calls a function of another partial. Load the function with `@use`, name it in
+  `ignoreFunctions`, or set the rule to `null`.
 - A Sass syntax error is reported as a `CssSyntaxError` problem in its file, and the other files
   of the run are still linted.
 

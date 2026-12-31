@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
 import type { Root } from 'postcss';
 import customSyntax from '../syntax.js';
-import { isSassFunction, loadedModules, sassName } from './modules.js';
+import { isGlobalFunction, isSassFunction, loadedModules, sassName } from './modules.js';
 
 /** The Dart Sass that sass-parser parses with. */
 const sass = createRequire(createRequire(import.meta.url).resolve('sass-parser'))('sass') as {
@@ -140,6 +140,24 @@ describe('the global functions', () => {
     expect(known.filter((name) => !isSassFunction(name, NONE)).sort()).toEqual(ALSO_CSS);
     const ours = [...candidates].filter((name) => isSassFunction(name, NONE));
     expect(ours.filter((name) => !known.includes(name))).toEqual([]);
+    const callable = [...candidates].filter((name) => isGlobalFunction(name, NONE));
+    expect(callable.sort()).toEqual(known.sort());
+  });
+});
+
+describe('isGlobalFunction', () => {
+  it('knows a CSS name, and map_get as map-get', () => {
+    expect(['if', 'map_get'].map((name) => isGlobalFunction(name, NONE))).toEqual([true, true]);
+  });
+
+  it('knows the functions of a sass: module that `as *` loads', () => {
+    const modules = modulesOf('@use "sass:math" as *\n');
+    expect(['div', 'clamp'].map((name) => isGlobalFunction(name, modules))).toEqual([true, true]);
+    expect(isGlobalFunction('div', NONE)).toBe(false);
+  });
+
+  it.each(['Darken', 'clac', 'math.div'])('leaves %s', (name) => {
+    expect(isGlobalFunction(name, NONE)).toBe(false);
   });
 });
 

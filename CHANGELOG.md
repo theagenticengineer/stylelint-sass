@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/dollar-variable-no-missing-interpolation` reports a Sass variable outside `#{}` where
   the CSS needs its text: in a custom property, after `@keyframes`, and a quoted string in a
   property such as `animation-name`. `recommended` turns it on ([#193]).
+- `sass/function-no-unknown` reports a call of a function that neither CSS nor Sass nor the file
+  defines, such as `clac(1px)`. It takes the place of the core rule, which stays off.
+  `recommended` turns it on. In a project on `@import`, a partial that calls a function of another
+  partial gets a report: load the function with `@use`, or name it in `ignoreFunctions` ([#195]).
 
 ### Changed
 
@@ -279,3 +283,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#188]: https://github.com/theagenticengineer/stylelint-sass/issues/188
 [#190]: https://github.com/theagenticengineer/stylelint-sass/issues/190
 [#193]: https://github.com/theagenticengineer/stylelint-sass/issues/193
+[#195]: https://github.com/theagenticengineer/stylelint-sass/issues/195

@@ -69,7 +69,7 @@ export default {
     // stylelint-config-recommended-scss turns on the scss counterpart. It reports `//` and `/* */`.
     'comment-no-empty': true,
     // Off: CSS does not define user-defined Sass functions such as `double()`, so the rule
-    // reports them. sass/no-global-function-names covers the global Sass built-ins.
+    // reports them. sass/function-no-unknown takes its place.
     'function-no-unknown': null,
     // Off: each of these core rules reports valid Sass or throws on a `.sass` file, and a
     // `sass/*` rule takes its place. A config that is listed before `recommended` can turn the
@@ -128,5 +128,6 @@ export default {
     'sass/selector-no-invalid': true,
     'sass/function-no-missing-interpolation-in-custom-property': true,
     'sass/dollar-variable-no-missing-interpolation': true,
+    'sass/function-no-unknown': true,
   },
 };
