@@ -69,6 +69,6 @@ describe.skipIf(!hasRule(RULE))('value-no-invalid on .sass', () => {
   });
 });
 
-it('stays out of recommended', () => {
-  expect(recommended.rules).not.toHaveProperty(RULE);
+it.skipIf(!hasRule(RULE))('is off in recommended', () => {
+  expect(recommended.rules).toHaveProperty([RULE], null);
 });

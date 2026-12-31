@@ -193,6 +193,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   postcss-html. A valid block gets no false report, and a mistake gets the report of a file of its
   own. `/syntax` reads `<style lang="sass">` with its disable comments. The README shows the setup,
   with postcss-scss for `<style lang="scss">` ([#222]).
+- `recommended` turns off nineteen core rules that `stylelint-config-standard` turns on and that
+  report valid Sass, such as `value-no-invalid`, `value-keyword-case` and `rule-empty-line-before`.
+  It turns on `nesting-selector-no-missing-scoping-root` outside a mixin, and
+  `font-family-no-missing-generic-family-keyword` outside `!important`. `at-rule-no-unknown` accepts
+  `@content` with arguments ([#244]).
 - `sass/dollar-variable-no-missing-interpolation` reads each at-rule that Sass writes to the CSS as
   text, such as `@layer`, `@container`, `@property` and an unknown at-rule. It reports `$small` in
   `@container (width > $small)`, and in the parts of an `@import` that Sass writes as text, such as
@@ -474,3 +479,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#233]: https://github.com/theagenticengineer/stylelint-sass/issues/233
 [#237]: https://github.com/theagenticengineer/stylelint-sass/issues/237
 [#240]: https://github.com/theagenticengineer/stylelint-sass/issues/240
+[#244]: https://github.com/theagenticengineer/stylelint-sass/issues/244
