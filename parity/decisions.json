@@ -547,7 +547,7 @@
       "state": "covered",
       "purpose": "Disallow Sass variables that are used without interpolation with CSS features that require interpolation.",
       "by": "sass/dollar-variable-no-missing-interpolation",
-      "reason": "Reports each variable outside interpolation in a custom property, a function of CSS, `@keyframes` and `@counter-style`, and a quoted string in a property that takes a name and in `@supports`.",
+      "reason": "Reports each variable outside interpolation in a custom property, a function of CSS and each at-rule that Sass writes as text, and a quoted string in a property that takes a name and in `@supports`.",
       "proof": [
         {
           "file": "dollar-variable-no-missing-interpolation.sass",
@@ -560,6 +560,10 @@
         {
           "file": "x-dollar-variable-no-missing-interpolation-css-function.sass",
           "lines": [2, 4]
+        },
+        {
+          "file": "x-dollar-variable-no-missing-interpolation-at-rule.sass",
+          "lines": [2, 3, 6]
         }
       ],
       "scss_on_sass": "reports",

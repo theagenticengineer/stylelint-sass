@@ -621,7 +621,7 @@
       "scss_config": "recommended",
       "state": "covered",
       "by": "sass/dollar-variable-no-missing-interpolation",
-      "reason": "Reports each variable outside interpolation in a custom property, a function of CSS, `@keyframes` and `@counter-style`, and a quoted string in a property that takes a name and in `@supports`.",
+      "reason": "Reports each variable outside interpolation in a custom property, a function of CSS and each at-rule that Sass writes as text, and a quoted string in a property that takes a name and in `@supports`.",
       "issue": null,
       "proof": [
         {
@@ -645,6 +645,15 @@
           "reported": [
             "2:sass/dollar-variable-no-missing-interpolation",
             "4:sass/dollar-variable-no-missing-interpolation"
+          ]
+        },
+        {
+          "file": "parity/cases/x-dollar-variable-no-missing-interpolation-at-rule.sass",
+          "reported": [
+            "2:sass/dollar-variable-no-missing-interpolation",
+            "3:sass/dollar-variable-no-missing-interpolation",
+            "6:sass/dollar-variable-no-missing-interpolation",
+            "6:sass/no-import"
           ]
         }
       ],
