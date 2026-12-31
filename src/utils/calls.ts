@@ -95,5 +95,8 @@ export function argumentOf(
   position: number,
 ): AnyExpression | undefined {
   const nodes = args?.nodes ?? [];
-  return (nodes.find((argument) => argument.name === name) ?? nodes[position])?.value;
+  const named = nodes.find((argument) => argument.name === name);
+  if (named) return named.value;
+  const placed = nodes[position];
+  return placed?.name ? undefined : placed?.value;
 }

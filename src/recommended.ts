@@ -144,5 +144,6 @@ export default {
     'sass/selector-no-bogus-combinators': true,
     'sass/function-meta-no-escaped-string-name': true,
     'sass/function-if-no-legacy-syntax': true,
+    'sass/function-color-no-css-filter': true,
   },
 };

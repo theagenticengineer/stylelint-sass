@@ -1389,6 +1389,15 @@
         }
       ]
     },
+    "sass/function-color-no-css-filter": {
+      "purpose": "Disallow a CSS filter through `sass:color`, such as `color.grayscale(50%)`.",
+      "proof": [
+        {
+          "file": "u-function-color-no-css-filter.sass",
+          "lines": [3]
+        }
+      ]
+    },
     "sass/function-if-no-legacy-syntax": {
       "purpose": "Disallow the old syntax of `if()`, with commas between the arguments.",
       "proof": [

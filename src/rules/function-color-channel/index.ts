@@ -17,6 +17,7 @@
 import stylelint from 'stylelint';
 import { callReader } from '../../utils/calls.js';
 import { CHANNEL_CALLS } from '../../utils/color-channels.js';
+import { filterReader } from '../../utils/color-filters.js';
 import { walkExpressions } from '../../utils/expressions.js';
 import { rangeInNode } from '../../utils/source.js';
 
@@ -38,8 +39,7 @@ const meta = {
  * Diagnostic messages produced by this rule.
  */
 const messages = utils.ruleMessages(ruleName, {
-  rejected: (name: string, replacement: string) =>
-    `Unexpected deprecated function '${name}'. Use '${replacement}' instead`,
+  rejected: (name: string, advice: string) => `Unexpected deprecated function '${name}'. ${advice}`,
 });
 
 /**
@@ -54,6 +54,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
     if (!validOptions) return;
 
     const readCall = callReader(root);
+    const readFilter = filterReader(root);
     root.walk((node) => {
       walkExpressions(node, (expression) => {
         const call = readCall(expression);
@@ -61,7 +62,10 @@ const ruleFunction: stylelint.Rule = (primary) => {
         if (!replacement) return;
         const index = expression.source!.start!.offset - node.source!.start!.offset;
         utils.report({
-          message: messages.rejected(call.fullName, replacement),
+          message: messages.rejected(
+            call.fullName,
+            readFilter(call, node) ?? `Use '${replacement}' instead`,
+          ),
           node,
           ...rangeInNode(node, index, index + call.fullName.length),
           result,

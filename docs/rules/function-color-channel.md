@@ -18,8 +18,8 @@ functions read legacy colors alone: `color.alpha(oklch(50% 0.1 20))` is an error
 | `color.whiteness()`, `color.blackness()`       | `hwb`       | 1.79       | an error    |
 | `color.alpha()`, `color.opacity()`             | each one    | 1.109      | a warning   |
 
-The message names the replacement of the function, with its channel and its color space. The alpha
-channel needs no color space.
+For a color, the message names the replacement of the function, with its channel and its color space.
+The alpha channel needs no color space.
 
 `color.red()`, `color.green()` and `color.blue()` round to a whole number, and `color.channel()`
 gives the exact value, such as `53.13`. Where you need a whole number, put `math.round()` around it.
@@ -44,12 +44,26 @@ Each call of these functions in a Sass expression: as `color.red()`, under an al
   replacement.
 - A function of the file or of a project module that has one of these names.
 
+## Filters of CSS
+
+`opacity()` and `alpha()` are filters too. `color.opacity(50%)` and `color.alpha(opacity=20)` write
+the filter in Dart Sass 1, with a warning, and stop with an error in Dart Sass 2. The message names
+the filter there: `opacity(50%)`, `alpha(opacity=20)`.
+
+In some files a function of Sass answers `opacity()`: after `@use "sass:color" as *`, in a file with
+`@function opacity`, and after `as *` on a module of the project or `@import`, where that file has one.
+The message names `#{"opacity"}(50%)` there. Sass always writes a name in an interpolation to the CSS.
+
 ## Known limit
 
-After `@use "sass:color" as *`, the filters `alpha(opacity=50)` and `opacity(50%)` call the
-functions of the module. Dart Sass 1 writes the filter with a warning, and Dart Sass 2 stops with an
-error. The rule reports the call, and `color.channel()` does not fit there. Load the module with a
-namespace, `@use "sass:color"`, and the filter is plain CSS.
+The message of `color.opacity($n)` names the filter when the file shows that `$n` is a number. In any
+other case, it names `color.channel()`, which takes a color and stops with an error for a number. Write
+the filter there when the value is a number:
+
+- a parameter, a loop variable, or a variable of another file
+- a variable that its own value sets, such as `$n: $n + 1`
+- an operation with two units, such as `1in + 1cm`
+- a list of arguments, `if()`, `calc()`, or the result of another function
 
 ## BAD
 
@@ -70,6 +84,13 @@ $red: color.red($brand)
 @use "sass:color"
 
 $is-solid: color.alpha($brand) == 1
+```
+
+```sass
+@use "sass:color"
+
+.card
+  filter: color.opacity(50%)
 ```
 
 ## GOOD
@@ -98,4 +119,9 @@ $is-solid: color.channel($brand, "alpha") == 1
 
 @function is-light($color)
   @return color.channel($color, "lightness", $space: hsl) > 60%
+```
+
+```sass
+.card
+  filter: opacity(50%)
 ```

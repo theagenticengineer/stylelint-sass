@@ -156,6 +156,37 @@ describe(RULE, () => {
     },
   );
 
+  it.each([
+    ['color.opacity(50%)', 'opacity(<amount>)'],
+    ['color.opacity($n)', 'opacity(<amount>)'],
+    ['color.alpha(opacity=20)', 'alpha(<name>=<value>)'],
+  ])('names the CSS filter for %s', async (call, form) => {
+    const code = `${COLOR}$n: 0.5\n.a\n  filter: ${call}\n`;
+    expect(compile(sass1, code).ids).toEqual(['color-module-compat']);
+    expect(compile(sass2, code).error).toContain('is not a color');
+    const { results } = await stylelint.lint({ code, config });
+    expect(results[0]!.warnings.map(({ text }) => text)).toEqual([
+      `Unexpected deprecated function '${call.slice(0, call.indexOf('('))}'. ` +
+        `Use the CSS filter '${form}' instead (${RULE})`,
+    ]);
+  });
+
+  it.each(['color.alpha(50%)', 'color.opacity($c)', 'color.alpha($n)', 'color.alpha($n + 1)'])(
+    'names color.channel() for %s',
+    async (call) => {
+      const code = `${COLOR}$n: 0.5\n$c: red\n$a: ${call}\n`;
+      const { results } = await stylelint.lint({ code, config });
+      expect(results[0]!.warnings.map(({ text }) => text)).toEqual([
+        expect.stringContaining(`Use 'color.channel($color, "alpha")' instead`),
+      ]);
+    },
+  );
+
+  it('names color.channel() for a number in color.red(), which CSS does not have', async () => {
+    const { results } = await stylelint.lint({ code: `${COLOR}$a: color.red(50%)\n`, config });
+    expect(results[0]!.warnings[0]!.text).toContain('color.channel($color, "red", $space: rgb)');
+  });
+
   it.each(['valid.sass', 'sass-constructs.sass'])('reports nothing on %s', async (file) => {
     const files = resolve(import.meta.dirname, '../../__tests__/fixtures', file);
     const { results } = await stylelint.lint({ files, config });

@@ -153,7 +153,7 @@ describe('the deprecations that Dart Sass 2 ended', () => {
  * rule in `recommended`, and `optIn` a rule that `recommended` leaves off.
  */
 const NEXT: Record<string, Coverage | { optIn: string }> = {
-  'color-module-compat': { noRule: 'no rule reports `color.grayscale(50%)` yet' },
+  'color-module-compat': { rule: 'sass/function-color-no-css-filter' },
   'color-opacity': { rule: 'sass/function-color-channel' },
   'global-builtin': { rule: 'sass/no-global-function-names' },
   'if-function': { rule: 'sass/function-if-no-legacy-syntax' },
