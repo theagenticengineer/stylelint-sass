@@ -41,11 +41,12 @@ $-p: 1 !default
 `;
 
 /**
- * Compiles a stylesheet of the indented syntax.
+ * Compiles a stylesheet.
  *
  * @param sass - The version of Dart Sass
  * @param source - The stylesheet
  * @param module - The stylesheet behind each URL that the source loads
+ * @param syntax - The syntax of the source
  * @returns The CSS, the error and the warnings
  *
  * @example
@@ -57,11 +58,12 @@ export function compile(
   sass: typeof sass1 | typeof sass2,
   source: string,
   module = MODULE,
+  syntax: Sass1.Syntax = 'indented',
 ): Compiled {
   const ids: string[] = [];
   const texts: string[] = [];
   const options: Sass1.StringOptions<'sync'> = {
-    syntax: 'indented',
+    syntax,
     verbose: true,
     importers: [
       {

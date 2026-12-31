@@ -6,19 +6,12 @@ import recommended from '../recommended.js';
 import { compile, sass1, sass2 } from './dart-sass.js';
 
 /** How the plugin meets one deprecation that Dart Sass 2 ended. */
-type Coverage =
-  | { rule: string }
-  | { parser: string }
-  | { coreRule: string; note: string }
-  | { gap: string }
-  | { noRule: string }
-  | { outOfScope: string };
+type Coverage = { rule: string } | { parser: string } | { noRule: string } | { outOfScope: string };
 
 /**
  * Every deprecation that Dart Sass 2 ended, mapped to what reports it. `rule` names a rule
- * in `recommended`, `parser` a source that sass-parser rejects, `coreRule` a core rule outside
- * `recommended`, `gap` the issue that tracks a missing rule, `noRule` why the form is valid in Dart
- * Sass 2, and `outOfScope` why no lint rule can see it.
+ * in `recommended`, `parser` a source that sass-parser rejects, `noRule` why the form is valid in
+ * Dart Sass 2, and `outOfScope` why no lint rule can see it.
  */
 const COVERAGE: Record<string, Coverage> = {
   'adjacent-compounds': { rule: 'sass/selector-no-adjacent-compounds' },
@@ -28,13 +21,16 @@ const COVERAGE: Record<string, Coverage> = {
   'function-name': { rule: 'sass/at-function-pattern' },
   'strict-unary': { rule: 'sass/operator-no-unspaced' },
   'misplaced-rest': { parser: '`@mixin m($args..., $b)` is a CssSyntaxError' },
-  'moz-document': { coreRule: 'at-rule-no-vendor-prefix', note: 'outside recommended, #216' },
+  'moz-document': {
+    noRule:
+      'Dart Sass 2 writes it to the CSS, and `at-rule-no-vendor-prefix` reports it as a prefix',
+  },
   'abs-percent': {
     noRule:
       '`abs(-10%)` is a function of CSS, and Dart Sass 2 writes it to the CSS. Math on the result ' +
       'stops Dart Sass 2, and the page of `sass/no-global-function-names` names `math.abs()` for it',
   },
-  'bogus-combinators': { gap: '#216' },
+  'bogus-combinators': { rule: 'sass/selector-no-bogus-combinators' },
   'call-string': { rule: 'sass/function-call-no-string-name' },
   'duplicate-var-flags': { rule: 'sass/dollar-variable-no-duplicate-flags' },
   'new-global': { rule: 'sass/dollar-variable-no-undeclared-global' },
@@ -53,7 +49,7 @@ const COVERAGE: Record<string, Coverage> = {
  * Names what reports a deprecation.
  *
  * @param id - The id of the deprecation
- * @returns The first key of its entry, such as `rule` or `gap`
+ * @returns The first key of its entry, such as `rule` or `noRule`
  */
 const kindOf = (id: string): string => Object.keys(COVERAGE[id]!)[0]!;
 
@@ -142,9 +138,8 @@ describe('the deprecations that Dart Sass 2 ended', () => {
   it('name rules that exist', () => {
     const pluginRules = new Set(plugin.map((p) => p.ruleName));
     for (const coverage of Object.values(COVERAGE)) {
-      const name =
-        'rule' in coverage ? coverage.rule : 'coreRule' in coverage ? coverage.coreRule : '';
-      if (!name) continue;
+      if (!('rule' in coverage)) continue;
+      const name = coverage.rule;
       expect(pluginRules.has(name) || name in stylelint.rules, name).toBe(true);
     }
   });

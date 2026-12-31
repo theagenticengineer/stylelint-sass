@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import type { AtRule, Declaration } from 'postcss';
-import { sass } from 'sass-parser';
+import { createRequire } from 'node:module';
+import postcss, { Rule, type AtRule, type Declaration, type Root } from 'postcss';
+import { sass, scss } from 'sass-parser';
 import {
   commentRanges,
   declarationText,
@@ -10,6 +11,11 @@ import {
   rangeInNode,
   selectorText,
 } from './source.js';
+
+/** The parser that `stylelint-config-recommended-scss` depends on. */
+const postcssScss = createRequire(createRequire(import.meta.url).resolve('stylelint-scss'))(
+  'postcss-scss',
+) as { parse: (code: string) => Root };
 
 /**
  * Parses `.sass` source and returns its declarations in document order.
@@ -407,5 +413,51 @@ describe('selectorText', () => {
 
   it('holds in a file with a byte order mark', () => {
     expect(selectors('\uFEFF.a, %x\n  top: 0\n')).toEqual(['.a, %x']);
+  });
+
+  it('ends at the block in SCSS, and reads a line break as white space', () => {
+    const found: string[] = [];
+    scss.parse('\uFEFF.a >\n.b { .c{top: 0} .d // e\n .f {} }').walkRules((rule) => {
+      found.push(selectorText(rule));
+    });
+    expect(found).toEqual(['.a >\n.b', '.c', '.d     \n .f']);
+  });
+
+  it('gives no text for a rule with no source', () => {
+    const rule = new Rule({ selector: '.a' });
+    rule.append(sass.parse('.b\n  top: 0\n').first!);
+    expect(rule.first!.source).toBeDefined();
+    expect(selectorText(rule)).toBe('');
+  });
+
+  it('reads the @at-root of postcss-scss from its name', () => {
+    const found: string[] = [];
+    postcssScss.parse('.a { @at-root .b > // c\n .d { top: 0 } }').walkAtRules((rule) => {
+      found.push(selectorText(rule));
+    });
+    expect(found).toEqual(['@at-root .b >     \n .d']);
+  });
+
+  it.each([
+    ['PostCSS', postcss.parse],
+    ['postcss-scss', postcssScss.parse],
+    ['the SCSS of sass-parser', (code: string) => scss.parse(code)],
+  ])('reads a file with a byte order mark in %s', (_name, parse) => {
+    const root = parse('\uFEFF.a { top: 0 }\n.b { left: 0 }');
+    const [first, second] = root.nodes as Rule[];
+    expect(nodeText(first!)).toBe('.a { top: 0 }');
+    expect(nodeText(second!)).toBe('.b { left: 0 }');
+    expect(rangeInNode(first!, 0, 2)).toEqual({
+      start: { line: 1, column: 1 },
+      end: { line: 1, column: 3 },
+    });
+    expect(rangeInNode(second!, 0, 2)).toEqual({
+      start: { line: 2, column: 1 },
+      end: { line: 2, column: 3 },
+    });
+  });
+
+  it('reads no brace of the statements in the indented syntax', () => {
+    expect(selectors('.a\n  --b: {c: d}\n')).toEqual(['.a']);
   });
 });

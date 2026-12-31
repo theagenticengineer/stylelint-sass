@@ -430,6 +430,23 @@ describe('sass/selector-no-invalid', () => {
         expect(result.errored).toBe(false);
       });
 
+      it('leaves a rule that another plugin adds', async () => {
+        const rules = { [RULE]: true, 'sass/selector-no-bogus-combinators': true };
+        const add: postcss.Plugin = {
+          postcssPlugin: 'add',
+          Once(root) {
+            const rule = postcss.rule({ selector: '> .n' });
+            rule.append((root.first as postcss.Rule).first!);
+            root.prepend(rule);
+          },
+        };
+        const config = { plugins: ['./src/index.ts'], rules };
+        const result = await postcss([add, stylelint({ config })]).process('.a { top: 0 }', {
+          from: undefined,
+        });
+        expect(result.warnings()).toEqual([]);
+      });
+
       it('reports when Stylelint runs as a PostCSS plugin', async () => {
         const config = { customSyntax, plugins: ['./src/index.ts'], rules: { [RULE]: true } };
         const result = await postcss([stylelint({ config })]).process(BAD, {
@@ -440,6 +457,19 @@ describe('sass/selector-no-invalid', () => {
           message('c::before d', 'combinators are invalid after "::before"'),
         ]);
       });
+    });
+
+    it.each([
+      ['a nested rule on one line', '.p { .a { top: 0 } }', []],
+      ['a line break in a nested rule', '.p { .a >\n.b { top: 0 } }', []],
+      ['a wrong selector after a line break', '.p { .a\n.b::before c { top: 0 } }', ['1:6']],
+    ])('reads %s of plain CSS', async (_name, code, expected) => {
+      const { results } = await stylelint.lint({
+        code,
+        config: { plugins: ['./src/index.ts'], rules: { [RULE]: true } },
+      });
+      const { warnings } = results[0]!;
+      expect(warnings.map(({ line, column }) => `${line}:${column}`)).toEqual(expected);
     });
 
     it.each(['valid.sass', 'sass-constructs.sass'])('reports nothing on %s', async (name) => {

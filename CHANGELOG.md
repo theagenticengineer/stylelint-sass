@@ -70,6 +70,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `meta.load-css()` and in `meta.load()`, such as `@use "theme" with ($-gap: 8px)`.
   - `sass/function-call-no-string-name` reports the name of a function in `meta.call()`, such as
     `meta.call("double", 4px)`.
+- `sass/selector-no-bogus-combinators` reports a combinator with no selector on one of its sides, such
+  as `> .title` at the root, `.card >` around a declaration and `.card:not(> .title)`. Dart Sass 2
+  stops there. `recommended` turns it on ([#216]).
 
 ### Changed
 
@@ -140,6 +143,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `sass/selector-no-invalid` accepts a rule of a `.css` or `.scss` file with a line break after its
+  brace, nested rules included. Before, it could report the selector together with the brace, as in
+  `Invalid selector ".card {"`. It also reads a selector on two lines, such as `.card` above
+  `.title::before span`, and reports a mistake there ([#216]).
+- In a `.css` or `.scss` file with a byte order mark that PostCSS or postcss-scss reads, each rule
+  of the plugin reads the text at its place, and the report names the right line ([#216]).
 - `sass/operator-no-unspaced` accepts a slash that Sass writes to the CSS, such as `12px/1.5` in
   `font`, `1/3` in `grid-area`, `#{$a}/#{$b}`, and `$font: 14px/1.5 Arial, serif` ([#200]).
 - `sass/dimension-no-non-numeric-values` accepts a string in quotes, `"#{$n}px"`, a longer name,
@@ -406,3 +415,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#204]: https://github.com/theagenticengineer/stylelint-sass/issues/204
 [#209]: https://github.com/theagenticengineer/stylelint-sass/issues/209
 [#212]: https://github.com/theagenticengineer/stylelint-sass/issues/212
+[#216]: https://github.com/theagenticengineer/stylelint-sass/issues/216

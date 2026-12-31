@@ -20,6 +20,7 @@
  */
 import type { ChildNode, Document, Rule } from 'postcss';
 import stylelint from 'stylelint';
+import { leavesRules } from '../../utils/at-root.js';
 import { rawText } from '../../utils/raw-text.js';
 
 const { createPlugin, utils } = stylelint;
@@ -104,9 +105,6 @@ function selectorsOf(list: string): string[] {
   return [...selectors, list.slice(start)];
 }
 
-/** The query of an `@at-root` that keeps the rules around it, such as `(without: media)`. */
-const KEEPS_RULES = /^\((?:without:(?!.*\b(?:all|rule)\b)|with:.*\b(?:all|rule)\b)/i;
-
 /**
  * Check whether a rule sits inside another style rule, through any at-rules in between.
  *
@@ -118,8 +116,7 @@ function hasParentRule(rule: Rule): boolean {
   while (ancestor) {
     if (ancestor.type === 'rule') return true;
     if (ancestor.type === 'atrule') {
-      if (ancestor.name === 'mixin') return false;
-      if (ancestor.name === 'at-root' && !KEEPS_RULES.test(ancestor.params)) return false;
+      if (ancestor.name === 'mixin' || leavesRules(ancestor)) return false;
     }
     ancestor = ancestor.parent as typeof ancestor;
   }

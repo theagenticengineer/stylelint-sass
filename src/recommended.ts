@@ -141,5 +141,6 @@ export default {
     'sass/dollar-variable-no-duplicate-flags': true,
     'sass/load-no-private-configuration': true,
     'sass/function-call-no-string-name': true,
+    'sass/selector-no-bogus-combinators': true,
   },
 };
