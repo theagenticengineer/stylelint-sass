@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { resolve } from 'node:path';
 import stylelint from 'stylelint';
-import { compile, sass1 } from '../../__tests__/dart-sass.js';
+import { compile, sass1, sass2 } from '../../__tests__/dart-sass.js';
 import customSyntax from '../../syntax.js';
 
 const config = {
@@ -10,8 +10,9 @@ const config = {
   rules: { 'sass/no-global-function-names': true },
 };
 
-async function lint(code: string) {
-  const result = await stylelint.lint({ code, config });
+async function lint(code: string, options?: object) {
+  const rules = { 'sass/no-global-function-names': options ? [true, options] : true };
+  const result = await stylelint.lint({ code, config: { ...config, rules } });
   return result.results[0]!;
 }
 
@@ -198,8 +199,305 @@ describe('sass/no-global-function-names', () => {
   });
 
   it('accepts CSS round()', async () => {
-    const result = await lint('.grid\n  width: round(100.5px)');
+    const result = await lint('.grid\n  width: round(up, 100.5px, 10px)');
     expect(result.warnings).toHaveLength(0);
+  });
+
+  describe('the math functions that CSS has too', () => {
+    /**
+     * Writes a stylesheet with one value.
+     *
+     * @param value - The value of a property
+     * @returns The stylesheet
+     *
+     * @example
+     * ```ts
+     * at('round($a)'); // '…a\n  top: round($a)\n'
+     * ```
+     */
+    const at = (value: string): string =>
+      `@use "sass:math"\n$a: 26.4px\n$n: 2.6 !default\n$p: -10%\n$b: $a * 2\n$t: 1px\n$t: 2px\n$m: 1\n$m: 2px\n$k: (l: 5px)\n$l: 5px 2\na\n  top: ${value}\n`;
+
+    it.each([
+      ['round(26.4px)', 'math.round'],
+      ['round(26px)', 'math.round'],
+      ['round((2.5px))', 'math.round'],
+      ['round(5vw)', 'math.round'],
+      ['round(10.5%)', 'math.round'],
+      ['round($a)', 'math.round'],
+      ['round(-$a)', 'math.round'],
+      ['round(-$n)', 'math.round'],
+      ['round(- 2.5)', 'math.round'],
+      ['round($b)', 'math.round'],
+      ['round($t)', 'math.round'],
+      ['round($a * 2)', 'math.round'],
+      ['round(2 * $a)', 'math.round'],
+      ['round($n * 1px)', 'math.round'],
+      ['round($a + $a)', 'math.round'],
+      ['round($a - 1)', 'math.round'],
+      ['round(1 + $a)', 'math.round'],
+      ['round($a / 2)', 'math.round'],
+      ['round($a * $p)', 'math.round'],
+      ['round($n % 1)', 'math.round'],
+      ['round(math.div($a, 3))', 'math.round'],
+      ['round(1px / 1px * 2.5px)', 'math.round'],
+      ['round(math.percentage(0.555))', 'math.round'],
+      ['round($number: 2.5)', 'math.round'],
+      ['round($a...)', 'math.round'],
+      ['calc(round($a) + 1px)', 'math.round'],
+      ['max(-$a, 1px)', 'math.max'],
+      ['max(+$a, 1px)', 'math.max'],
+      ['max((-$a), 1px)', 'math.max'],
+      ['max(-$a * 2, 1px)', 'math.max'],
+      ['max($a % 5, 1px)', 'math.max'],
+      ['max((1px 2px)...)', 'math.max'],
+      ['min(- 5px, 2px)', 'math.min'],
+      ['min(max(1px, -$a), 2px)', 'math.max'],
+      ['abs(-$a)', 'math.abs'],
+      ['abs(-$n)', 'math.abs'],
+      ['abs($number: -5px)', 'math.abs'],
+      ['abs($a % 5)', 'math.abs'],
+    ])('reports %s, where Sass runs its own function', async (value, replacement) => {
+      const { warnings } = await lint(at(value));
+      expect(warnings.map(({ text }) => /Use '(.+)' instead/.exec(text)![1])).toEqual([
+        replacement,
+      ]);
+      for (const sass of [sass1, sass2])
+        expect(compile(sass, at(value)).ids).toContain('global-builtin');
+    });
+
+    it.each([
+      'round(2.6)',
+      'round($n)',
+      'round($a / 2px)',
+      'round($a / $a)',
+      'round(math.div($a, 1px))',
+      'round(var(--b))',
+      'round(#{$a})',
+      'round(1px + 1vw)',
+      'round(calc(1px + 1vw))',
+      'round($a, 5px)',
+      'round(up, 101px, 10px)',
+      'max($a, 1px)',
+      'max(1px, 1vw)',
+      'max(-5px, 2px)',
+      'max(-1 * $a, 1px)',
+      'max(math.abs(-$a), 1px)',
+      'max(#{-$a}, 1px)',
+      'min(1px, 2px)',
+      'abs(-5px)',
+      'abs($a)',
+      'math.round($a)',
+      'math.max(-$a, 1px)',
+    ])('accepts %s', async (value) => {
+      expect((await lint(at(value))).warnings).toEqual([]);
+      for (const sass of [sass1, sass2]) {
+        const { error, texts } = compile(sass, at(value));
+        expect({ error, texts }).toEqual({ error: undefined, texts: [] });
+      }
+    });
+
+    it.each([
+      'abs(-10%)',
+      'abs($p)',
+      'abs(-$p)',
+      'abs(-10% * 2)',
+      'abs($number: -5%)',
+      'abs(5% % 3%)',
+    ])('accepts %s, which Dart Sass 2 writes to the CSS', async (value) => {
+      expect((await lint(at(value))).warnings).toEqual([]);
+      expect(compile(sass1, at(value)).ids).toEqual(['abs-percent']);
+      const { css, texts } = compile(sass2, at(value));
+      expect(css).toMatch(/top: abs\(-?\d+%\);/);
+      expect(texts).toEqual([]);
+    });
+
+    it.each([
+      'round(math.max($a, 1px))',
+      'round(math.max($a, 2))',
+      'round(math.div($l...))',
+      'round(calc($a * 2))',
+      'round($m)',
+      'round($k-l)',
+      'round(10px - 1, 5px)',
+      'round(up, 10px - 1, 5px)',
+      'max($a - 1, 1px)',
+    ])('stays silent for %s, a known limit', async (value) => {
+      const code = at(value.replace('$k-l', 'map.get($k, l)')).replace('\n', '\n@use "sass:map"\n');
+      expect((await lint(code)).warnings).toEqual([]);
+      expect(compile(sass2, code).ids).toContain('global-builtin');
+    });
+
+    describe('in @supports, where Sass writes the functions of CSS', () => {
+      const supports = (test: string) => `$a: 26.4px\n@supports ${test}\n  a\n    b: c\n`;
+
+      it.each([
+        '(width: round(5.5px))',
+        '(width: round($a))',
+        '(width: calc(round(5.5px)))',
+        '(width: foo(round(5.5px)))',
+        'not ((width: round(5.5px)) or (top: 1px))',
+        '(top: #{1px}) and (width: round(5.5px))',
+        '(width: round(5.5px)) and (top: #{1px})',
+        '/* #{ */ (width: round(5.5px))',
+      ])('accepts %s', async (test) => {
+        const options = { checkUnknownUnits: true };
+        expect((await lint(supports(test), options)).warnings).toEqual([]);
+        for (const sass of [sass1, sass2]) {
+          const { css, error, texts } = compile(sass, supports(test));
+          expect({ error, texts }).toEqual({ error: undefined, texts: [] });
+          expect(css).toContain('round(');
+        }
+      });
+
+      it.each([
+        ['(width: round(-$a))', 19],
+        ['(width: #{round(5.5px)})', 21],
+        ['(width: foo(#{round(5.5px)}))', 25],
+        ['(#{round(5.5px)}: 1px)', 14],
+        ['(top: #{1px}) and (width: #{round(5.5px)})', 39],
+      ])('reports %s', async (test, column) => {
+        const { warnings } = await lint(supports(test));
+        expect(warnings.map((warning: { column: number }) => warning.column)).toEqual([column]);
+        for (const sass of [sass1, sass2])
+          expect(compile(sass, supports(test)).ids).toContain('global-builtin');
+      });
+
+      it('reports round() in @media', async () => {
+        const code = '@media (min-width: round(5.5px))\n  a\n    b: c\n';
+        expect((await lint(code)).warnings).toHaveLength(1);
+        expect(compile(sass2, code).ids).toEqual(['global-builtin']);
+      });
+    });
+
+    describe('with checkUnknownUnits', () => {
+      const options = { checkUnknownUnits: true };
+      // Another file gives `$u` and `f()`, and Sass gets `26.4px` from both.
+      const module = '$u: 26.4px\n@function f($a)\n  @return $a\n';
+      const file = (value: string) =>
+        `@use "sass:map"\n@use "sass:math"\n@use "m"\n$a: 26.4px\n$n: 2.6\n$d: 26.4px\n$d: 2\n$d: 3px\n$k: (l: 5px)\n$v: var(--b)\n$w: calc(1px + 1vw)\n@function g($a)\n  @return $a\n=c($p, $q: 1px)\n  top: ${value}\na\n  +c(26.4px)\n`;
+
+      it.each([
+        'round($p)',
+        'round($q)',
+        'round(m.$u)',
+        'round($d)',
+        'round(($p))',
+        'round($p + 1px)',
+        'round(2 * $p)',
+        'round($p / 2)',
+        'round(m.f(1.5px))',
+        'round(g(1.5px))',
+        'round(map.get($k, l))',
+        'round(math.max($a, 1px))',
+        'round(calc($a * 2))',
+        'round(calc($p))',
+        'round(max($p, 1px))',
+        'round(max(-1px, 2px))',
+        'round(1px + 1in)',
+        'round(1vw / 1px)',
+        'round($p * calc(2))',
+        'round($a + hypot(3))',
+        'round(if($n > 1, $p, 1px))',
+      ])('reports %s', async (value) => {
+        const code = file(value);
+        expect((await lint(code)).warnings).toEqual([]);
+        const { warnings } = await lint(code, options);
+        expect(warnings).toHaveLength(1);
+        expect(warnings[0].text).toContain("Use 'math.round' instead");
+        for (const sass of [sass1, sass2])
+          expect(compile(sass, code, module).ids).toContain('global-builtin');
+      });
+
+      it.each([
+        'round(2.6)',
+        'round($n)',
+        'round($n * 2)',
+        'round($a / 1px)',
+        'round(var(--b))',
+        'round((var(--b)))',
+        'round($v)',
+        'round($w)',
+        'round(env(x))',
+        'round(foo($a))',
+        'round(#{$p})',
+        'round(#{$p} + $p)',
+        'round($p + var(--b))',
+        'round($p * calc(1 + var(--b)))',
+        'round(1px + 1vw)',
+        'round($a + 1vw)',
+        'round(max($a, 1vw))',
+        'round(calc(1px + 1vw))',
+        'round($n * calc(1px + 1vw))',
+        'round(sqrt(4))',
+        'round(min($n, 3))',
+        'round(calc($n * 2))',
+        'round(pi)',
+        'round($p, 5px)',
+        'round(up, $p, 5px)',
+        'max($p, 1px)',
+        'abs($p)',
+        'math.round($p)',
+      ])('accepts %s', async (value) => {
+        const code = file(value);
+        expect((await lint(code, options)).warnings).toEqual([]);
+        for (const sass of [sass1, sass2]) {
+          const { error, texts } = compile(sass, code, module);
+          expect({ error, texts }).toEqual({ error: undefined, texts: [] });
+        }
+      });
+
+      it('reports a division of two values that the file does not show', async () => {
+        // Here both units go. With `$q: 2`, Sass gets `13.2px` and gives the deprecation.
+        expect((await lint(file('round($p / $q)'), options)).warnings).toHaveLength(1);
+      });
+
+      it('reports round() of a sign too, beside the report of max()', async () => {
+        const { warnings } = await lint(file('round(max(-$p, 1px))'), options);
+        expect(warnings.map(({ text }) => /Use '(.+)' instead/.exec(text)![1])).toEqual([
+          'math.round',
+          'math.max',
+        ]);
+        expect(compile(sass2, file('round(max(-$p, 1px))'), module).ids).toHaveLength(2);
+      });
+
+      it('reads the functions of a file with @import', async () => {
+        const code = (value: string) => `@import "m"\na\n  top: ${value}\n`;
+        expect((await lint(code('round(f(1.5px))'), options)).warnings).toHaveLength(1);
+        expect(compile(sass2, code('round(f(1.5px))'), module).ids).toContain('global-builtin');
+        expect((await lint(code('round(var(--f))'), options)).warnings).toEqual([]);
+      });
+
+      it('accepts round() with an unknown value when the option is false', async () => {
+        const { warnings } = await lint(file('round($p)'), { checkUnknownUnits: false });
+        expect(warnings).toEqual([]);
+      });
+
+      it.each([{ checkUnknownUnits: 1 }, { unknownUnits: true }])(
+        'refuses the option %j',
+        async (option) => {
+          const rules = { 'sass/no-global-function-names': [true, option] };
+          const { results } = await stylelint.lint({
+            code: '$a: percentage(1)\n',
+            config: { ...config, rules },
+          });
+          expect(results[0]!.invalidOptionWarnings).toHaveLength(1);
+          expect(results[0]!.warnings).toEqual([]);
+        },
+      );
+    });
+
+    it.each([
+      ['a parameter', '=c($a)\n  top: round($a)\na\n  +c(1.5px)\n'],
+      ['a function of the file', '@function round($a)\n  @return 1\na\n  top: round(2.5px)\n'],
+      ['a function of `as *`', '@use "sass:math" as *\na\n  top: round(2.5px) max(- 1px, 2px)\n'],
+      ['a variable of a module', '@use "m"\n$a: 2px\na\n  top: round(m.$a)\n'],
+      ['a variable of itself', '$i: 1.5px\n$i: $i + 1px\na\n  top: round($i)\n'],
+      ['a custom property', 'a\n  --b: round(2.5px)\n'],
+      ['a function of CSS', 'a\n  top: round(div(5px, 2))\n'],
+    ])('accepts %s', async (_name, code) => {
+      expect((await lint(code)).warnings).toEqual([]);
+    });
   });
 
   it.each([

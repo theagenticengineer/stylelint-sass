@@ -137,5 +137,9 @@ export default {
     'sass/function-quote-no-quoted-strings-inside': true,
     'sass/function-unquote-no-unquoted-strings-inside': true,
     'sass/function-color-channel': true,
+    'sass/dollar-variable-no-undeclared-global': true,
+    'sass/dollar-variable-no-duplicate-flags': true,
+    'sass/load-no-private-configuration': true,
+    'sass/function-call-no-string-name': true,
   },
 };

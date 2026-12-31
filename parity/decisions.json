@@ -926,7 +926,7 @@
       "state": "covered",
       "purpose": "Disallows the use of global function names, as these global functions are now located inside built-in Sass modules.",
       "by": "sass/no-global-function-names",
-      "reason": "Reports the global functions that Dart Sass deprecates, without the four that CSS has too: `abs()`, `min()`, `max()` and `round()`. Sass warns on them for some arguments, such as `round(26px)`, and issue 162 tracks these. The counterpart reports `abs()` alone of the four.",
+      "reason": "Reports the global functions that Dart Sass deprecates. CSS has `abs()`, `min()`, `max()` and `round()` too, so the rule reports a call that Sass runs with a warning, such as `round(26px)` and `max(-$a, 1px)`. The counterpart reports `abs()` alone of the four, also where Sass gives no warning.",
       "proof": [
         {
           "file": "no-global-function-names.sass",
@@ -943,6 +943,10 @@
         {
           "file": "x-no-global-function-names-abs.sass",
           "lines": []
+        },
+        {
+          "file": "x-no-global-function-names-math.sass",
+          "lines": [4, 5, 6]
         }
       ],
       "scss_on_sass": "reports"
@@ -1337,12 +1341,48 @@
         }
       ]
     },
+    "sass/dollar-variable-no-duplicate-flags": {
+      "purpose": "Disallow a second `!default` or `!global` on one variable.",
+      "proof": [
+        {
+          "file": "u-dollar-variable-no-duplicate-flags.sass",
+          "lines": [2]
+        }
+      ]
+    },
+    "sass/dollar-variable-no-undeclared-global": {
+      "purpose": "Disallow `!global` on a variable that the root of the file does not declare first.",
+      "proof": [
+        {
+          "file": "u-dollar-variable-no-undeclared-global.sass",
+          "lines": [4]
+        }
+      ]
+    },
     "sass/extends-before-declarations": {
       "purpose": "Require @extend before declarations.",
       "proof": [
         {
           "file": "u-extends-before-declarations.sass",
           "lines": [5]
+        }
+      ]
+    },
+    "sass/function-call-no-string-name": {
+      "purpose": "Disallow the name of a function in `meta.call()`.",
+      "proof": [
+        {
+          "file": "u-function-call-no-string-name.sass",
+          "lines": [3]
+        }
+      ]
+    },
+    "sass/load-no-private-configuration": {
+      "purpose": "Disallow a private variable in the configuration of a module.",
+      "proof": [
+        {
+          "file": "u-load-no-private-configuration.sass",
+          "lines": [2]
         }
       ]
     },

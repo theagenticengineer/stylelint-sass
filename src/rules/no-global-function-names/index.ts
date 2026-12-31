@@ -20,13 +20,16 @@
  *   background: color.adjust($primary, $lightness: -10%)
  * ```
  */
-import type { Node } from 'postcss';
+import type { AtRule, Node } from 'postcss';
 import type { AnyExpression } from 'sass-parser';
 import stylelint from 'stylelint';
 import { callReader, type FunctionCall } from '../../utils/calls.js';
 import { CHANNEL_CALLS } from '../../utils/color-channels.js';
 import { isVariable, walkExpressions } from '../../utils/expressions.js';
-import { rangeInNode } from '../../utils/source.js';
+import { interpolationEnd } from '../../utils/interpolation.js';
+import { canHaveUnit, takesSass } from '../../utils/operators.js';
+import { nodeText, rangeInNode, withoutCommentText } from '../../utils/source.js';
+import { unitReader, type UnitReader } from '../../utils/units.js';
 import { assignmentsOf } from '../../utils/variable-values.js';
 
 const { createPlugin, utils } = stylelint;
@@ -41,8 +44,7 @@ const meta = {
 
 /**
  * The replacements of each global function, the preferred one first. Dart Sass 2 runs each of them
- * with no warning. `min()`, `max()`, `round()` and `abs()` stay out, because CSS has them. Sass
- * runs its own function for some arguments, such as `round(7px)`, and warns there (#162).
+ * with no warning. CSS has some of the names too, and `runsSass` tells the calls apart.
  */
 const REPLACEMENTS: ReadonlyMap<string, readonly string[]> = new Map([
   // `whiteness()` and `blackness()` have no global form.
@@ -85,11 +87,15 @@ const REPLACEMENTS: ReadonlyMap<string, readonly string[]> = new Map([
   ['map-remove', ['map.remove']],
   ['map-values', ['map.values']],
   // sass:math
+  ['abs', ['math.abs']],
   ['ceil', ['math.ceil']],
   ['comparable', ['math.compatible']],
   ['floor', ['math.floor']],
+  ['max', ['math.max']],
+  ['min', ['math.min']],
   ['percentage', ['math.percentage']],
   ['random', ['math.random']],
+  ['round', ['math.round']],
   ['unit', ['math.unit']],
   ['unitless', ['math.is-unitless']],
   // sass:meta
@@ -172,15 +178,43 @@ function isColor(expression: AnyExpression | undefined, readCall: ReadCall, plac
 }
 
 /**
- * Tells whether a call runs the global Sass function. CSS has five of the names too, and Sass
+ * Tells whether a call stands in the condition of `@supports`, outside `#{}`. Sass writes the
+ * functions of CSS as they are there.
+ *
+ * @param expression - A call
+ * @param place - The statement that holds the call
+ * @returns `true` in `@supports (width: round(5.5px))`
+ */
+function isInSupports(expression: AnyExpression, place: Node): boolean {
+  if ((place as AtRule).name !== 'supports') return false;
+  const text = withoutCommentText(nodeText(place));
+  const index = expression.source!.start!.offset - place.source!.start!.offset;
+  let end = 0;
+  for (let start = text.indexOf('#{'); start !== -1 && start < index; ) {
+    end = interpolationEnd(text, start);
+    start = text.indexOf('#{', end);
+  }
+  return end <= index;
+}
+
+/**
+ * Tells whether a call runs the global Sass function. CSS has nine of the names too, and Sass
  * decides by the arguments: `invert(red)` is Sass, and `invert(50%)` is CSS.
  *
  * @param call - A call with no namespace
  * @param readCall - Reads a call of the file
+ * @param unitOf - Finds the unit of an argument
  * @param place - The statement that holds the call
+ * @param checkUnknownUnits - The option
  * @returns `true` for the Sass function
  */
-function runsSass({ name, expression }: FunctionCall, readCall: ReadCall, place: Node): boolean {
+function runsSass(
+  { name, expression }: FunctionCall,
+  readCall: ReadCall,
+  unitOf: UnitReader,
+  place: Node,
+  checkUnknownUnits: boolean,
+): boolean {
   const { nodes } = expression.arguments;
   const first = nodes[0]?.value;
   switch (name) {
@@ -194,6 +228,19 @@ function runsSass({ name, expression }: FunctionCall, readCall: ReadCall, place:
     case 'grayscale':
     case 'opacity':
       return isColor(first, readCall, place);
+    case 'max':
+    case 'min':
+      return takesSass(expression);
+    case 'abs':
+      // Dart Sass 2 writes `abs(-10%)` to the CSS, where it is a function too.
+      return takesSass(expression) && unitOf(first!, place) !== '%';
+    case 'round':
+      // The function of Sass takes one argument.
+      if (nodes.length !== 1) return false;
+      if (takesSass(expression)) return true;
+      if (isInSupports(expression, place)) return false;
+      if (checkUnknownUnits) return canHaveUnit(first!, place, unitOf);
+      return Boolean(unitOf(first!, place));
     default:
       return true;
   }
@@ -203,14 +250,25 @@ function runsSass({ name, expression }: FunctionCall, readCall: ReadCall, place:
  * Stylelint rule function for `sass/no-global-function-names`.
  *
  * @param primary - The primary option (boolean `true` to enable)
+ * @param secondaryOptions - `checkUnknownUnits: true` reports `round()` of a value that the file
+ * does not show
  * @returns A PostCSS plugin callback that reads each function call of the file
  */
-const ruleFunction: stylelint.Rule = (primary) => {
+const ruleFunction: stylelint.Rule = (primary, secondaryOptions) => {
   return (root, result) => {
-    const validOptions = utils.validateOptions(result, ruleName, { actual: primary });
+    const validOptions = utils.validateOptions(
+      result,
+      ruleName,
+      { actual: primary },
+      { actual: secondaryOptions, possible: { checkUnknownUnits: [true, false] }, optional: true },
+    );
     if (!validOptions) return;
 
+    const { checkUnknownUnits = false } = (secondaryOptions ?? {}) as {
+      checkUnknownUnits?: boolean;
+    };
     const readCall = callReader(root);
+    const unitOf = unitReader(readCall);
 
     /**
      * Writes the message for a call.
@@ -223,7 +281,8 @@ const ruleFunction: stylelint.Rule = (primary) => {
       const { name, fullName, module } = call;
       if (name === REMOVED) return messages.removed(fullName);
       const replacements = REPLACEMENTS.get(name);
-      if (module || !replacements || !runsSass(call, readCall, node)) return undefined;
+      if (module || !replacements) return undefined;
+      if (!runsSass(call, readCall, unitOf, node, checkUnknownUnits)) return undefined;
       return messages.rejected(fullName, replacements.join("' or '"));
     };
 

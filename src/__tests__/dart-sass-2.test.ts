@@ -11,13 +11,14 @@ type Coverage =
   | { parser: string }
   | { coreRule: string; note: string }
   | { gap: string }
+  | { noRule: string }
   | { outOfScope: string };
 
 /**
  * Every deprecation that Dart Sass 2 ended, mapped to what reports it. `rule` names a rule
  * in `recommended`, `parser` a source that sass-parser rejects, `coreRule` a core rule outside
- * `recommended`, `gap` the issue that tracks a missing rule, and `outOfScope` why no lint rule
- * can see it.
+ * `recommended`, `gap` the issue that tracks a missing rule, `noRule` why the form is valid in Dart
+ * Sass 2, and `outOfScope` why no lint rule can see it.
  */
 const COVERAGE: Record<string, Coverage> = {
   'adjacent-compounds': { rule: 'sass/selector-no-adjacent-compounds' },
@@ -27,13 +28,17 @@ const COVERAGE: Record<string, Coverage> = {
   'function-name': { rule: 'sass/at-function-pattern' },
   'strict-unary': { rule: 'sass/operator-no-unspaced' },
   'misplaced-rest': { parser: '`@mixin m($args..., $b)` is a CssSyntaxError' },
-  'moz-document': { coreRule: 'at-rule-no-vendor-prefix', note: 'outside recommended, #162' },
-  'abs-percent': { gap: '#162' },
-  'bogus-combinators': { gap: '#162' },
-  'call-string': { gap: '#162' },
-  'duplicate-var-flags': { gap: '#162' },
-  'new-global': { gap: '#162' },
-  'with-private': { gap: '#162' },
+  'moz-document': { coreRule: 'at-rule-no-vendor-prefix', note: 'outside recommended, #216' },
+  'abs-percent': {
+    noRule:
+      '`abs(-10%)` is a function of CSS, and Dart Sass 2 writes it to the CSS. Math on the result ' +
+      'stops Dart Sass 2, and the page of `sass/no-global-function-names` names `math.abs()` for it',
+  },
+  'bogus-combinators': { gap: '#216' },
+  'call-string': { rule: 'sass/function-call-no-string-name' },
+  'duplicate-var-flags': { rule: 'sass/dollar-variable-no-duplicate-flags' },
+  'new-global': { rule: 'sass/dollar-variable-no-undeclared-global' },
+  'with-private': { rule: 'sass/load-no-private-configuration' },
   'slash-div': { rule: 'sass/no-slash-division' },
   'function-units': { outOfScope: 'units of runtime values reach built-in functions' },
   'relative-canonical': { outOfScope: 'importer API' },

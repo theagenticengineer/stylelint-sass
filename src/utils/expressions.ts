@@ -73,3 +73,21 @@ export function walkExpressions(
 export function isVariable(expression: AnyExpression): expression is VariableExpression {
   return expression.sassType === 'variable';
 }
+
+/**
+ * Takes the parentheses around an expression away.
+ *
+ * @param expression - An expression of the sass-parser tree
+ * @returns The expression inside
+ *
+ * @example
+ * ```ts
+ * // ((8px))
+ * withoutParentheses(expression).sassType; // 'number'
+ * ```
+ */
+export function withoutParentheses(expression: AnyExpression): AnyExpression {
+  let inner = expression;
+  while (inner.sassType === 'parenthesized') inner = inner.inParens;
+  return inner;
+}

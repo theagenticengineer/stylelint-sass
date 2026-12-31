@@ -48,6 +48,10 @@ import operatorNoNewlineBefore from './rules/operator-no-newline-before/index.js
 import functionQuoteNoQuotedStringsInside from './rules/function-quote-no-quoted-strings-inside/index.js';
 import functionUnquoteNoUnquotedStringsInside from './rules/function-unquote-no-unquoted-strings-inside/index.js';
 import functionColorChannel from './rules/function-color-channel/index.js';
+import dollarVariableNoUndeclaredGlobal from './rules/dollar-variable-no-undeclared-global/index.js';
+import dollarVariableNoDuplicateFlags from './rules/dollar-variable-no-duplicate-flags/index.js';
+import loadNoPrivateConfiguration from './rules/load-no-private-configuration/index.js';
+import functionCallNoStringName from './rules/function-call-no-string-name/index.js';
 
 const rules: stylelint.Plugin[] = [
   noDebug,
@@ -92,6 +96,10 @@ const rules: stylelint.Plugin[] = [
   functionQuoteNoQuotedStringsInside,
   functionUnquoteNoUnquotedStringsInside,
   functionColorChannel,
+  dollarVariableNoUndeclaredGlobal,
+  dollarVariableNoDuplicateFlags,
+  loadNoPrivateConfiguration,
+  functionCallNoStringName,
 ];
 
 export default rules;
