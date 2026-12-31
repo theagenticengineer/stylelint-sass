@@ -113,7 +113,7 @@
       "state": "covered",
       "purpose": "Specify a pattern for Sass/SCSS-like function names.",
       "by": "sass/at-function-pattern",
-      "reason": "Reports a function name outside the configured pattern (kebab-case by default).",
+      "reason": "Reports a function name outside the configured pattern (kebab-case by default). A function of CSS, such as `@function --gap()`, passes.",
       "proof": [
         {
           "file": "at-function-pattern.sass",
@@ -122,6 +122,10 @@
         {
           "file": "x-at-function-pattern.sass",
           "lines": [1]
+        },
+        {
+          "file": "x-at-function-pattern-css.sass",
+          "lines": [3]
         }
       ],
       "scss_on_sass": "reports"

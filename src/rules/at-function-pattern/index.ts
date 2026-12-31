@@ -2,7 +2,7 @@
  * Rule: `sass/at-function-pattern`
  *
  * Enforce a naming pattern for `@function` names.
- * Default enforces `kebab-case`.
+ * Default enforces `kebab-case`. A function of CSS, such as `@function --gap()`, passes.
  *
  * @example
  * ```sass
@@ -11,6 +11,7 @@
  *   @return $px * 0.0625rem
  * ```
  */
+import type { AtRule } from 'postcss';
 import stylelint from 'stylelint';
 import {
   isPatternOption,
@@ -69,6 +70,25 @@ function extractFunctionName(params: string): string {
 }
 
 /**
+ * Tells whether an at-rule defines a function of CSS, such as `@function --gap()`. CSS asks for the
+ * two hyphens, and Sass writes the function to the CSS.
+ *
+ * sass-parser gives the name of the Sass function `__gap` as `--gap` too, on a `function-rule`.
+ *
+ * @param atRule - A `@function` at-rule
+ * @returns `true` for a function of CSS
+ *
+ * @example
+ * ```ts
+ * isCssFunction(atRule); // true for '@function --gap()', false for '@function __gap()'
+ * ```
+ */
+function isCssFunction(atRule: AtRule): boolean {
+  const { sassType } = atRule as { sassType?: string };
+  return sassType !== 'function-rule' && atRule.params.startsWith('--');
+}
+
+/**
  * Stylelint rule function for `sass/at-function-pattern`.
  *
  * Walks all `@function` at-rules and checks their names against
@@ -90,6 +110,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
     if (!pattern) return;
 
     root.walkAtRules('function', (atRule) => {
+      if (isCssFunction(atRule)) return;
       const name = extractFunctionName(atRule.params);
 
       if (!matchesPattern(name, pattern)) {
