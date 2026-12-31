@@ -39,6 +39,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   defines, such as `clac(1px)`. It takes the place of the core rule, which stays off.
   `recommended` turns it on. In a project on `@import`, a partial that calls a function of another
   partial gets a report: load the function with `@use`, or name it in `ignoreFunctions` ([#195]).
+- `sass/load-no-partial-leading-underscore` reports the underscore of a partial in a load URL, such
+  as `@use "ui/_card"`. `sass/load-partial-extension` reports `.sass` and `.scss` there, or
+  requires an extension with `"always"`. Both read `@use`, `@forward`, `@import` and
+  `meta.load-css()`. `recommended` turns both on ([#197]).
 
 ### Changed
 
@@ -284,3 +288,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#190]: https://github.com/theagenticengineer/stylelint-sass/issues/190
 [#193]: https://github.com/theagenticengineer/stylelint-sass/issues/193
 [#195]: https://github.com/theagenticengineer/stylelint-sass/issues/195
+[#197]: https://github.com/theagenticengineer/stylelint-sass/issues/197

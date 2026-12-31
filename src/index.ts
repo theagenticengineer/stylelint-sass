@@ -40,6 +40,8 @@ import declarationBlockNoRedundantLonghandProperties from './rules/declaration-b
 import functionNoMissingInterpolationInCustomProperty from './rules/function-no-missing-interpolation-in-custom-property/index.js';
 import dollarVariableNoMissingInterpolation from './rules/dollar-variable-no-missing-interpolation/index.js';
 import functionNoUnknown from './rules/function-no-unknown/index.js';
+import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-underscore/index.js';
+import loadPartialExtension from './rules/load-partial-extension/index.js';
 
 const rules: stylelint.Plugin[] = [
   noDebug,
@@ -76,6 +78,8 @@ const rules: stylelint.Plugin[] = [
   functionNoMissingInterpolationInCustomProperty,
   dollarVariableNoMissingInterpolation,
   functionNoUnknown,
+  loadNoPartialLeadingUnderscore,
+  loadPartialExtension,
 ];
 
 export default rules;

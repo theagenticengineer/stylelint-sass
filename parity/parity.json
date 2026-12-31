@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 19, "core": 2, "partial": 9, "missing": 39, "excluded": 4 },
+    "stylelint_scss": { "covered": 21, "core": 2, "partial": 9, "missing": 37, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -236,7 +236,7 @@
       "proof": [
         {
           "file": "parity/cases/at-import-partial-extension-disallowed-list.sass",
-          "reported": ["1:sass/no-import"]
+          "reported": ["1:sass/load-partial-extension", "1:sass/no-import"]
         }
       ],
       "stylelint_scss_rule_on_sass": "reports"
@@ -891,11 +891,28 @@
       "name": "load-no-partial-leading-underscore",
       "purpose": "Disallow leading underscore in partial names in `@import`, `@use`, `@forward`, and `meta.load-css` `$url` parameter.",
       "scss_config": "recommended",
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"@use \\\"path/_file\\\"\".",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/load-no-partial-leading-underscore.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/load-no-partial-leading-underscore",
+      "reason": "Reports the underscore of the last part of the URL, and reads the URL alone, as the counterpart does. `_a.css` and `pkg:lib/_a` are reported, and `__a` is accepted: Sass loads the same file for `a.css` and `pkg:lib/a`.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/load-no-partial-leading-underscore.sass",
+          "reported": [
+            "1:sass/load-no-partial-leading-underscore",
+            "2:sass/load-no-partial-leading-underscore"
+          ]
+        },
+        {
+          "file": "parity/cases/x-load-no-partial-leading-underscore.sass",
+          "reported": [
+            "5:sass/load-no-partial-leading-underscore",
+            "5:sass/load-no-partial-leading-underscore",
+            "5:sass/no-import",
+            "7:sass/load-no-partial-leading-underscore"
+          ]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 6
     },
@@ -903,11 +920,25 @@
       "name": "load-partial-extension",
       "purpose": "Require or disallow extension in `@import`, `@use`, `@forward`, and `meta.load-css` commands.",
       "scss_config": "recommended",
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"@use \\\"file.sass\\\"\".",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/load-partial-extension.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/load-partial-extension",
+      "reason": "Reports .sass and .scss, and the counterpart reports .scss alone. With `always`, `theme.dark` is reported, because `.dark` is no extension for Sass. Both skip `pkg:` URLs.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/load-partial-extension.sass",
+          "reported": ["1:sass/load-partial-extension", "2:sass/load-partial-extension"]
+        },
+        {
+          "file": "parity/cases/x-load-partial-extension.sass",
+          "reported": [
+            "4:sass/load-partial-extension",
+            "4:sass/load-partial-extension",
+            "4:sass/no-import",
+            "6:sass/load-partial-extension"
+          ]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 7
     },
@@ -998,7 +1029,7 @@
         },
         {
           "file": "parity/cases/x-no-duplicate-load-rules.sass",
-          "reported": ["2:sass/no-duplicate-load-rules"]
+          "reported": ["1:sass/load-partial-extension", "2:sass/no-duplicate-load-rules"]
         }
       ],
       "stylelint_scss_rule_on_sass": "reports"
@@ -1140,7 +1171,10 @@
       "reason": "Every @import is reported, in partials and elsewhere.",
       "issue": null,
       "proof": [
-        { "file": "parity/cases/_partial-no-import.sass", "reported": ["1:sass/no-import"] }
+        {
+          "file": "parity/cases/_partial-no-import.sass",
+          "reported": ["1:sass/load-partial-extension", "1:sass/no-import"]
+        }
       ],
       "stylelint_scss_rule_on_sass": "reports"
     },
