@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 29, "core": 2, "partial": 3, "missing": 35, "excluded": 4 },
+    "stylelint_scss": { "covered": 31, "core": 2, "partial": 3, "missing": 33, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -863,14 +863,28 @@
       "name": "function-quote-no-quoted-strings-inside",
       "purpose": "Disallow quoted strings inside the quote function",
       "scss_config": "recommended",
-      "state": "missing",
-      "by": null,
-      "reason": "On quote(\"x\"), recommended reports only that quote() is global (sass/no-global-function-names), and nothing reports the quoted string.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/function-quote-no-quoted-strings-inside",
+      "reason": "Reads the global function, `string.quote()`, an alias and `as *`, in each Sass expression. The counterpart reads the global name in a declaration alone. Both read a variable; this rule asks that each assignment holds a string in quotes, and stays silent on `!default` and on an `@function quote` of the file.",
+      "issue": null,
       "proof": [
         {
           "file": "parity/cases/function-quote-no-quoted-strings-inside.sass",
-          "reported": ["2:sass/no-global-function-names"]
+          "reported": [
+            "2:sass/function-quote-no-quoted-strings-inside",
+            "2:sass/no-global-function-names"
+          ]
+        },
+        {
+          "file": "parity/cases/x-function-quote-no-quoted-strings-inside.sass",
+          "reported": [
+            "2:sass/no-duplicate-load-rules",
+            "5:sass/function-quote-no-quoted-strings-inside",
+            "6:sass/function-quote-no-quoted-strings-inside",
+            "7:sass/function-quote-no-quoted-strings-inside",
+            "7:sass/no-global-function-names",
+            "10:sass/function-quote-no-quoted-strings-inside"
+          ]
         }
       ],
       "stylelint_scss_rule_on_sass": "crashes",
@@ -880,14 +894,28 @@
       "name": "function-unquote-no-unquoted-strings-inside",
       "purpose": "Disallow unquoted strings inside the unquote function",
       "scss_config": "recommended",
-      "state": "missing",
-      "by": null,
-      "reason": "On unquote(x), recommended reports only that unquote() is global (sass/no-global-function-names), and nothing reports the unquoted string.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/function-unquote-no-unquoted-strings-inside",
+      "reason": "Reads the global function, `string.unquote()`, an alias and `as *`, in each Sass expression. The counterpart reads the global name in a declaration alone, and also reports `unquote(var(--a))` and a call of any function. This rule stays silent when Sass knows the string at run time alone, on `!default`, and on an `@function unquote` of the file.",
+      "issue": null,
       "proof": [
         {
           "file": "parity/cases/function-unquote-no-unquoted-strings-inside.sass",
-          "reported": ["2:sass/no-global-function-names"]
+          "reported": [
+            "2:sass/function-unquote-no-unquoted-strings-inside",
+            "2:sass/no-global-function-names"
+          ]
+        },
+        {
+          "file": "parity/cases/x-function-unquote-no-unquoted-strings-inside.sass",
+          "reported": [
+            "2:sass/no-duplicate-load-rules",
+            "5:sass/function-unquote-no-unquoted-strings-inside",
+            "6:sass/function-unquote-no-unquoted-strings-inside",
+            "7:sass/function-unquote-no-unquoted-strings-inside",
+            "7:sass/no-global-function-names",
+            "10:sass/function-unquote-no-unquoted-strings-inside"
+          ]
         }
       ],
       "stylelint_scss_rule_on_sass": "crashes",

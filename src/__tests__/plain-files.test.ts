@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { createRequire } from 'node:module';
 import { scss } from 'sass-parser';
 import stylelint from 'stylelint';
 import plugin from '../index.js';
@@ -37,6 +38,11 @@ const CSS: [name: string, code: string][] = [
     'comments',
     '/* a */\n.a { /* b */ top: 0; /* stylelint-disable-line */ }\n/* stylelint-disable */\n',
   ],
+  // PostCSS reads Sass variables in a `.css` file too, and gives a declaration for each one.
+  [
+    'Sass variables',
+    '$a: "x";\n$b: 1px !default;\n@supports (animation-name: $a) { .c { top: 0 } }\n@media (min-width: $b) { .c { top: 0 } }\n@keyframes $a { from { top: $b } }\n@include d($a, $b);\n@if $a == "x" { .c { top: 0 } }\n@each $g in $a, $b { .c { top: $g } }\n@function i($j: $b) { @return quote($a) + $j }\n.f { $a: y; animation-name: $a; counter-reset: $a 1; --g: $a; content: quote($a); top: $a+$b/2; width: calc(100% - $b); color: red($a) invert($a); &:hover { $b: $b; top: $b } }\n',
+  ],
 ];
 
 /** Stylesheets of SCSS alone. */
@@ -57,7 +63,27 @@ const SCSS: [name: string, code: string][] = [
     'nested properties',
     '// a\n.b { font: { family: c; size: $d } &-e { --f: #{$g}; margin: -$h } & { top: 0 } }\n',
   ],
+  [
+    'variables in at-rules',
+    '$a: "x";\n$b: 1px !default;\n@supports (animation-name: $a) { .c { top: 0 } }\n@supports not ((display: $a) or (top: $b)) { .c { top: 0 } }\n@media #{$a} and (min-width: $b) { .c { top: 0 } }\n@keyframes $a { from { top: $b } #{$b} { top: 0 } }\n@counter-style $a { system: $a }\n@container #{$a} (width > $b) { .c { top: 0 } }\n@layer #{$a} { .c { top: 0 } }\n@font-face { font-family: $a }\n@page :#{$a} { margin: $b }\n@include d($a, $e: $b) using ($f) { .c { top: $f } }\n@at-root .#{$a} { top: 0 }\n@if $a == "x" and $b > 0 { .c { top: 0 } } @else if not $a { .c { top: 0 } }\n@each $g in $a, $b { .c { @extend %#{$g}; } }\n@for $h from $b through 2 { .c { top: $h } }\n@while $b < 1 { $b: $b + 1 !global; }\n@debug $a;\n@warn $a + "y";\n@function i($j: $b, $k...) { $l: $a; @return quote($l) + unquote($j) }\n',
+  ],
+  [
+    'variables in values',
+    '$a: "x";\n$b: (c: 1px, "d": $a);\n$_e: $a !default !global;\n.f { $a: y; animation-name: $a; animation: $a 1s; will-change: $a, top; counter-reset: $a 1; --g: $a; --h: #{$a}; content: quote($a) unquote("#{$a}"); top: $a+$b/2; grid-area: $a / $b; width: calc(100% - #{$a} * 2); color: RED($a) red($a) invert($a) i.$a; font: { family: $a } #{$a}-b: $a; &:not(.#{$a}) { top: map-get($b, c) } $k: $k + 1; $l: $l; }\n',
+  ],
 ];
+
+/** The parser of `stylelint-config-recommended-scss`. Its tree has PostCSS nodes alone. */
+const postcssScss = createRequire(createRequire(import.meta.url).resolve('stylelint-scss'))(
+  'postcss-scss',
+) as stylelint.CustomSyntax;
+
+/** Reads SCSS with the fields of sass-parser on each node. */
+const sassParserScss = {
+  parse: (css: string | { toString(): string }, options?: object) =>
+    scss.parse(css.toString(), options),
+  stringify: scss.stringify.bind(scss),
+} as stylelint.CustomSyntax;
 
 /**
  * Lints a stylesheet with one rule of the plugin. `recommended` gives the option, and `true` turns
@@ -65,19 +91,14 @@ const SCSS: [name: string, code: string][] = [
  *
  * @param ruleName - The full name, with `sass/`
  * @param code - The text to lint
- * @param isScss - `true` to read it with the SCSS parser of sass-parser
+ * @param customSyntax - The parser, or `undefined` for PostCSS
  * @returns The invalid options and the parse errors, which both stay empty when the rule ran
  */
-async function problems(ruleName: string, code: string, isScss: boolean) {
-  const customSyntax = {
-    parse: (css: string | { toString(): string }, options?: object) =>
-      scss.parse(css.toString(), options),
-    stringify: scss.stringify.bind(scss),
-  } as stylelint.CustomSyntax;
+async function problems(ruleName: string, code: string, customSyntax?: stylelint.CustomSyntax) {
   const { results } = await stylelint.lint({
     code,
     config: {
-      ...(isScss ? { customSyntax } : {}),
+      ...(customSyntax ? { customSyntax } : {}),
       plugins: ['./src/index.ts'],
       rules: { [ruleName]: recommended.rules[ruleName as keyof typeof recommended.rules] ?? true },
     },
@@ -92,10 +113,14 @@ async function problems(ruleName: string, code: string, isScss: boolean) {
 
 describe.each(plugin.map(({ ruleName }) => ruleName))('%s on a file of another syntax', (rule) => {
   it.each(CSS)('reads %s of plain CSS', async (_name, code) => {
-    expect(await problems(rule, code, false)).toEqual([]);
+    expect(await problems(rule, code)).toEqual([]);
   });
 
   it.each([...CSS, ...SCSS])('reads %s of SCSS', async (_name, code) => {
-    expect(await problems(rule, code, true)).toEqual([]);
+    expect(await problems(rule, code, sassParserScss)).toEqual([]);
+  });
+
+  it.each(SCSS)('reads %s of postcss-scss', async (_name, code) => {
+    expect(await problems(rule, code, postcssScss)).toEqual([]);
   });
 });
