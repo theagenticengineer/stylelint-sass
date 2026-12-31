@@ -22,7 +22,7 @@ bloat.
 
 This rule enforces a naming pattern for `%placeholder` selectors. Default enforces `kebab-case`.
 
-**Default**: `/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
+**Default**: `/^[-_]?[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
 **Fixable**: No
 
 ## Why?
@@ -47,9 +47,32 @@ skips interpolated names such as `%button-#{$size}`, which are only known once S
 
 ```json
 {
-  "sass/percent-placeholder-pattern": ["/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/"]
+  "sass/percent-placeholder-pattern": ["/^[-_]?[a-z][a-z0-9]*(-[a-z0-9]+)*$/"]
 }
 ```
+
+`true` selects the default pattern:
+
+```json
+{
+  "sass/percent-placeholder-pattern": true
+}
+```
+
+## Private members
+
+Sass reads one leading `-` or `_` as the mark of a private member: `@use` hides the member from
+other files. The default pattern accepts that prefix, so `%-base` and `%_base` pass:
+
+```sass
+%-base
+  top: 0
+
+%_base
+  top: 0
+```
+
+Two leading prefixes, such as `--name`, are reported.
 
 ## Options
 

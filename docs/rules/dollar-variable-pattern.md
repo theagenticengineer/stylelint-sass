@@ -2,7 +2,7 @@
 
 Enforce a naming pattern for `$variable` declarations. Default enforces `kebab-case`.
 
-**Default**: `/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
+**Default**: `/^[-_]?[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
 **Fixable**: No
 
 ## Why?
@@ -30,9 +30,29 @@ the default pattern uses `-`.
 
 ```json
 {
-  "sass/dollar-variable-pattern": ["/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/"]
+  "sass/dollar-variable-pattern": ["/^[-_]?[a-z][a-z0-9]*(-[a-z0-9]+)*$/"]
 }
 ```
+
+`true` selects the default pattern:
+
+```json
+{
+  "sass/dollar-variable-pattern": true
+}
+```
+
+## Private members
+
+Sass reads one leading `-` or `_` as the mark of a private member: `@use` hides the member from
+other files. The default pattern accepts that prefix, so `$-gap` and `$_gap` pass:
+
+```sass
+$-gap: 4px
+$_gap: 4px
+```
+
+Two leading prefixes, such as `--name`, are reported.
 
 ## Options
 
@@ -102,10 +122,11 @@ hyphens, so `$font_size` is seen as `$font-size`. Custom patterns should use `-`
 ## Custom configuration
 
 Also allow `SCREAMING_SNAKE_CASE` for constants (the pattern uses `-` because Sass normalizes `_`
-to `-` in identifiers — see Notes above):
+to `-` in identifiers — see Notes above). A custom pattern replaces the default, so it keeps the
+leading `-?` that accepts a private member, such as `$-gap` and `$_gap`:
 
 ```json
 {
-  "sass/dollar-variable-pattern": "/^[a-z][a-z0-9]*(-[a-z0-9]+)*$|^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$/"
+  "sass/dollar-variable-pattern": "/^-?[a-z][a-z0-9]*(-[a-z0-9]+)*$|^-?[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$/"
 }
 ```

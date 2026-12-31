@@ -39,12 +39,21 @@ describe('sass/at-function-pattern', () => {
     expect(result.warnings[0].rule).toBe('sass/at-function-pattern');
   });
 
-  // sass-parser normalizes leading _ to -, so _private-helper becomes
-  // -private-helper which does not match kebab-case (starts with -).
-  it('rejects function starting with underscore (normalized to -)', async () => {
+  // sass-parser reads a leading `_` as `-`, so `_private-helper` reaches the rule as
+  // `-private-helper`. The pattern of this file has no private prefix, so it reports the name.
+  // The default pattern accepts it: see src/__tests__/default-patterns.test.ts.
+  it('rejects a private function under a pattern with no private prefix', async () => {
     const result = await lint('@function _private-helper($val)\n  @return $val * 2');
     expect(result.warnings).toHaveLength(1);
     expect(result.warnings[0].rule).toBe('sass/at-function-pattern');
+  });
+
+  it('accepts a private function under the default pattern', async () => {
+    const result = await stylelint.lint({
+      code: '@function _private-helper($val)\n  @return $val * 2',
+      config: { ...config, rules: { 'sass/at-function-pattern': true } },
+    });
+    expect(result.results[0]!.warnings).toEqual([]);
   });
 
   // GOOD cases from spec

@@ -14,7 +14,7 @@ body
 
 This rule enforces a naming pattern for `@function` names. Default enforces `kebab-case`.
 
-**Default**: `/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
+**Default**: `/^[-_]?[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
 **Fixable**: No
 
 ## Why?
@@ -40,9 +40,33 @@ refer to the same function. The default pattern uses `-` to match this normaliza
 
 ```json
 {
-  "sass/at-function-pattern": ["/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/"]
+  "sass/at-function-pattern": ["/^[-_]?[a-z][a-z0-9]*(-[a-z0-9]+)*$/"]
 }
 ```
+
+`true` selects the default pattern:
+
+```json
+{
+  "sass/at-function-pattern": true
+}
+```
+
+## Private members
+
+Sass reads one leading `-` or `_` as the mark of a private member: `@use` hides the member from
+other files. The default pattern accepts that prefix, so `@function -double` and
+`@function _double` pass:
+
+```sass
+@function -double($n)
+  @return $n * 2
+
+@function _double($n)
+  @return $n * 2
+```
+
+Two leading prefixes, such as `--name`, are reported.
 
 ## Options
 
@@ -60,12 +84,6 @@ A regex pattern (string or RegExp) that function names must match.
 // PascalCase
 @function ToRem($px)
   @return math.div($px, 16) * 1rem
-```
-
-```sass
-// Leading underscore (normalized to -)
-@function _private-helper($val)
-  @return $val * 2
 ```
 
 ## GOOD

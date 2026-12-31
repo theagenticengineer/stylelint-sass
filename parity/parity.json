@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 12, "core": 2, "partial": 9, "missing": 46, "excluded": 4 },
+    "stylelint_scss": { "covered": 12, "core": 3, "partial": 9, "missing": 45, "excluded": 4 },
     "core_since_17_8": { "covered": 0, "core": 5, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -397,13 +397,21 @@
       "name": "comment-no-empty",
       "purpose": "Disallow empty comments.",
       "scss_config": "recommended",
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"//\" and \"/* */\"; the core rule comment-no-empty reports both on .sass when enabled.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/comment-no-empty.sass", "reported": [] }],
-      "stylelint_scss_rule_on_sass": "reports",
-      "value_rank": 10
+      "state": "core",
+      "by": "comment-no-empty",
+      "reason": "The core rule is on in recommended. It reports an empty \"//\" comment and an empty \"/* */\" comment.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/comment-no-empty.sass",
+          "reported": ["2:comment-no-empty", "4:comment-no-empty"]
+        },
+        {
+          "file": "parity/cases/x-comment-no-empty.sass",
+          "reported": ["1:comment-no-empty", "4:comment-no-empty"]
+        }
+      ],
+      "stylelint_scss_rule_on_sass": "reports"
     },
     {
       "name": "comment-no-loud",
@@ -606,7 +614,7 @@
       "scss_config": "standard",
       "state": "covered",
       "by": "sass/dollar-variable-pattern",
-      "reason": "Reports variable declarations outside the pattern at root and inside a rule.",
+      "reason": "Reports variable declarations outside the pattern at root and inside a rule. One leading \"-\" or \"_\" marks a private member and passes.",
       "issue": null,
       "proof": [
         {
@@ -615,11 +623,7 @@
         },
         {
           "file": "parity/cases/x-dollar-variable-private.sass",
-          "reported": [
-            "1:sass/dollar-variable-pattern",
-            "2:sass/percent-placeholder-pattern",
-            "4:sass/at-mixin-pattern"
-          ]
+          "reported": ["6:sass/dollar-variable-pattern"]
         }
       ],
       "stylelint_scss_rule_on_sass": "reports"
@@ -990,19 +994,9 @@
       "scss_config": null,
       "state": "missing",
       "by": null,
-      "reason": "recommended reports nothing about unused members; its naming patterns report the private \"-\" and \"_\" prefixes instead.",
+      "reason": "recommended reports nothing about an unused private member.",
       "issue": 173,
-      "proof": [
-        {
-          "file": "parity/cases/no-unused-private-members.sass",
-          "reported": [
-            "2:sass/dollar-variable-pattern",
-            "3:sass/at-function-pattern",
-            "5:sass/at-mixin-pattern",
-            "7:sass/percent-placeholder-pattern"
-          ]
-        }
-      ],
+      "proof": [{ "file": "parity/cases/no-unused-private-members.sass", "reported": [] }],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 11
     },

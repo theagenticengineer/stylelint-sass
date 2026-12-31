@@ -352,18 +352,21 @@
       "rank": 18
     },
     "comment-no-empty": {
-      "state": "missing",
+      "state": "core",
       "purpose": "Disallow empty comments.",
-      "reason": "recommended reports nothing on \"//\" and \"/* */\"; the core rule comment-no-empty reports both on .sass when enabled.",
-      "issue": 173,
+      "by": "comment-no-empty",
+      "reason": "The core rule is on in recommended. It reports an empty \"//\" comment and an empty \"/* */\" comment.",
       "proof": [
         {
           "file": "comment-no-empty.sass",
-          "lines": []
+          "lines": [2, 4]
+        },
+        {
+          "file": "x-comment-no-empty.sass",
+          "lines": [1, 4]
         }
       ],
-      "scss_on_sass": "reports",
-      "rank": 10
+      "scss_on_sass": "reports"
     },
     "comment-no-loud": {
       "state": "missing",
@@ -574,7 +577,7 @@
       "state": "covered",
       "purpose": "Specify a pattern for Sass-like variables.",
       "by": "sass/dollar-variable-pattern",
-      "reason": "Reports variable declarations outside the pattern at root and inside a rule.",
+      "reason": "Reports variable declarations outside the pattern at root and inside a rule. One leading \"-\" or \"_\" marks a private member and passes.",
       "proof": [
         {
           "file": "dollar-variable-pattern.sass",
@@ -582,7 +585,7 @@
         },
         {
           "file": "x-dollar-variable-private.sass",
-          "lines": [1]
+          "lines": [6]
         }
       ],
       "scss_on_sass": "reports"
@@ -924,7 +927,7 @@
     "no-unused-private-members": {
       "state": "missing",
       "purpose": "Disallow unused private members such as functions, mixins, variables or placeholder selectors.",
-      "reason": "recommended reports nothing about unused members; its naming patterns report the private \"-\" and \"_\" prefixes instead.",
+      "reason": "recommended reports nothing about an unused private member.",
       "issue": 173,
       "proof": [
         {

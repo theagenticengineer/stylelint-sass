@@ -11,7 +11,7 @@
  * ```
  */
 import stylelint from 'stylelint';
-import { matchesPattern, toRegExp } from '../../utils/patterns.js';
+import { matchesPattern, PRIVATE_OR_PUBLIC_KEBAB_CASE, toRegExp } from '../../utils/patterns.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -37,8 +37,8 @@ const messages = utils.ruleMessages(ruleName, {
   expected: (name: string, pattern: string) => `Expected $${name} to match pattern "${pattern}"`,
 });
 
-/** Default pattern: kebab-case */
-const DEFAULT_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+/** The default pattern, which the option `true` selects. `recommended` sets the same one. */
+const DEFAULT_PATTERN = PRIVATE_OR_PUBLIC_KEBAB_CASE;
 
 /**
  * Stylelint rule function for `sass/dollar-variable-pattern`.
@@ -46,18 +46,22 @@ const DEFAULT_PATTERN = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
  * Walks all declarations and checks those whose property starts with `$`
  * against the configured pattern.
  *
- * @param primary - A regex pattern (string or RegExp) to match variable names against
+ * @param primary - `true` for the default pattern, or a regex pattern (string or RegExp) to
+ *   match variable names against
  * @returns A PostCSS plugin callback that walks declarations
  */
 const ruleFunction: stylelint.Rule = (primary) => {
   return (root, result) => {
     const validOptions = utils.validateOptions(result, ruleName, {
       actual: primary,
-      possible: [(v: unknown) => v instanceof RegExp || typeof v === 'string'],
+      // An empty string would be a pattern that accepts every name.
+      possible: [
+        (v: unknown) => v === true || v instanceof RegExp || (typeof v === 'string' && v !== ''),
+      ],
     });
     if (!validOptions) return;
 
-    const pattern = primary ? toRegExp(primary) : DEFAULT_PATTERN;
+    const pattern = primary === true ? DEFAULT_PATTERN : toRegExp(primary);
     if (!pattern) return;
 
     root.walkDecls((decl) => {
