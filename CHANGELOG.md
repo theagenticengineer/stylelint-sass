@@ -81,6 +81,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   function of `sass:meta`, such as `meta.get-function("a\\:b")`, or as a key of `$with` in
   `meta.load-css()`. Dart Sass 1.109 and 2 warn there, and Dart Sass 3 reads the string in another way.
   The message names the repair, such as `a\:b` without quotes. `recommended` turns it on ([#211]).
+- `sass/function-no-list-slash` reports `list.slash()`, which Dart Sass 2 deprecates:
+  `$row / $column` makes the same list there. It is opt-in, because Dart Sass 1 divides at that slash.
+  Turn it on in a project that compiles with Dart Sass 2 alone ([#213]).
 
 ### Changed
 
@@ -435,6 +438,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#209]: https://github.com/theagenticengineer/stylelint-sass/issues/209
 [#211]: https://github.com/theagenticengineer/stylelint-sass/issues/211
 [#212]: https://github.com/theagenticengineer/stylelint-sass/issues/212
+[#213]: https://github.com/theagenticengineer/stylelint-sass/issues/213
 [#215]: https://github.com/theagenticengineer/stylelint-sass/issues/215
 [#216]: https://github.com/theagenticengineer/stylelint-sass/issues/216
 [#219]: https://github.com/theagenticengineer/stylelint-sass/issues/219
