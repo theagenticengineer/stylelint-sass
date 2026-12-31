@@ -397,32 +397,42 @@
       "rank": 39
     },
     "declaration-nested-properties-no-divided-groups": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow nested properties of the same \"namespace\" to be divided into multiple groups.",
-      "reason": "recommended reports nothing on two \"font:\" groups in one block.",
-      "issue": 173,
+      "by": "sass/declaration-nested-properties-no-divided-groups",
+      "tier": "recommended",
+      "reason": "Reports each group of a nested property that has more than one group in a block. A group in a nested rule is a group of another block.",
+      "issue": 183,
       "proof": [
         {
           "file": "declaration-nested-properties-no-divided-groups.sass",
-          "lines": []
+          "lines": [2, 5]
+        },
+        {
+          "file": "x-declaration-nested-properties-no-divided-groups.sass",
+          "lines": [2, 5, 8, 10]
         }
       ],
-      "scss_on_sass": "silent",
-      "rank": 16
+      "scss_on_sass": "silent"
     },
     "declaration-property-value-no-unknown": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow unknown values for properties within declarations.",
-      "reason": "recommended reports nothing on \"display: blok\"; the core rule is off because Sass nested properties make it report an empty value (README).",
-      "issue": 173,
+      "by": "sass/declaration-property-value-no-unknown",
+      "tier": "recommended",
+      "reason": "Reports an unknown value, by the full name of a nested property. A value with a Sass expression, such as a variable, a Sass function or an operator, stays silent.",
+      "issue": 183,
       "proof": [
         {
           "file": "declaration-property-value-no-unknown.sass",
-          "lines": []
+          "lines": [2]
+        },
+        {
+          "file": "x-declaration-property-value-no-unknown.sass",
+          "lines": [4, 5, 6]
         }
       ],
-      "scss_on_sass": "crashes",
-      "rank": 4
+      "scss_on_sass": "crashes"
     },
     "dimension-no-non-numeric-values": {
       "state": "partial",

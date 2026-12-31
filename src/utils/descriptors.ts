@@ -80,6 +80,7 @@ export function fitsDescriptor(
 /** The part of the css-tree lexer that lists the properties. */
 interface PropertyLexer {
   properties?: Record<string, unknown>;
+  matchProperty?(name: string, value: string): { error?: unknown };
 }
 
 /**
@@ -101,4 +102,35 @@ interface PropertyLexer {
 export function isProperty(result: object, name: string): boolean {
   const { lexer } = (result as { stylelint?: { lexer?: PropertyLexer } }).stylelint ?? {};
   return Boolean(lexer?.properties && Object.hasOwn(lexer.properties, name.toLowerCase()));
+}
+
+/**
+ * Tells whether a value fits a property of the lexer of the run.
+ *
+ * A mixin body can land inside a nested property, where `size: 4` is `tab-size: 4`. The CSS view
+ * gives such full names, and this check reads the value by the grammar of each one.
+ *
+ * @param result - The PostCSS result of the Stylelint run
+ * @param name - A full property name
+ * @param value - The value text
+ * @returns `true` when the value follows the grammar of that property
+ *
+ * @example
+ * ```ts
+ * fitsProperty(result, 'tab-size', '4'); // true
+ * fitsProperty(result, 'font-size', '4'); // false
+ * ```
+ */
+export function fitsProperty(
+  result: stylelint.PostcssResult,
+  name: string,
+  value: string,
+): boolean {
+  const { lexer } = result.stylelint as { lexer?: PropertyLexer };
+  if (!isProperty(result, name) || !lexer?.matchProperty) return false;
+  try {
+    return !lexer.matchProperty(name.toLowerCase(), value).error;
+  } catch {
+    return false;
+  }
 }

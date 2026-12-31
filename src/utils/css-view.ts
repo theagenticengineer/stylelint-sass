@@ -272,6 +272,7 @@ type SassNode = ChildNode & { sassType?: string };
  *
  * @param root - The root of the sass-parser tree
  * @param result - The PostCSS result of the Stylelint run
+ * @param readValue - Gives the text of each value in the view, of the same length as the source
  * @returns The view, with a way back from each of its declarations to the source
  *
  * @example
@@ -280,7 +281,11 @@ type SassNode = ChildNode & { sassType?: string };
  * view.root.first; // the plain PostCSS rule of the first Sass rule
  * ```
  */
-export function buildCssView(root: Root, result: Result): CssView {
+export function buildCssView(
+  root: Root,
+  result: Result,
+  readValue: (value: string, name: string) => string = (value) => value,
+): CssView {
   // A new processor of the same PostCSS copy, with no plugin: the processor of the result can
   // hold Stylelint itself, when Stylelint runs as a PostCSS plugin.
   const Processor = result.processor.constructor as new () => Result['processor'];
@@ -328,7 +333,7 @@ export function buildCssView(root: Root, result: Result): CssView {
           const declaration = declarationTemplate.clone({
             prop: name,
             // One space for each character of a line break keeps every index of the source.
-            value: text.value.replace(/[\r\n]/g, ' '),
+            value: readValue(text.value, name).replace(/[\r\n]/g, ' '),
             important: text.important,
           });
           const descriptorPlace = scope !== PLAIN;

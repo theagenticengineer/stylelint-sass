@@ -59,6 +59,8 @@ describe('recommended config', () => {
         'sass/no-color-literals',
         'sass/selector-no-adjacent-compounds',
         'sass/property-no-unknown',
+        'sass/declaration-property-value-no-unknown',
+        'sass/declaration-nested-properties-no-divided-groups',
       ]),
     );
   });

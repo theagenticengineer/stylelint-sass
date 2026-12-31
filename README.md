@@ -132,33 +132,35 @@ npx stylelint "src/**/*.sass"
 
 <!-- markdownlint-disable MD013 -->
 
-| Rule                                                                                                  | Default      | Category       |
-| ----------------------------------------------------------------------------------------------------- | ------------ | -------------- |
-| [`sass/no-debug`](docs/rules/no-debug.md)                                                             | `true`       | Disallow       |
-| [`sass/no-warn`](docs/rules/no-warn.md)                                                               | `true`       | Disallow       |
-| [`sass/no-import`](docs/rules/no-import.md)                                                           | `true`       | Disallow       |
-| [`sass/dollar-variable-pattern`](docs/rules/dollar-variable-pattern.md)                               | `kebab-case` | Naming         |
-| [`sass/percent-placeholder-pattern`](docs/rules/percent-placeholder-pattern.md)                       | `kebab-case` | Naming         |
-| [`sass/at-mixin-pattern`](docs/rules/at-mixin-pattern.md)                                             | `kebab-case` | Naming         |
-| [`sass/at-function-pattern`](docs/rules/at-function-pattern.md)                                       | `kebab-case` | Naming         |
-| [`sass/at-extend-no-missing-placeholder`](docs/rules/at-extend-no-missing-placeholder.md)             | `true`       | @extend        |
-| [`sass/extends-before-declarations`](docs/rules/extends-before-declarations.md)                       | `true`       | Ordering       |
-| [`sass/mixins-before-declarations`](docs/rules/mixins-before-declarations.md)                         | `true`       | Ordering       |
-| [`sass/declarations-before-nesting`](docs/rules/declarations-before-nesting.md)                       | `true`       | Ordering       |
-| [`sass/no-global-function-names`](docs/rules/no-global-function-names.md)                             | `true`       | Modern Sass    |
-| [`sass/at-use-no-redundant-alias`](docs/rules/at-use-no-redundant-alias.md)                           | `true`       | Modern Sass    |
-| [`sass/at-if-no-null`](docs/rules/at-if-no-null.md)                                                   | `true`       | Modern Sass    |
-| [`sass/at-use-no-unnamespaced`](docs/rules/at-use-no-unnamespaced.md)                                 | `true`       | Modern Sass    |
-| [`sass/no-duplicate-mixins`](docs/rules/no-duplicate-mixins.md)                                       | `true`       | Duplicates     |
-| [`sass/no-duplicate-dollar-variables`](docs/rules/no-duplicate-dollar-variables.md)                   | `true`       | Duplicates     |
-| [`sass/no-duplicate-load-rules`](docs/rules/no-duplicate-load-rules.md)                               | `true`       | Duplicates     |
-| [`sass/no-color-literals`](docs/rules/no-color-literals.md)                                           | `true`       | Best Practices |
-| [`sass/operator-no-unspaced`](docs/rules/operator-no-unspaced.md)                                     | `true`       | Best Practices |
-| [`sass/dimension-no-non-numeric-values`](docs/rules/dimension-no-non-numeric-values.md)               | `true`       | Best Practices |
-| [`sass/selector-no-union-class-name`](docs/rules/selector-no-union-class-name.md)                     | `true`       | Best Practices |
-| [`sass/selector-no-redundant-nesting-selector`](docs/rules/selector-no-redundant-nesting-selector.md) | `true`       | Best Practices |
-| [`sass/selector-no-adjacent-compounds`](docs/rules/selector-no-adjacent-compounds.md)                 | `true`       | Modern Sass    |
-| [`sass/property-no-unknown`](docs/rules/property-no-unknown.md)                                       | `true`       | CSS view       |
+| Rule                                                                                                                    | Default      | Category       |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------ | -------------- |
+| [`sass/no-debug`](docs/rules/no-debug.md)                                                                               | `true`       | Disallow       |
+| [`sass/no-warn`](docs/rules/no-warn.md)                                                                                 | `true`       | Disallow       |
+| [`sass/no-import`](docs/rules/no-import.md)                                                                             | `true`       | Disallow       |
+| [`sass/dollar-variable-pattern`](docs/rules/dollar-variable-pattern.md)                                                 | `kebab-case` | Naming         |
+| [`sass/percent-placeholder-pattern`](docs/rules/percent-placeholder-pattern.md)                                         | `kebab-case` | Naming         |
+| [`sass/at-mixin-pattern`](docs/rules/at-mixin-pattern.md)                                                               | `kebab-case` | Naming         |
+| [`sass/at-function-pattern`](docs/rules/at-function-pattern.md)                                                         | `kebab-case` | Naming         |
+| [`sass/at-extend-no-missing-placeholder`](docs/rules/at-extend-no-missing-placeholder.md)                               | `true`       | @extend        |
+| [`sass/extends-before-declarations`](docs/rules/extends-before-declarations.md)                                         | `true`       | Ordering       |
+| [`sass/mixins-before-declarations`](docs/rules/mixins-before-declarations.md)                                           | `true`       | Ordering       |
+| [`sass/declarations-before-nesting`](docs/rules/declarations-before-nesting.md)                                         | `true`       | Ordering       |
+| [`sass/no-global-function-names`](docs/rules/no-global-function-names.md)                                               | `true`       | Modern Sass    |
+| [`sass/at-use-no-redundant-alias`](docs/rules/at-use-no-redundant-alias.md)                                             | `true`       | Modern Sass    |
+| [`sass/at-if-no-null`](docs/rules/at-if-no-null.md)                                                                     | `true`       | Modern Sass    |
+| [`sass/at-use-no-unnamespaced`](docs/rules/at-use-no-unnamespaced.md)                                                   | `true`       | Modern Sass    |
+| [`sass/no-duplicate-mixins`](docs/rules/no-duplicate-mixins.md)                                                         | `true`       | Duplicates     |
+| [`sass/no-duplicate-dollar-variables`](docs/rules/no-duplicate-dollar-variables.md)                                     | `true`       | Duplicates     |
+| [`sass/no-duplicate-load-rules`](docs/rules/no-duplicate-load-rules.md)                                                 | `true`       | Duplicates     |
+| [`sass/no-color-literals`](docs/rules/no-color-literals.md)                                                             | `true`       | Best Practices |
+| [`sass/operator-no-unspaced`](docs/rules/operator-no-unspaced.md)                                                       | `true`       | Best Practices |
+| [`sass/dimension-no-non-numeric-values`](docs/rules/dimension-no-non-numeric-values.md)                                 | `true`       | Best Practices |
+| [`sass/selector-no-union-class-name`](docs/rules/selector-no-union-class-name.md)                                       | `true`       | Best Practices |
+| [`sass/selector-no-redundant-nesting-selector`](docs/rules/selector-no-redundant-nesting-selector.md)                   | `true`       | Best Practices |
+| [`sass/selector-no-adjacent-compounds`](docs/rules/selector-no-adjacent-compounds.md)                                   | `true`       | Modern Sass    |
+| [`sass/property-no-unknown`](docs/rules/property-no-unknown.md)                                                         | `true`       | CSS view       |
+| [`sass/declaration-property-value-no-unknown`](docs/rules/declaration-property-value-no-unknown.md)                     | `true`       | CSS view       |
+| [`sass/declaration-nested-properties-no-divided-groups`](docs/rules/declaration-nested-properties-no-divided-groups.md) | `true`       | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -188,6 +190,7 @@ on the CSS view, because the core rule reports valid Sass or throws on a `.sass`
 `recommended` after a config that turns one of them on:
 
 - `property-no-unknown`
+- `declaration-property-value-no-unknown`
 
 Core rules newer than Stylelint 17.8 join only when the
 installed Stylelint ships them, because a config that names an unknown rule makes Stylelint report
@@ -206,8 +209,10 @@ text:
   its `ignoreFunctions` option. `sass/no-color-literals` reads the source text, so it is the
   color rule for `.sass`.
 - Sass nested properties (`font:` with `family` and `size` children) leave the parent
-  declaration with an empty value, which `declaration-property-value-no-unknown` reports. So
-  `recommended` leaves that rule off.
+  declaration with an empty value, which `declaration-property-value-no-unknown` reports. The
+  core rule also reads a color as hex, and a Sass expression as a broken value.
+  `sass/declaration-property-value-no-unknown` runs the core rule on the CSS view, and leaves a
+  value with a Sass expression alone. `recommended` turns it on, and turns the core rule off.
 - `property-no-unknown` reads each part of a Sass nested property alone, so it reports `family`
   and `size` under `font:`. `sass/property-no-unknown` runs the same core rule on a CSS view of
   the file, where each declaration carries its full name (`font-family`), its source text and its

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import stylelint from 'stylelint';
 import customSyntax from '../syntax.js';
-import { fitsDescriptor, isDescriptor, isProperty } from './descriptors.js';
+import { fitsDescriptor, fitsProperty, isDescriptor, isProperty } from './descriptors.js';
 
 /**
  * Runs a function with the PostCSS result of a Stylelint run.
@@ -67,5 +67,18 @@ describe('isProperty', () => {
 
   it.each(['family', 'font-radius', 'font-famly', 'toString', ''])('refuses %j', async (name) => {
     expect(await withResult((result) => isProperty(result, name))).toBe(false);
+  });
+});
+
+describe('fitsProperty', () => {
+  it.each([
+    ['tab-size', '4', true],
+    ['TAB-SIZE', '4', true],
+    ['border-top-width', 'thin', true],
+    ['font-size', '4', false],
+    ['size', '4', false],
+    ['border-top-width', 'red', false],
+  ])('%s: %s', async (name, value, fits) => {
+    expect(await withResult((result) => fitsProperty(result, name, value))).toBe(fits);
   });
 });
