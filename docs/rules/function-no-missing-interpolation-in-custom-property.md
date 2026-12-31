@@ -1,0 +1,74 @@
+# sass/function-no-missing-interpolation-in-custom-property
+
+Disallow a Sass function call outside `#{}` in a custom property.
+
+**Default**: `true`
+**Fixable**: No
+
+## Why?
+
+A custom property holds raw text. Sass evaluates `#{}` in it, and writes everything else to the
+CSS as it is. So `--size: math.div(16px, 2)` gives the text `math.div(16px, 2)`, and each
+`var(--size)` is invalid in the browser. Sass gives no error and no warning.
+
+## Configuration
+
+```json
+{
+  "sass/function-no-missing-interpolation-in-custom-property": true
+}
+```
+
+## What the rule reports
+
+- A call with the namespace of a loaded module: `lib.gap()` after `@use "lib"`.
+- A function of a `sass:` module under the name of the module, also with no `@use`: `map.get()`.
+- A global Sass function: `darken()`, `map-get()`, `percentage()`.
+- A `@function` of the same file, also one with the name of a CSS function.
+- A function of a `sass:` module that `as *` loads, when CSS has no function with that name.
+
+The report covers the name of the outer call. `#{}` around it covers the calls inside it.
+
+## What the rule skips
+
+- A name that CSS defines too: `min()`, `round()`, `rgb()`, `invert()`, `saturate()`,
+  `random()`, `if()`. The text can be the CSS function.
+- A function that another file defines and `as *` or `@import` loads. The rule reads one file.
+- A string, a comment and a plain CSS function such as `--gap()`.
+- `#{$name}: ceil(1.2)`, where `$name` holds `--x`. Sass evaluates this value.
+
+## Comments in a custom property
+
+Sass writes a `//` comment after a custom property to the CSS as a part of the value. Use
+`/* stylelint-disable-line sass/function-no-missing-interpolation-in-custom-property */` there.
+
+## BAD
+
+```sass
+@use "sass:math"
+
+.card
+  --size: math.div(16px, 2)
+```
+
+```sass
+@function gap($n)
+  @return $n * 4px
+
+.card
+  --gap: calc(gap(2) + 1px)
+```
+
+## GOOD
+
+```sass
+@use "sass:math"
+
+.card
+  --size: #{math.div(16px, 2)}
+```
+
+```sass
+.card
+  --size: min(100%, 40rem)
+```

@@ -126,5 +126,7 @@ export default {
     // Stylelint 17.10 or later on selectors of the same length, and reports nothing on an older
     // Stylelint.
     'sass/selector-no-invalid': true,
+    'sass/function-no-missing-interpolation-in-custom-property': true,
+    'sass/dollar-variable-no-missing-interpolation': true,
   },
 };

@@ -37,6 +37,8 @@ import declarationBlockNoDuplicateProperties from './rules/declaration-block-no-
 import declarationNoImportant from './rules/declaration-no-important/index.js';
 import selectorNoInvalid from './rules/selector-no-invalid/index.js';
 import declarationBlockNoRedundantLonghandProperties from './rules/declaration-block-no-redundant-longhand-properties/index.js';
+import functionNoMissingInterpolationInCustomProperty from './rules/function-no-missing-interpolation-in-custom-property/index.js';
+import dollarVariableNoMissingInterpolation from './rules/dollar-variable-no-missing-interpolation/index.js';
 
 const rules: stylelint.Plugin[] = [
   noDebug,
@@ -70,6 +72,8 @@ const rules: stylelint.Plugin[] = [
   declarationNoImportant,
   selectorNoInvalid,
   declarationBlockNoRedundantLonghandProperties,
+  functionNoMissingInterpolationInCustomProperty,
+  dollarVariableNoMissingInterpolation,
 ];
 
 export default rules;
