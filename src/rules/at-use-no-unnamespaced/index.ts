@@ -15,6 +15,7 @@
  * ```
  */
 import stylelint from 'stylelint';
+import { nodeText } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -38,19 +39,6 @@ const messages = utils.ruleMessages(ruleName, {
 });
 
 /**
- * Extracts the original source text for a node from its source map.
- *
- * @param node - The PostCSS at-rule node
- * @returns The original source text, or `undefined` if unavailable
- */
-function getOriginalSource(node: {
-  source?: { input: { css: string }; start?: { offset: number }; end?: { offset: number } };
-}): string | undefined {
-  if (!node.source?.start || !node.source?.end) return undefined;
-  return node.source.input.css.slice(node.source.start.offset, node.source.end.offset + 1);
-}
-
-/**
  * Stylelint rule function for `sass/at-use-no-unnamespaced`.
  *
  * Walks `@use` at-rules and reports any that contain `as *`.
@@ -67,7 +55,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
     if (!validOptions) return;
 
     root.walkAtRules('use', (node) => {
-      const original = getOriginalSource(node);
+      const original = nodeText(node);
       if (!original) return;
 
       // Strip inline comments before matching

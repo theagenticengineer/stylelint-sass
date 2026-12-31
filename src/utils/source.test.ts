@@ -1,0 +1,304 @@
+import { describe, it, expect } from 'vitest';
+import type { AtRule, Declaration } from 'postcss';
+import { sass } from 'sass-parser';
+import { declarationText, headerText, nodeText, rangeInNode } from './source.js';
+
+/**
+ * Parses `.sass` source and returns its declarations in document order.
+ *
+ * @param code - The `.sass` source
+ * @returns Every declaration, nested ones included
+ */
+function declarations(code: string): Declaration[] {
+  const found: Declaration[] = [];
+  sass.parse(code).walkDecls((decl) => {
+    found.push(decl);
+  });
+  return found;
+}
+
+describe('nodeText', () => {
+  it('returns the text of a node as the author wrote it', () => {
+    const [decl] = declarations('.a\n  color:   red // note\n');
+    expect(nodeText(decl!)).toBe('color:   red // note');
+  });
+
+  it('includes the children of a nested property', () => {
+    const [font] = declarations('.a\n  font:\n    size: 12px\n');
+    expect(nodeText(font!)).toBe('font:\n    size: 12px');
+  });
+
+  it('returns an empty text for a node with no source', () => {
+    const [decl] = declarations('.a\n  color: red\n');
+    const copy = decl!.clone();
+    copy.source = undefined;
+    expect(nodeText(copy)).toBe('');
+  });
+});
+
+describe('declarationText', () => {
+  it('reads the value text, which sass-parser turns into hex for a color', () => {
+    const [decl] = declarations('.a\n  color: red\n');
+    expect(decl!.value).toBe('#ff0000');
+    expect(declarationText(decl!)).toEqual({
+      name: 'color',
+      value: 'red',
+      valueIndex: 7,
+      important: false,
+    });
+  });
+
+  it.each([
+    ['a space before !important', 'top: 1px !important', '1px'],
+    ['no space before !important', 'top: 1px!important', '1px'],
+    ['a space inside !important', 'top: 1px ! important', '1px'],
+    ['upper case', 'top: 1px !IMPORTANT', '1px'],
+    ['a comment after !important', 'top: 1px !important // why', '1px'],
+  ])('reads !important with %s', (_name, line, value) => {
+    const [decl] = declarations(`.a\n  ${line}\n`);
+    expect(declarationText(decl!)).toMatchObject({ value, important: true });
+  });
+
+  it('leaves the word important inside a value alone', () => {
+    const [decl] = declarations('.a\n  content: "!important"\n');
+    expect(declarationText(decl!)).toMatchObject({ value: '"!important"', important: false });
+  });
+
+  it.each([
+    ['a // comment', 'color: red // note', 'red'],
+    ['a /* */ comment', 'color: red /* note */', 'red'],
+    ['// inside a string', 'content: "a // b"', '"a // b"'],
+    ['// inside url()', 'background: url(//example.com/a.png)', 'url(//example.com/a.png)'],
+    ['a comment after url()', 'background: url(a.png) // note', 'url(a.png)'],
+    ['a quote inside a string', "content: 'it\\'s // here'", "'it\\'s // here'"],
+  ])('ends the value before %s', (_name, line, value) => {
+    const [decl] = declarations(`.a\n  ${line}\n`);
+    expect(declarationText(decl!)).toMatchObject({ value });
+  });
+
+  it('reads the value of a nested property parent, and stops before its children', () => {
+    const [margin, left] = declarations('.a\n  margin: 0\n    left: 1px\n');
+    expect(declarationText(margin!)).toMatchObject({ name: 'margin', value: '0' });
+    expect(declarationText(left!)).toMatchObject({ name: 'left', value: '1px' });
+  });
+
+  it('reads an empty value for a nested property parent with children alone', () => {
+    const [font] = declarations('.a\n  font:\n    size: 12px\n');
+    expect(declarationText(font!)).toMatchObject({ name: 'font', value: '' });
+  });
+
+  it('joins a value that continues on the next line inside parentheses', () => {
+    const [decl] = declarations('.a\n  width: calc(1px +\n    2px)\n');
+    expect(declarationText(decl!)).toMatchObject({ value: 'calc(1px +\n    2px)' });
+  });
+
+  it.each([
+    ['a semicolon', 'display: block;', 'block', false],
+    ['a semicolon after a space', 'left: 0 ;', '0', false],
+    ['a semicolon after !important', 'color: red !important;', 'red', true],
+    ['a // comment after the semicolon', 'top: 0; // note', '0', false],
+    ['a block comment after the semicolon', 'top: 0; /* note */', '0', false],
+    ['a block comment before the semicolon', 'top: 0 /* note */ ;', '0', false],
+    ['!important, a comment and a semicolon', 'top: 0 !important /* c */; // d', '0', true],
+  ])('ends the value before %s', (_name, line, value, important) => {
+    const [decl] = declarations(`.a\n  ${line}\n`);
+    expect(declarationText(decl!)).toMatchObject({ value, important });
+  });
+
+  it.each([
+    ['a string', 'content: "a;b";', '"a;b"'],
+    ['url()', 'background: url(a;b);', 'url(a;b)'],
+    ['a custom property', '--x: { a: b };', '{ a: b }'],
+  ])('keeps a semicolon inside %s', (_name, line, value) => {
+    const [decl] = declarations(`.a\n  ${line}\n`);
+    expect(declarationText(decl!)).toMatchObject({ value });
+  });
+
+  it.each([
+    ['a minus sign', 'width: 10px -\n    2px', '10px -\n    2px', false],
+    ['a slash', 'width: 1 /\n    2 !important', '1 /\n    2', true],
+    ['a slash with no space', 'font: 12px/\n    1.5 serif;', '12px/\n    1.5 serif', false],
+    ['a plus sign and a comment', 'width: 1px + // one\n    2px', '1px +       \n    2px', false],
+  ])('goes on in the next line after %s', (_name, line, value, important) => {
+    const [decl, next] = declarations(`.a\n  ${line}\n  top: 0\n`);
+    expect(declarationText(decl!)).toMatchObject({ value, important });
+    expect(declarationText(next!)).toMatchObject({ name: 'top', value: '0' });
+  });
+
+  it('stops a nested property parent with a value on several lines before its children', () => {
+    const [font, size] = declarations('.a\n  font: 12px/\n      1.5 serif\n    size: 1px;\n');
+    expect(declarationText(font!)).toMatchObject({ value: '12px/\n      1.5 serif' });
+    expect(declarationText(size!)).toMatchObject({ name: 'size', value: '1px' });
+  });
+
+  it('gives the index of the value inside the node text', () => {
+    const [decl] = declarations('.a\n  display   :   blok\n');
+    const text = declarationText(decl!)!;
+    expect(nodeText(decl!).slice(text.valueIndex, text.valueIndex + text.value.length)).toBe(
+      'blok',
+    );
+  });
+
+  it('reads a Sass variable declaration', () => {
+    const [decl] = declarations('$gap: 4px !default\n');
+    expect(declarationText(decl!)).toMatchObject({ name: '$gap', value: '4px !default' });
+  });
+
+  it('returns null for an interpolated name', () => {
+    const [decl] = declarations('.a\n  margin-#{$side}: 1px\n');
+    expect(declarationText(decl!)).toBeNull();
+  });
+});
+
+describe('headerText', () => {
+  /**
+   * Parses `.sass` source and returns its first at-rule.
+   *
+   * @param code - The `.sass` source
+   * @returns The first at-rule found, in document order
+   */
+  function firstAtRule(code: string): AtRule {
+    let found: AtRule | undefined;
+    sass.parse(code).walkAtRules((atRule) => {
+      found ??= atRule;
+    });
+    return found!;
+  }
+
+  it.each([
+    ['an at-rule with a block', '@mixin size ($w)\n  width: $w\n', '@mixin size ($w)'],
+    ['the = shorthand', '=size ($w)\n  width: $w\n', '=size ($w)'],
+    ['an at-rule with no block', '@use "sass:math" as m // note\n', '@use "sass:math" as m'],
+    ['an include with empty parentheses', '.a\n  @include box()\n', '@include box()'],
+  ])('returns the first line of %s', (_name, code, header) => {
+    expect(headerText(firstAtRule(code))).toBe(header);
+  });
+});
+
+describe('a value on several lines', () => {
+  const read = (code: string) => declarationText(declarations(code)[0]!)!;
+  const squeezed = (value: string) => value.replace(/\s+/g, ' ');
+
+  it('skips a // comment inside parentheses, and keeps !important after them', () => {
+    const source = 'repeat(2, // two\n    1fr)';
+    const text = read(`.a\n  grid-template-columns: ${source} !important\n`);
+    expect(squeezed(text.value)).toBe('repeat(2, 1fr)');
+    expect(text.value).toHaveLength(source.length);
+    expect(text.important).toBe(true);
+  });
+
+  it('continues after a line break inside square brackets', () => {
+    const source = '[full-start\n    a] 1fr';
+    const text = read(`.a\n  grid-template-columns: ${source} !important\n  top: 0\n`);
+    expect(squeezed(text.value)).toBe('[full-start a] 1fr');
+    expect(text.value).toHaveLength(source.length);
+    expect(text.important).toBe(true);
+  });
+
+  it('skips a // comment inside square brackets', () => {
+    const text = read('.a\n  grid-template-columns: [a // n\n    b] 1fr\n');
+    expect(squeezed(text.value)).toBe('[a b] 1fr');
+  });
+
+  it('skips a block comment inside parentheses', () => {
+    const text = read('.a\n  width: min(1px, /* [ */ 2px)\n  top: 0\n');
+    expect(squeezed(text.value)).toBe('min(1px, 2px)');
+  });
+
+  it.each([
+    ['a bracket inside a string', '.a\n  content: "["\n  top: 0\n', '"["'],
+    ['a parenthesis inside a string', ".a\n  content: '('\n  top: 0\n", "'('"],
+    ['a bracket inside a block comment', '.a\n  width: 1px /* [ */\n  top: 0\n', '1px'],
+    ['a bracket inside a // comment', '.a\n  width: 1px // (\n  top: 0\n', '1px'],
+  ])('ends the value at the line break after %s', (_name, code, value) => {
+    expect(read(code).value).toBe(value);
+  });
+
+  it('keeps each index of the source in the value', () => {
+    const [decl] = declarations('.a\n  margin: 1px /* c */ 2px\n');
+    const text = declarationText(decl!)!;
+    expect(text.value).toBe('1px         2px');
+    expect(nodeText(decl!).slice(text.valueIndex + text.value.indexOf('2px'))).toBe('2px');
+  });
+});
+
+describe('a comment between the name and the colon', () => {
+  it('stays out of the property name', () => {
+    const [color] = declarations('.a\n  color/* c */: red\n');
+    expect(declarationText(color!)).toEqual({
+      name: 'color',
+      value: 'red',
+      valueIndex: 14,
+      important: false,
+    });
+  });
+
+  it('stays out of the name of a nested property', () => {
+    const [font] = declarations('.a\n  font/* c */:\n    size: 1px\n');
+    expect(declarationText(font!)?.name).toBe('font');
+  });
+
+  it('is skipped after a space', () => {
+    const [decl] = declarations('.a\n  color /* c */ : red\n');
+    expect(declarationText(decl!)).toMatchObject({ name: 'color', value: 'red' });
+  });
+});
+
+describe('a file with a byte order mark', () => {
+  const code = '\uFEFF.a\n  colr: red // note\n@mixin m($a)\n  top: 0\n';
+
+  it('gives the text of a node', () => {
+    expect(nodeText(declarations(code)[0]!)).toBe('colr: red // note');
+  });
+
+  it('gives the parts of a declaration', () => {
+    expect(declarationText(declarations(code)[0]!)).toMatchObject({ name: 'colr', value: 'red' });
+  });
+
+  it('gives the first line of an at-rule', () => {
+    const mixin = sass.parse(code).nodes[1] as AtRule;
+    expect(headerText(mixin)).toBe('@mixin m($a)');
+  });
+});
+
+describe('rangeInNode', () => {
+  it('gives the lines and the columns of a part of a node', () => {
+    const [decl] = declarations('.a\n  color: red\n');
+    expect(rangeInNode(decl!, 7, 10)).toEqual({
+      start: { line: 2, column: 10 },
+      end: { line: 2, column: 13 },
+    });
+  });
+
+  it('follows a value onto its second line', () => {
+    const [decl] = declarations('.a\n  width: calc(1px +\n    2px)\n');
+    expect(rangeInNode(decl!, 7, 26)).toEqual({
+      start: { line: 2, column: 10 },
+      end: { line: 3, column: 9 },
+    });
+    expect(rangeInNode(decl!, 23, 26).start).toEqual({ line: 3, column: 6 });
+  });
+
+  it('ends on the line of the node in a file with a byte order mark', () => {
+    const [decl] = declarations('\uFEFF.a\n  color: red\n');
+    expect(rangeInNode(decl!, 7, 10)).toEqual({
+      start: { line: 2, column: 10 },
+      end: { line: 2, column: 13 },
+    });
+  });
+
+  it('leaves the mark out of the columns of the first line', () => {
+    const rule = sass.parse('\uFEFF.a\n  color: red\n').first!;
+    expect(rangeInNode(rule, 0, 2)).toEqual({
+      start: { line: 1, column: 1 },
+      end: { line: 1, column: 3 },
+    });
+  });
+
+  it('gives the two indexes back for a node with no source', () => {
+    const [decl] = declarations('.a\n  color: red\n');
+    const copy = decl!.clone();
+    copy.source = undefined;
+    expect(rangeInNode(copy, 1, 2)).toEqual({ index: 1, endIndex: 2 });
+  });
+});

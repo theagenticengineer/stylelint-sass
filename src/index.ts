@@ -30,6 +30,7 @@ import dimensionNoNonNumericValues from './rules/dimension-no-non-numeric-values
 import noColorLiterals from './rules/no-color-literals/index.js';
 import operatorNoUnspaced from './rules/operator-no-unspaced/index.js';
 import selectorNoAdjacentCompounds from './rules/selector-no-adjacent-compounds/index.js';
+import propertyNoUnknown from './rules/property-no-unknown/index.js';
 
 const rules: stylelint.Plugin[] = [
   noDebug,
@@ -56,6 +57,7 @@ const rules: stylelint.Plugin[] = [
   noColorLiterals,
   operatorNoUnspaced,
   selectorNoAdjacentCompounds,
+  propertyNoUnknown,
 ];
 
 export default rules;

@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 12, "core": 3, "partial": 9, "missing": 45, "excluded": 4 },
+    "stylelint_scss": { "covered": 13, "core": 3, "partial": 9, "missing": 44, "excluded": 4 },
     "core_since_17_8": { "covered": 0, "core": 5, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -1098,18 +1098,21 @@
       "name": "property-no-unknown",
       "purpose": "Disallow unknown properties, including nested properties.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"colr\"; the core rule reports it but also flags nested property children such as \"family\" under \"font:\".",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/property-no-unknown",
+      "reason": "Reports an unknown property and an unknown child of a nested property by its full name. Interpolated names, custom properties and vendor prefixes pass.",
+      "issue": 181,
       "proof": [
         {
           "file": "parity/cases/property-no-unknown.sass",
-          "reported": ["2:sass/no-color-literals"]
+          "reported": ["2:sass/no-color-literals", "2:sass/property-no-unknown"]
+        },
+        {
+          "file": "parity/cases/x-property-no-unknown.sass",
+          "reported": ["4:sass/property-no-unknown", "6:sass/property-no-unknown"]
         }
       ],
-      "stylelint_scss_rule_on_sass": "reports",
-      "value_rank": 5
+      "stylelint_scss_rule_on_sass": "reports"
     },
     {
       "name": "selector-class-pattern",
