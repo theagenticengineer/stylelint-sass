@@ -21,7 +21,13 @@
  *   width: $n * 1px
  * ```
  */
+import type { Declaration, Node } from 'postcss';
+import type { AnyExpression } from 'sass-parser';
 import stylelint from 'stylelint';
+import { walkExpressions } from '../../utils/expressions.js';
+import { isOperation } from '../../utils/operators.js';
+import { rawText } from '../../utils/raw-text.js';
+import { nodeText, rangeInNode } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -53,53 +59,83 @@ const messages = utils.ruleMessages(ruleName, {
     'Unexpected dimension built via interpolation. Use multiplication by a unit literal (e.g., $n * 1px) instead',
 });
 
-/**
- * All CSS unit keywords that this rule recognises when they appear after
- * a `+` operator with a quoted string, or after an interpolation block.
- */
-const UNITS = 'px|em|rem|%|vh|vw|vmin|vmax|ch|ex|cm|mm|in|pt|pc|deg|rad|grad|turn|s|ms';
+/** The CSS units, as a pattern. */
+const UNITS = [
+  'px|cm|mm|q|in|pt|pc|%',
+  'r?(?:em|ex|cap|ch|ic|lh)',
+  '[sld]?v(?:w|h|i|b|min|max)',
+  'cq(?:w|h|i|b|min|max)',
+  'deg|rad|grad|turn|ms|s|hz|khz|dpi|dpcm|dppx|x|fr',
+].join('|');
+
+/** The text of a string that is a unit alone. `"x"` is a letter of many names, so it stays out. */
+const UNIT = new RegExp(`^(?!x$)(?:${UNITS})$`, 'i');
 
 /**
- * Matches string concatenation that builds a dimension value.
- *
- * Pattern: `+ "px"` or `+ 'rem'` etc.
+ * An interpolation with a unit after it, in the output of `rawText`. A minus sign can stand before it.
+ * Any other text around it makes a name, such as `slide-#{$n}s`.
  */
-const STRING_CONCAT_RE = new RegExp(`\\+\\s*["'](?:${UNITS})["']`);
+const INTERPOLATED_DIMENSION = new RegExp(`^-?\\u3400+(?:${UNITS})$`, 'i');
+
+/** `%` after an interpolation: sass-parser gives it as an expression of its own. */
+const PERCENT = /^%(?![\w$#(.-])/;
+
+/** What sass-parser gives to a statement. */
+type Statement = Node & { sassType?: string };
 
 /**
- * Matches interpolation immediately followed by a CSS unit.
+ * Tells whether Sass computes the values of a statement. A selector, the query of `@media` and
+ * the message of `@debug`, `@warn` and `@error` are text.
  *
- * Pattern: `#{...}px`, `#{...}%`, etc.
+ * @param statement - A statement of the sass-parser tree
+ * @returns `true` for a declaration, a variable and an at-rule of Sass such as `@include`
  */
-const INTERPOLATION_UNIT_RE = new RegExp(`#\\{[^}]+\\}(?:${UNITS})(?![a-zA-Z])`);
+function holdsValues({ type, sassType }: Statement): boolean {
+  return (
+    type === 'decl' ||
+    (type === 'atrule' && !/^(?:atrule|(?:debug|warn|error)-rule)$/.test(sassType ?? ''))
+  );
+}
 
 /**
- * Extracts the original source text for a node from its source input.
+ * Tells whether a unit after `+` follows a value. In `"fade-" + "in"` it follows a text.
+ * An empty text changes nothing, so the operand before it decides.
  *
- * sass-parser may normalise certain expressions, so inspecting the raw
- * source is necessary for reliable pattern detection.
- *
- * @param node - A PostCSS node with source position info
- * @returns The original source text, or `undefined` if unavailable
+ * @param left - The operand before `+ "px"`
+ * @returns `false` for a string that ends with neither a digit nor an interpolation
  */
-function getOriginalSource(node: {
-  source?: { input: { css: string }; start?: { offset: number }; end?: { offset: number } };
-}): string | undefined {
-  if (!node.source?.start || !node.source?.end) return undefined;
-  return node.source.input.css.slice(node.source.start.offset, node.source.end.offset + 1);
+function endsWithValue(left: AnyExpression): boolean {
+  if (isOperation(left)) {
+    const { right } = left;
+    const isEmpty = right.sassType === 'string' && right.text.toString() === '';
+    return endsWithValue(isEmpty ? left.left : right);
+  }
+  return left.sassType !== 'string' || /[\d}]$/.test(left.text.toString());
+}
+
+/**
+ * Tells whether an expression is the raw value of a custom property, where `#{}` is the one way
+ * to write a Sass value.
+ *
+ * @param statement - The statement that holds the expression
+ * @param expression - An expression of the statement
+ * @returns `true` for the text after `--name:`
+ */
+function isCustomPropertyValue(statement: Node, expression: AnyExpression): boolean {
+  return (
+    statement.type === 'decl' &&
+    (statement as Declaration).prop.startsWith('--') &&
+    (expression.parent as object) === statement
+  );
 }
 
 /**
  * Stylelint rule function for `sass/dimension-no-non-numeric-values`.
  *
- * Walks declarations and `@return` at-rules, checking their value text
- * against two patterns:
+ * Reads each expression of a declaration, a variable and a Sass at-rule, and finds two forms:
  *
  * 1. String concatenation: `+ "px"`, `+ "em"`, etc.
  * 2. Interpolation + unit: `#{...}px`, `#{...}%`, etc.
- *
- * Only flags matches in declaration values and `@return` values, not in
- * selectors or property names.
  *
  * @param primary - The primary option (boolean `true` to enable)
  * @returns A PostCSS plugin callback
@@ -111,50 +147,38 @@ const ruleFunction: stylelint.Rule = (primary) => {
     });
     if (!validOptions) return;
 
-    // Check declaration values
-    root.walkDecls((decl) => {
-      const original = getOriginalSource(decl);
-      // Use original source if available, fall back to decl.value
-      const value = original ?? decl.value;
-
-      checkValue(value, decl);
-    });
-
-    // Check @return values
-    root.walkAtRules('return', (node) => {
-      const original = getOriginalSource(node);
-      // Use original source if available, fall back to node.params
-      const value = original ?? node.params;
-
-      checkValue(value, node);
-    });
-
-    /**
-     * Tests a value string against both detection patterns and reports
-     * a violation if either matches.
-     *
-     * @param value - The raw value text to check
-     * @param node - The PostCSS node to attach the warning to
-     */
-    function checkValue(value: string, node: Parameters<typeof utils.report>[0]['node']): void {
-      if (STRING_CONCAT_RE.test(value)) {
+    root.walk((node) => {
+      if (!holdsValues(node)) return;
+      const text = nodeText(node);
+      const from = node.source!.start!.offset;
+      const report = (message: string, index: number, endIndex: number): void => {
         utils.report({
-          message: messages.rejectedConcat,
+          message,
           node,
+          ...rangeInNode(node, index, endIndex),
           result,
           ruleName,
         });
-      }
+      };
 
-      if (INTERPOLATION_UNIT_RE.test(value)) {
-        utils.report({
-          message: messages.rejectedInterp,
-          node,
-          result,
-          ruleName,
-        });
-      }
-    }
+      walkExpressions(node, (expression) => {
+        const { source } = expression;
+        if (!source) return;
+        const index = source.start!.offset - from;
+        const endIndex = source.end!.offset - from;
+        if (isOperation(expression)) {
+          const { left, operator, right } = expression;
+          if (operator !== '+' || right.sassType !== 'string' || !endsWithValue(left)) return;
+          if (UNIT.test(right.text.toString())) report(messages.rejectedConcat, index, endIndex);
+          return;
+        }
+        if (expression.sassType !== 'string' || isCustomPropertyValue(node, expression)) return;
+        const unit = PERCENT.test(text.slice(endIndex, endIndex + 2)) ? 1 : 0;
+        if (INTERPOLATED_DIMENSION.test(rawText(text.slice(index, endIndex + unit)))) {
+          report(messages.rejectedInterp, index, endIndex + unit);
+        }
+      });
+    });
   };
 };
 

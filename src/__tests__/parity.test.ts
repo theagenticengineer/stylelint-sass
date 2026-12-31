@@ -74,6 +74,15 @@ describe('parity with stylelint-scss', () => {
     );
   });
 
+  /**
+   * Turns the decision of `at-if-no-null` into a partial one.
+   *
+   * @param changed - The inputs of a parity run
+   * @returns The entry, for a test to add its gaps
+   */
+  const partialEntry = (changed: Inputs) =>
+    Object.assign(changed.decisions['stylelint-scss']['at-if-no-null']!, { state: 'partial' });
+
   describe('fails', () => {
     it('on a counterpart rule with no decision, by name', async () => {
       const problems = await problemsAfter((changed) => {
@@ -125,16 +134,14 @@ describe('parity with stylelint-scss', () => {
 
     it('on a partial rule with no gap', async () => {
       const problems = await problemsAfter((changed) => {
-        changed.decisions['stylelint-scss']['at-if-no-null']!.gaps = [];
+        partialEntry(changed).gaps = [];
       });
       expect(problems).toEqual(['`at-if-no-null`: a partial rule lists one gap case or more']);
     });
 
     it('on a gap that the rule now reports', async () => {
       const problems = await problemsAfter((changed) => {
-        changed.decisions['stylelint-scss']['at-if-no-null']!.gaps = [
-          { file: 'at-if-no-null.sass', lines: [3] },
-        ];
+        partialEntry(changed).gaps = [{ file: 'at-if-no-null.sass', lines: [3] }];
       });
       expect(problems).toEqual([
         '`at-if-no-null`: stale gap, `sass/at-if-no-null` now reports line 3 of at-if-no-null.sass',
@@ -367,11 +374,9 @@ describe('parity with stylelint-scss', () => {
     });
 
     describe('on a gap that shows nothing', () => {
-      const gapsOf = (inputs: Inputs) => inputs.decisions['stylelint-scss']['at-if-no-null']!;
-
       it('a gap with empty `lines`', async () => {
         const problems = await problemsAfter((changed) => {
-          gapsOf(changed).gaps = [{ file: 'x-at-if-no-null.sass', lines: [] }];
+          partialEntry(changed).gaps = [{ file: 'x-at-if-no-null.sass', lines: [] }];
         });
         expect(problems).toContain(
           '`at-if-no-null`: the gap case x-at-if-no-null.sass lists one line or more',
@@ -380,7 +385,7 @@ describe('parity with stylelint-scss', () => {
 
       it('a gap with no `lines`', async () => {
         const problems = await problemsAfter((changed) => {
-          gapsOf(changed).gaps = [
+          partialEntry(changed).gaps = [
             { file: 'x-at-if-no-null.sass' } as { file: string; lines: number[] },
           ];
         });
@@ -391,7 +396,7 @@ describe('parity with stylelint-scss', () => {
 
       it('a gap line outside the file', async () => {
         const problems = await problemsAfter((changed) => {
-          gapsOf(changed).gaps = [{ file: 'x-at-if-no-null.sass', lines: [999] }];
+          partialEntry(changed).gaps = [{ file: 'x-at-if-no-null.sass', lines: [999] }];
         });
         expect(problems).toContain(
           '`at-if-no-null`: line 999 is outside the gap case x-at-if-no-null.sass',
@@ -400,7 +405,9 @@ describe('parity with stylelint-scss', () => {
 
       it('a gap in a case with a syntax error', async () => {
         const problems = await problemsAfter((changed) => {
-          gapsOf(changed).gaps = [{ file: 'at-if-closing-brace-space-after.sass', lines: [1] }];
+          partialEntry(changed).gaps = [
+            { file: 'at-if-closing-brace-space-after.sass', lines: [1] },
+          ];
         });
         expect(problems).toContain(
           '`at-if-no-null`: the gap case at-if-closing-brace-space-after.sass is a syntax error',
@@ -512,7 +519,7 @@ describe('parity with stylelint-scss', () => {
       expect(report).toContain('stylelint-scss 9.9.9');
       expect(report).toContain('- `brand-new-rule`');
       expect(report).toContain('- `no-dollar-variables`');
-      expect(report).toContain('`at-if-no-null` (partial, `sass/at-if-no-null`)');
+      expect(report).toContain('`at-if-no-null` (covered, `sass/at-if-no-null`)');
       expect(report).toContain(
         'Fixed: `at-if-no-null` false negatives for `@else if` (#2) by @someone.',
       );

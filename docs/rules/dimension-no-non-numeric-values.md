@@ -25,6 +25,28 @@ Sass number with a unit, fully compatible with arithmetic, comparisons, and `mat
 }
 ```
 
+## What the rule reads
+
+- The value of each property, nested property and variable.
+- The arguments of `@include`, the condition of `@if`, `@else if` and `@while`, the list of `@each`,
+  the value of `@return`, and the defaults of `@mixin` and `@function`.
+- The Sass expressions inside `#{}` in these places.
+
+The unit after `+` counts with and without quotes: `$n + "px"` and `$n + px`. Each unit of CSS
+counts, such as `px`, `%`, `fr`, `dvh` and `cqw`.
+
+## What the rule skips
+
+- A string in quotes: `content: "#{$n}px"`. It builds text.
+- An interpolation inside a longer name: `slide-#{$n}s` and `#{$n}s-in`.
+- The text of `url()`, and of a function that sass-parser reads as text, such as
+  `-webkit-calc(#{$n}px)`.
+- A unit after text: `"fade-" + "in"`.
+- The message of `@debug`, `@warn` and `@error`.
+- The value of a custom property, `--gap: #{$n}px`. Sass writes it as text in each case.
+- A selector, a property name and the query of `@media`.
+- `$n + "x"`, because `x` is a part of many names.
+
 ## BAD
 
 ```sass
@@ -67,6 +89,18 @@ Sass number with a unit, fully compatible with arithmetic, comparisons, and `mat
 // Inside a function return
 @function to-rem($px)
   @return math.div($px, 16) + "rem"
+```
+
+```sass
+// The argument of a mixin
+.box
+  +size(#{$n}px)
+```
+
+```sass
+// The condition of @if
+@if $width == #{$n}px
+  top: 0
 ```
 
 ## GOOD

@@ -106,3 +106,47 @@ describe('sass/at-if-no-null', () => {
     expect(result.warnings).toHaveLength(0);
   });
 });
+
+/**
+ * Lints a text and lists its reports.
+ *
+ * @param code - A stylesheet of the indented syntax
+ * @returns The places of the reports, as `line:column-endLine:endColumn`.
+ */
+async function places(code: string) {
+  const { warnings, parseErrors } = await lint(code);
+  expect(parseErrors).toEqual([]);
+  return warnings.map((w) => `${w.line}:${w.column}-${w.endLine}:${w.endColumn}`);
+}
+
+describe('sass/at-if-no-null, each clause', () => {
+  it.each([
+    ['@if', '@if $a==null\n  a\n    top: 0\n', ['1:1-1:13']],
+    ['@else if', '@if $a\n  a\n    top: 0\n@else if $a != null\n  a\n    top: 0\n', ['4:1-4:20']],
+    [
+      'an @else if after a nested chain',
+      '.a\n  @if $a\n    @if $b\n      top: 0\n    @else if null == $b // c\n      top: 1px\n  @else if $a==null\n    top: 2px\n',
+      ['5:5-5:24', '7:3-7:20'],
+    ],
+    ['parentheses', '@if ($a == null)\n  a\n    top: 0\n', ['1:1-1:17']],
+    ['a part of a condition', '@if $a and $b != null\n  a\n    top: 0\n', ['1:1-1:22']],
+    [
+      'two comparisons in one clause',
+      '@if $a == null or $b == null\n  a\n    top: 0\n',
+      ['1:1-1:29'],
+    ],
+    ['a call', '@if f($a == null)\n  a\n    top: 0\n', ['1:1-1:18']],
+  ])('reports %s', async (_name, code, expected) => {
+    expect(await places(code)).toEqual(expected);
+  });
+
+  it.each([
+    ['a name that starts with null', '@if $a == null-x\n  a\n    top: 0\n'],
+    ['a string', '@if $a == "== null"\n  a\n    top: 0\n'],
+    ['a plain @else', '@if $a\n  a\n    top: 0\n@else\n  a\n    top: 0\n'],
+    ['another operator', '@if $a or null\n  a\n    top: 0\n'],
+    ['a comparison outside @if', '$b: $a == null\n@while $a == null\n  $a: 1\n'],
+  ])('accepts %s', async (_name, code) => {
+    expect(await places(code)).toEqual([]);
+  });
+});
