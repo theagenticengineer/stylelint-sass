@@ -66,16 +66,23 @@ describe('percentage selectors', () => {
     ['a style rule inside keyframes', '@keyframes a\n  .b\n    0%\n      top: 0\n', 2],
     ['another keyframe block', '@keyframes a\n  0%\n    50%\n      top: 0\n', 2],
     ['a negative number', '@keyframes a\n  0%\n    top: 0\n  -5%\n    top: 0\n', 3],
+    ['a no-break space after it', '@keyframes a\n  0%\u00a0\n    top: 0\n', 1],
+    ['a no-break space in a list', '@keyframes a\n  0%\u00a0, 9%\n    top: 0\n', 1],
+    ['a negative interpolated number', '@keyframes a\n  -#{$p}%\n    top: 0\n', 2],
+    ['a class in the list', '.c-#{$p}, 50%\n  top: 0\n', 1],
   ])('reports a percentage that Sass rejects: %s', async (_, code, line) => {
-    // sass-parser places the error at the end of the line before the selector.
+    // The position of sass-parser: often the end of the line before the selector.
     expect(await lint(code)).toEqual([expect.objectContaining({ rule: 'CssSyntaxError', line })]);
   });
 
-  it('reads a long line in linear time', () => {
-    const code = `@keyframes a\n  0%${' '.repeat(200_000)}x\n    top: 0\n`;
+  // Linear time takes milliseconds here, and quadratic time takes more than a minute.
+  it.each([
+    ['spaces', `0%${' '.repeat(200_000)}x`],
+    ['digits', `${'1'.repeat(200_000)}x%`],
+  ])('reads a long run of %s in linear time', { timeout: 60_000 }, (_, line) => {
     const start = performance.now();
-    expect(() => customSyntax.parse(code)).toThrow('expected selector.');
-    expect(performance.now() - start).toBeLessThan(2000);
+    expect(() => customSyntax.parse(`@keyframes a\n  ${line}\n    top: 0\n`)).toThrow();
+    expect(performance.now() - start).toBeLessThan(20_000);
   });
 
   it('keeps the source text and the positions', () => {

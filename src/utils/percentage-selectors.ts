@@ -13,13 +13,16 @@ import type { Input } from 'postcss';
 import type { AnyExpression, ChildNode, Root, Rule, TypeSelector } from 'sass-parser';
 
 /** A percentage as the keyframe selector grammar of Sass defines it. */
-const PERCENTAGE = /^\+?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?%$/i;
+const PERCENTAGE = /^\+?(?:\d+(?:\.\d*)?|\.\d*)(?:e[+-]?\d+)?%$/i;
 
 /** A selector that starts as a number, valid or not. */
 const NUMERIC = /^[+-]?[\d.].*%$/;
 
 /** The literal parts that can stand around an interpolation in a percentage, as in `1#{$p}.5%`. */
-const NUMBER_PART = /^[\d.e+-]*%?$/i;
+const NUMBER_PART = /^[\d.e+]*%?$/i;
+
+/** The whitespace of Sass. Any other space, such as U+00A0, belongs to an identifier. */
+const WHITESPACE = /[ \t\n\r\f]/;
 
 /** At-rules whose block can hold keyframe selectors: keyframes, mixins and mixin content. */
 const KEYFRAME_PARENT = /^(?:(?:-[^-]+-)?keyframes|mixin|include)$|#\{/i;
@@ -64,7 +67,7 @@ function interpolationEnd(line: string, start: number): number {
 function gapEnd(line: string, start: number): number {
   let i = start;
   while (i < line.length) {
-    if (/\s/.test(line[i]!)) i++;
+    if (WHITESPACE.test(line[i]!)) i++;
     else if (line.startsWith('//', i)) return line.length;
     else if (line.startsWith('/*', i)) {
       const end = line.indexOf('*/', i + 2);
@@ -89,7 +92,12 @@ function readSelector(line: string, start: number): { end: number; parts: Mask }
   const close = () => {
     if (i > from) parts.push({ offset: from, text: line.slice(from, i) });
   };
-  while (i < line.length && !/[\s,]/.test(line[i]!) && !/^\/[/*]/.test(line.slice(i, i + 2))) {
+  while (
+    i < line.length &&
+    line[i] !== ',' &&
+    !WHITESPACE.test(line[i]!) &&
+    !/^\/[/*]/.test(line.slice(i, i + 2))
+  ) {
     if (line.startsWith('#{', i)) {
       close();
       i = interpolationEnd(line, i);
@@ -114,9 +122,10 @@ function percentagesOfLine(line: string): Masks {
     const { end, parts } = readSelector(line, start);
     const text = line.slice(start, end);
     if (text.includes('#{')) {
-      if (text.endsWith('%') && parts.every((part) => NUMBER_PART.test(part.text))) {
-        masks.set(start, parts);
-      }
+      // Only `#{$list}` alone and a number with interpolations can be a keyframe selector.
+      const isNumber = text.endsWith('%') && parts.every((part) => NUMBER_PART.test(part.text));
+      if (isNumber) masks.set(start, parts);
+      else if (parts.length > 0) return new Map();
     } else if (PERCENTAGE.test(text)) masks.set(start, parts);
     else if (!NUMERIC.test(text) && !/^(?:from|to)$/i.test(text)) return new Map();
     i = gapEnd(line, end);
@@ -219,7 +228,8 @@ function restoreSelectors(root: Root, masks: Masks, placeholder: string): Set<nu
         const nodes = (simple as TypeSelector).type.name.nodes as (string | AnyExpression)[];
         nodes.forEach((node, index) => {
           if (typeof node !== 'string' || !node.includes(placeholder)) return;
-          nodes[index] = parts.next().value!.text;
+          const { text } = parts.next().value!;
+          nodes[index] = node.replace(placeholder.repeat(text.length), () => text);
         });
         restored.add(offset);
       }
@@ -248,6 +258,9 @@ function restoreInput(root: Root, css: string): void {
  * anywhere else than in a keyframe selector stays as written: the parse runs again without its
  * mask. In a comment or in a value it parses, and as the selector of a style rule it gets the
  * error of sass-parser.
+ *
+ * Two rare forms still give a syntax error: a list with a comment over two lines, and a percent sign
+ * that comes from inside an interpolation or an escape.
  *
  * @param css - The source text
  * @param parse - The parser of sass-parser, bound to its options
