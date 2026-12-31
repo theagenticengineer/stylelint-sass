@@ -967,28 +967,36 @@
       "rank": 11
     },
     "operator-no-newline-after": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow linebreaks after Sass operators.",
-      "reason": "A line break after \"+\" inside parentheses compiles in .sass and recommended reports nothing.",
-      "issue": 173,
+      "by": "sass/operator-no-newline-after",
+      "reason": "Reports the operators of math and the comparisons. The counterpart also reads a custom property as Sass, and reports a break beside its text. It accepts a break after a `//` comment that touches the operator, such as `+// a`, and this rule reports it. Both accept `and`, `or` and a slash that Sass writes to the CSS.",
       "proof": [
         {
           "file": "operator-no-newline-after.sass",
-          "lines": []
+          "lines": [2]
+        },
+        {
+          "file": "x-operator-no-newline-after.sass",
+          "lines": [2, 8]
         }
       ],
       "scss_on_sass": "crashes",
       "rank": 22
     },
     "operator-no-newline-before": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow linebreaks before Sass operators.",
-      "reason": "A line break before \"+\" inside parentheses compiles in .sass and recommended reports nothing.",
-      "issue": 173,
+      "by": "sass/operator-no-newline-before",
+      "reason": "Reports the operators of math and the comparisons, inside brackets: a break before an operator is a syntax error elsewhere. `(1px` with `-$b)` on the next line is a subtraction and gets a report, and with `-2px)` it is a list. Both accept `and`, `or` and a slash that Sass writes to the CSS.",
       "proof": [
         {
           "file": "operator-no-newline-before.sass",
-          "lines": []
+          "lines": [3]
+        },
+        {
+          "file": "x-operator-no-newline-before.sass",
+          "lines": [3, 6, 10]
         }
       ],
       "scss_on_sass": "crashes",

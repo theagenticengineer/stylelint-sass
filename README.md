@@ -170,6 +170,8 @@ npx stylelint "src/**/*.sass"
 | [`sass/function-no-unknown`](docs/rules/function-no-unknown.md)                                                                   | `true`       | Best Practices |
 | [`sass/load-no-partial-leading-underscore`](docs/rules/load-no-partial-leading-underscore.md)                                     | `true`       | Module System  |
 | [`sass/load-partial-extension`](docs/rules/load-partial-extension.md)                                                             | `"never"`    | Module System  |
+| [`sass/operator-no-newline-after`](docs/rules/operator-no-newline-after.md)                                                       | `true`       | Best Practices |
+| [`sass/operator-no-newline-before`](docs/rules/operator-no-newline-before.md)                                                     | `true`       | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 

@@ -264,6 +264,7 @@ describe('sass/operator-no-unspaced, each expression', () => {
     ['a default of a mixin', '=m($a: 1+2)\n  top: $a\n', ['1:9-10 +']],
     ['each operator once', 'a\n  +m($a+1)\n    top: $b*2\n', ['2:8-9 +', '3:12-13 *']],
     ['the key of a map', '$m: (a+b: 1)\n', ['1:7-8 +']],
+    ['a comment that touches the operator', 'a\n  top: $a +/* - */ $b\n', ['2:11-12 +']],
     ['a comment beside the operator', 'a\n  top: $a/* + */+ $b\n', ['2:17-18 +']],
     ['the line of the operator', '$m: (a: 1,\n  b: 1+2)\n', ['2:7-8 +']],
     ['a division', 'a\n  grid-area: $a/2\n', ['2:16-17 /']],

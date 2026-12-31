@@ -131,5 +131,7 @@ export default {
     'sass/function-no-unknown': true,
     'sass/load-no-partial-leading-underscore': true,
     'sass/load-partial-extension': 'never',
+    'sass/operator-no-newline-after': true,
+    'sass/operator-no-newline-before': true,
   },
 };

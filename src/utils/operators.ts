@@ -11,6 +11,7 @@ import type {
   EachRule,
   ListExpression,
 } from 'sass-parser';
+import { walkExpressions } from './expressions.js';
 import {
   hasForeignMembers,
   isGlobalFunction,
@@ -290,4 +291,72 @@ export function isSeparator(operation: BinaryOperationExpression): boolean {
     around = around.parent as object as AnyExpression;
   }
   return keepsSlashAt(outer as object as Part);
+}
+
+/** One operator of a file, with the text around it. */
+export interface WrittenOperator extends OperatorPlace {
+  /** The statement that holds the operator. */
+  node: Node;
+  /** The operation in the sass-parser tree. */
+  operation: BinaryOperationExpression;
+  /** The text between the left operand and the operator: spaces, line breaks and comments. */
+  before: string;
+  /** The text between the operator and the right operand. */
+  after: string;
+}
+
+/**
+ * The operators of math and of comparisons. `and` and `or` are words, and `=` stands in the filter
+ * syntax of Internet Explorer.
+ */
+const SYMBOLS: ReadonlySet<string> = new Set([
+  '+',
+  '-',
+  '*',
+  '/',
+  '%',
+  '==',
+  '!=',
+  '<',
+  '>',
+  '<=',
+  '>=',
+]);
+
+/**
+ * Walks the operators of math and of comparisons that Sass runs in a file, in each expression of
+ * each statement. A slash that Sass writes to the CSS stays out.
+ *
+ * @param root - The root of the sass-parser tree
+ * @param callback - Called with each operator
+ *
+ * @example
+ * ```ts
+ * // width: ($a
+ * //   + 1px)
+ * walkOperators(root, ({ operation, before, after }) => {
+ *   operation.operator; // '+'
+ *   before; // a line break and two spaces
+ *   after; // ' '
+ * });
+ * ```
+ */
+export function walkOperators(root: Root, callback: (operator: WrittenOperator) => void): void {
+  root.walk((node) => {
+    walkExpressions(node, (operation) => {
+      if (!isOperation(operation)) return;
+      if (!SYMBOLS.has(operation.operator) || isSeparator(operation)) return;
+      const place = operatorPlace(node, operation);
+      if (!place) return;
+      const from = node.source!.start!.offset;
+      const text = nodeText(node);
+      callback({
+        ...place,
+        node,
+        operation,
+        before: text.slice(operation.left.source!.end!.offset - from, place.index),
+        after: text.slice(place.endIndex, operation.right.source!.start!.offset - from),
+      });
+    });
+  });
 }
