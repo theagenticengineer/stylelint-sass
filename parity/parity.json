@@ -1531,6 +1531,19 @@
       "proof": [{ "file": "parity/cases/u-no-debug.sass", "reported": ["2:sass/no-debug"] }]
     },
     {
+      "name": "sass/no-slash-division",
+      "purpose": "Disallow a slash that Dart Sass 1 divides, and that Dart Sass 2 writes to the CSS.",
+      "state": "covered",
+      "by": "sass/no-slash-division",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-no-slash-division.sass",
+          "reported": ["2:sass/no-slash-division", "3:sass/no-slash-division"]
+        }
+      ]
+    },
+    {
       "name": "sass/no-warn",
       "purpose": "Disallow @warn.",
       "state": "covered",

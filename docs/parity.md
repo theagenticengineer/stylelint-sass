@@ -145,6 +145,7 @@ Stylelint 17.8 is the oldest supported release. "Tier" tells where a `core` rule
 - `sass/mixins-before-declarations`: Require @include before declarations.
 - `sass/no-color-literals`: Disallow color literals outside variable declarations.
 - `sass/no-debug`: Disallow @debug.
+- `sass/no-slash-division`: Disallow a slash that Dart Sass 1 divides, and that Dart Sass 2 writes to the CSS.
 - `sass/no-warn`: Disallow @warn.
 - `sass/selector-no-adjacent-compounds`: Disallow compound selectors written without whitespace.
 

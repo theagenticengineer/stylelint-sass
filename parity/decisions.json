@@ -1373,6 +1373,15 @@
         }
       ]
     },
+    "sass/no-slash-division": {
+      "purpose": "Disallow a slash that Dart Sass 1 divides, and that Dart Sass 2 writes to the CSS.",
+      "proof": [
+        {
+          "file": "u-no-slash-division.sass",
+          "lines": [2, 3]
+        }
+      ]
+    },
     "sass/no-warn": {
       "purpose": "Disallow @warn.",
       "proof": [

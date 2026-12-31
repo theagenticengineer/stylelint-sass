@@ -17,6 +17,7 @@ import atExtendNoMissingPlaceholder from './rules/at-extend-no-missing-placehold
 import extendsBeforeDeclarations from './rules/extends-before-declarations/index.js';
 import mixinsBeforeDeclarations from './rules/mixins-before-declarations/index.js';
 import noGlobalFunctionNames from './rules/no-global-function-names/index.js';
+import noSlashDivision from './rules/no-slash-division/index.js';
 import atUseNoRedundantAlias from './rules/at-use-no-redundant-alias/index.js';
 import atIfNoNull from './rules/at-if-no-null/index.js';
 import declarationsBeforeNesting from './rules/declarations-before-nesting/index.js';
@@ -60,6 +61,7 @@ const rules: stylelint.Plugin[] = [
   extendsBeforeDeclarations,
   mixinsBeforeDeclarations,
   noGlobalFunctionNames,
+  noSlashDivision,
   atUseNoRedundantAlias,
   atIfNoNull,
   declarationsBeforeNesting,

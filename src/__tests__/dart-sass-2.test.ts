@@ -34,7 +34,7 @@ const COVERAGE: Record<string, Coverage> = {
   'duplicate-var-flags': { gap: '#162' },
   'new-global': { gap: '#162' },
   'with-private': { gap: '#162' },
-  'slash-div': { gap: '#160' },
+  'slash-div': { rule: 'sass/no-slash-division' },
   'function-units': { outOfScope: 'units of runtime values reach built-in functions' },
   'relative-canonical': { outOfScope: 'importer API' },
   'fs-importer-cwd': { outOfScope: 'load-path configuration' },

@@ -9,9 +9,11 @@ import type {
   AnyExpression,
   BinaryOperationExpression,
   EachRule,
+  FunctionExpression,
   ListExpression,
+  VariableExpression,
 } from 'sass-parser';
-import { walkExpressions } from './expressions.js';
+import { isVariable, walkExpressions } from './expressions.js';
 import {
   hasForeignMembers,
   isGlobalFunction,
@@ -19,6 +21,7 @@ import {
   type LoadedModules,
 } from './modules.js';
 import { nodeText, withoutCommentText } from './source.js';
+import { assignmentsOf } from './variable-values.js';
 
 /** The place of an operator in the text of its statement. */
 export interface OperatorPlace {
@@ -76,6 +79,12 @@ const MATH_FUNCTION =
 
 /** The math functions whose result is a plain number, so a slash beside them divides. */
 const ROUNDED = /^(?:abs|round)$/i;
+
+/** The math functions whose result is a plain number when Sass can compare the arguments. */
+const COMPARED = /^(?:min|max)$/i;
+
+/** The units with a fixed size. Sass converts the units of one kind, and `1IN` is no `1in`. */
+const FIXED_UNIT = /^(?:|px|cm|mm|q|in|pt|pc|deg|grad|rad|turn|m?s|k?Hz|dpi|dpcm|dppx)$/;
 
 /**
  * The math functions that keep their CSS meaning in a file with `@import` or `as *`. A project
@@ -168,6 +177,76 @@ function isCallOf(part: Part, names: RegExp): boolean {
 }
 
 /**
+ * Tells whether a calculation can hold an expression. A sign before a variable, `%` and a
+ * comparison are Sass alone.
+ *
+ * @param expression - An argument of a math function, or a part of one
+ * @returns `true` when CSS can write the expression in `calc()`
+ */
+function isCalculable(expression: AnyExpression): boolean {
+  if (expression.sassType === 'parenthesized') return isCalculable(expression.inParens);
+  if (isOperation(expression)) {
+    const { left, right, operator } = expression;
+    return '+-*/'.includes(operator) && isCalculable(left) && isCalculable(right);
+  }
+  return (expression.sassType as string) !== 'unary-operation';
+}
+
+/**
+ * Tells whether a call with the name of a math function runs a function of Sass. Sass has `abs()`,
+ * `max()`, `min()` and `round()` too, and runs them for an argument that a calculation cannot hold:
+ * `max(-$a, 1px)`. With any other name, a file that this one does not load defines the function.
+ *
+ * @param call - A call of a math function
+ * @returns `true` when the arguments are plain Sass
+ */
+function takesSass(call: Part): boolean {
+  const { nodes } = (call as object as FunctionExpression).arguments;
+  return nodes.some(({ rest, value }) => rest || !isCalculable(value));
+}
+
+/**
+ * Collects the units that an expression of numbers holds.
+ *
+ * @param expression - An argument of a math function, or a part of one
+ * @param units - Receives each unit, and `$` for a value that Sass knows at run time alone
+ * @returns `false` when a part is text, such as `var()` or an interpolation
+ */
+function collectUnits(expression: AnyExpression, units: Set<string>): boolean {
+  if (expression.sassType === 'parenthesized') return collectUnits(expression.inParens, units);
+  if (isOperation(expression)) {
+    return collectUnits(expression.left, units) && collectUnits(expression.right, units);
+  }
+  if (expression.sassType === 'number') {
+    units.add(expression.unit ?? '');
+    return true;
+  }
+  if (isCallOf(expression as Part, MATH_FUNCTION) && !takesSass(expression as Part)) {
+    const { nodes } = (expression as FunctionExpression).arguments;
+    return nodes.every(({ value }) => collectUnits(value, units));
+  }
+  units.add('$');
+  if (expression.sassType === 'function-call') return runsInSass(expression as Part);
+  return isVariable(expression);
+}
+
+/**
+ * Tells whether a math function gives a plain number, so a slash beside it divides. `min()` and
+ * `max()` give one when the units agree: `max($a, 3px)` and `max(1vw, 2vw)`. They stay in the CSS
+ * for `max(1px, 1vw)`, and can stay for `max($a, 1vw)`.
+ *
+ * @param call - A call of a math function
+ * @returns `true` for `abs()`, `round()`, and for `min()` and `max()` of such numbers
+ */
+function givesNumber(call: Part): boolean {
+  if (isCallOf(call, ROUNDED) || takesSass(call)) return true;
+  if (!isCallOf(call, COMPARED)) return false;
+  const units = new Set<string>();
+  if (!collectUnits(call as object as AnyExpression, units)) return false;
+  return units.size === 1 || [...units].every((unit) => unit === '$' || FIXED_UNIT.test(unit));
+}
+
+/**
  * Tells whether Sass can keep a slash beside an operand.
  *
  * @param operand - One side of a slash
@@ -179,20 +258,88 @@ function keepsSlash(operand: AnyExpression): boolean {
   }
   if (operand.sassType === 'number') return true;
   const call = operand as Part;
-  if (!isCallOf(call, MATH_FUNCTION) || isCallOf(call, ROUNDED)) return false;
+  if (!isCallOf(call, MATH_FUNCTION) || givesNumber(call)) return false;
   return isCallOf(call, NEVER_A_HELPER) || !functionsAround(call).foreign;
+}
+
+/** The right side of a slash that leaves the unit of the left side: `/ (80 - 20)`. */
+const PLAIN_NUMBERS = /^[\d\s.()+*/-]+$/;
+
+/**
+ * Tells whether Sass keeps a calculation for sure, so a slash beside it stays in the CSS. It keeps
+ * `clamp(1rem, 2vw, 3rem)` and `calc(var(--a) * 2)`, and computes `calc(1px * 2)`.
+ *
+ * @param call - A value that a variable holds
+ * @returns `true` for a calculation with `var()`, an interpolation, or two units that Sass cannot
+ * compare
+ */
+function isKept(call: AnyExpression): boolean {
+  if (!isCallOf(call as Part, NEVER_A_HELPER)) return false;
+  const units = new Set<string>();
+  let text = false;
+  let cancels = false;
+  const read = (expression: AnyExpression): void => {
+    if (expression.sassType === 'parenthesized') read(expression.inParens);
+    else if (isOperation(expression)) {
+      const { left, right, operator } = expression;
+      // `1rem / 1rem * 1vw` is `1vw`.
+      if (operator === '/' && !PLAIN_NUMBERS.test(String(right))) cancels = true;
+      read(left);
+      read(right);
+    } else if (expression.sassType === 'number') {
+      if (expression.unit) units.add(expression.unit);
+    } else if (isCallOf(expression as Part, NEVER_A_HELPER)) {
+      (expression as FunctionExpression).arguments.nodes.forEach(({ value }) => read(value));
+    } else if (
+      isCallOf(expression as Part, CSS_VALUE_FUNCTION) ||
+      (expression.sassType === 'string' && !expression.text.isPlain)
+    ) {
+      text = true;
+    }
+  };
+  read(call);
+  return text || (!cancels && units.size > 1 && [...units].some((unit) => !FIXED_UNIT.test(unit)));
+}
+
+/**
+ * Tells whether a variable holds text, a list or a calculation that Sass keeps, in each assignment
+ * of the file.
+ *
+ * @param variable - One side of a slash
+ * @returns `true` when the file knows the value, and the value cannot be divided
+ */
+function holdsText(variable: VariableExpression): boolean {
+  let statement = variable as object as Part;
+  while (!statement.type) statement = statement.parent!;
+  const assignments = assignmentsOf(statement as Node, variable.variableName);
+  return (
+    assignments.length > 0 &&
+    assignments.every(({ guarded, expression }) => {
+      let value = expression;
+      while (value.sassType === 'parenthesized') value = value.inParens;
+      // A configuration can replace a value with `!default`.
+      return (
+        !guarded &&
+        (/^(?:string|list)$/.test(value.sassType) ||
+          isCallOf(value as Part, CSS_VALUE_FUNCTION) ||
+          isKept(value))
+      );
+    })
+  );
 }
 
 /**
  * Tells whether an operand is text, so a slash beside it makes text.
  *
  * @param operand - One side of a slash
- * @returns `true` for a name, an interpolation, a color, a list and a CSS function such as `var()`
+ * @returns `true` for a name, an interpolation, a color, a list, a CSS function such as `var()`, and
+ * a variable that holds text
  */
 function isText(operand: AnyExpression): boolean {
   if (isOperation(operand)) {
     return isText(operand.left) || isText(operand.right);
   }
+  if (isVariable(operand)) return !operand.namespace && holdsText(operand);
   const part = operand as Part;
   return (
     /^(?:string|color|list)$/.test(operand.sassType) ||
@@ -243,6 +390,8 @@ function keepsSlashAt(slash: Part): boolean {
   }
   if (part.sassType === 'argument') {
     const call = part.parent!.parent!;
+    // Sass writes a name with an interpolation to the CSS.
+    if (call.sassType === 'interpolated-function-call') return true;
     return call.sassType === 'function-call' && !runsInSass(call);
   }
   if (part.type === 'decl') return !part.prop!.startsWith('$');
@@ -250,15 +399,17 @@ function keepsSlashAt(slash: Part): boolean {
 }
 
 /**
- * Tells whether an expression stands inside `calc()` or a function like it.
+ * Tells whether an expression belongs to the calculation of `calc()` or a function like it. An
+ * interpolation and the argument of another function are Sass again: `calc(#{$a/2})` and
+ * `max(-$a/2, 1px)`.
  *
  * @param expression - An expression of a statement
  * @returns `true` when `/` divides there, also beside an interpolation
  */
 function isInCalculation(expression: Part): boolean {
   let part = expression.parent;
-  while (part && !isCallOf(part, MATH_FUNCTION)) part = part.parent;
-  return part !== undefined;
+  while (part && !/^(?:interpolation|function-call)$/.test(part.sassType ?? '')) part = part.parent;
+  return part !== undefined && isCallOf(part, MATH_FUNCTION) && !takesSass(part);
 }
 
 /**
@@ -291,6 +442,29 @@ export function isSeparator(operation: BinaryOperationExpression): boolean {
     around = around.parent as object as AnyExpression;
   }
   return keepsSlashAt(outer as object as Part);
+}
+
+/**
+ * Tells whether an operation is a slash that Sass divides, outside of a calculation. The slash of
+ * `calc($a / 2)` is a division too, and CSS defines it.
+ *
+ * @param operation - An operation with two operands
+ * @returns `true` when `math.div()` or `calc()` replaces the slash
+ *
+ * @example
+ * ```ts
+ * // width: $a/2
+ * isDivision(operation); // true
+ * // width: calc($a/2)
+ * isDivision(operation); // false
+ * ```
+ */
+export function isDivision(operation: BinaryOperationExpression): boolean {
+  return (
+    operation.operator === '/' &&
+    !isInCalculation(operation as object as Part) &&
+    !isSeparator(operation)
+  );
 }
 
 /** One operator of a file, with the text around it. */
