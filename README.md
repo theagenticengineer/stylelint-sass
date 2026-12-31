@@ -164,6 +164,7 @@ npx stylelint "src/**/*.sass"
 | [`sass/declaration-block-no-duplicate-properties`](docs/rules/declaration-block-no-duplicate-properties.md)                   | `true`       | CSS view       |
 | [`sass/declaration-no-important`](docs/rules/declaration-no-important.md)                                                     | off          | CSS view       |
 | [`sass/declaration-block-no-redundant-longhand-properties`](docs/rules/declaration-block-no-redundant-longhand-properties.md) | off          | CSS view       |
+| [`sass/selector-no-invalid`](docs/rules/selector-no-invalid.md)                                                               | `true`       | Selector view  |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -186,7 +187,6 @@ has a default, at that default, and these core Stylelint rules:
 - `no-duplicate-selectors`
 - `selector-no-deprecated`
 - `shorthand-property-no-redundant-values`
-- `selector-no-invalid`, when the installed Stylelint is 17.10 or later
 
 It turns `function-no-unknown` off. It also turns off each core rule that a `sass/*` rule
 takes the place of, because the core rule reports valid Sass or throws on a `.sass` file. So list
@@ -197,10 +197,9 @@ takes the place of, because the core rule reports valid Sass or throws on a `.sa
 - `declaration-block-no-duplicate-properties`
 - `declaration-no-important`
 - `declaration-block-no-redundant-longhand-properties`
+- `selector-no-invalid`, on Stylelint 17.10 or later, the first version that ships it
 
-Core rules newer than Stylelint 17.8 join only when the
-installed Stylelint ships them, because a config that names an unknown rule makes Stylelint report
-`Unknown rule` in every file.
+`sass/selector-no-invalid` runs that core rule. On an older Stylelint it reports nothing.
 
 `sass/declaration-block-no-duplicate-properties` runs with
 `ignore: ["consecutive-duplicates-with-different-syntaxes"]`, as `stylelint-config-recommended`
@@ -238,6 +237,10 @@ text:
   `sass/declaration-block-no-redundant-longhand-properties` run their core rules on the CSS
   view, and `sass/declaration-no-important` reads `!important` from the source text.
   `recommended` turns the first one on, and turns the three core rules off.
+- `selector-no-invalid` reads a selector as CSS, so it reports a placeholder in a selector list
+  (`.a, %card`) and a numeric suffix of the parent selector (`&-1`). `sass/selector-no-invalid`
+  runs the core rule on the selectors as CSS, where `%card` is `.card`. `recommended` turns it
+  on, and turns the core rule off.
 - `function-no-unknown` reports user-defined Sass functions, such as `double()` from
   `@function double`, because CSS does not define them; it skips namespaced calls such as
   `math.div()`. `recommended` turns it off, so list `recommended` after

@@ -213,6 +213,16 @@ describe('parity with stylelint-scss', () => {
       },
     );
 
+    it('on a wrapped core rule that has no decision', async () => {
+      const problems = await problemsAfter((changed) => {
+        changed.decisions['stylelint-scss']['selector-no-invalid']!.wraps = 'no-such-core-rule';
+      });
+      expect(problems).toEqual([
+        '`selector-no-invalid`: `wraps` names a core rule with a decision, ' +
+          'on an entry that a `sass/*` rule answers',
+      ]);
+    });
+
     it('on a rule of the plugin with no row', async () => {
       const problems = await problemsAfter((changed) => {
         delete changed.decisions['stylelint-sass']['sass/no-debug'];

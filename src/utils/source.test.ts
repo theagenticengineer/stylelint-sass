@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import type { AtRule, Declaration } from 'postcss';
 import { sass } from 'sass-parser';
-import { declarationText, headerText, importantMark, nodeText, rangeInNode } from './source.js';
+import {
+  declarationText,
+  headerText,
+  importantMark,
+  nodeText,
+  rangeInNode,
+  selectorText,
+} from './source.js';
 
 /**
  * Parses `.sass` source and returns its declarations in document order.
@@ -335,5 +342,48 @@ describe('importantMark', () => {
   ])('finds none for %s', (_name, code) => {
     const [decl] = declarations(code);
     expect(importantMark(decl!)).toBeNull();
+  });
+});
+
+describe('selectorText', () => {
+  const selectors = (code: string): string[] => {
+    const found: string[] = [];
+    sass.parse(code).walkRules((rule) => {
+      found.push(selectorText(rule));
+    });
+    return found;
+  };
+
+  it('keeps the spacing of the author', () => {
+    expect(selectors('.a   >   .b ,.c\n  top: 0\n')).toEqual(['.a   >   .b ,.c']);
+  });
+
+  it('follows a selector list over its lines', () => {
+    expect(selectors('.a,\n.b, %x\n  top: 0\n')).toEqual(['.a,\n.b, %x']);
+  });
+
+  it('ends at a // comment, and replaces a block comment by spaces', () => {
+    expect(selectors('.a // note\n  top: 0\n')).toEqual(['.a']);
+    expect(selectors('.a /* c */ .b\n  top: 0\n')).toEqual(['.a         .b']);
+  });
+
+  it('goes past a // comment after the comma of a list', () => {
+    expect(selectors('.a, // one\n.b\n  top: 0\n')).toEqual(['.a,       \n.b']);
+  });
+
+  it('follows brackets over a line break', () => {
+    expect(selectors('.a:not(.b,\n  .c)\n  top: 0\n')).toEqual(['.a:not(.b,\n  .c)']);
+  });
+
+  it('reads a nested rule and a rule of @at-root from their own start', () => {
+    expect(selectors('.a\n  &-b\n    top: 0\n  @at-root .c &\n    top: 0\n')).toEqual([
+      '.a',
+      '&-b',
+      '.c &',
+    ]);
+  });
+
+  it('holds in a file with a byte order mark', () => {
+    expect(selectors('\uFEFF.a, %x\n  top: 0\n')).toEqual(['.a, %x']);
   });
 });

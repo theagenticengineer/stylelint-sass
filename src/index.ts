@@ -35,6 +35,7 @@ import declarationPropertyValueNoUnknown from './rules/declaration-property-valu
 import declarationNestedPropertiesNoDividedGroups from './rules/declaration-nested-properties-no-divided-groups/index.js';
 import declarationBlockNoDuplicateProperties from './rules/declaration-block-no-duplicate-properties/index.js';
 import declarationNoImportant from './rules/declaration-no-important/index.js';
+import selectorNoInvalid from './rules/selector-no-invalid/index.js';
 import declarationBlockNoRedundantLonghandProperties from './rules/declaration-block-no-redundant-longhand-properties/index.js';
 
 const rules: stylelint.Plugin[] = [
@@ -67,6 +68,7 @@ const rules: stylelint.Plugin[] = [
   declarationNestedPropertiesNoDividedGroups,
   declarationBlockNoDuplicateProperties,
   declarationNoImportant,
+  selectorNoInvalid,
   declarationBlockNoRedundantLonghandProperties,
 ];
 

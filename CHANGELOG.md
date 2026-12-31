@@ -55,6 +55,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sass-parser rejects it in `@keyframes`, in a mixin and in the content block of a mixin, so such a
   file got one `CssSyntaxError` and no other report. A percentage inside a style rule stays a syntax
   error, as in Sass ([#175]).
+- `recommended` no longer reports a valid selector with a placeholder, such as `.a, %card` and
+  `.a %card`, or with a numeric suffix of the parent selector, such as `&-1`. The new rule
+  `sass/selector-no-invalid` takes the place of the core rule `selector-no-invalid` there. It
+  runs the core rule of Stylelint 17.10 or later on the selectors as CSS, and keeps each report
+  on invalid CSS, also behind a placeholder: `%card::before span`. New reports: a wrong order of
+  pseudo-elements beside `&`, such as `&::before span` and `&-b::before::after`, which the core
+  rule leaves alone. `&::ng-deep .x`, `&::v-deep .x` and `&::deep .x` stay accepted ([#188]).
 - `recommended` no longer turns on `value-no-invalid` on stylelint 18. The rule reports every
   `$variable` inside a plain function call, such as `double($gap)` or `rgba($c, 0.5)`, and in
   space-separated lists such as `1px solid $c` ([#166]).
@@ -256,3 +263,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#181]: https://github.com/theagenticengineer/stylelint-sass/issues/181
 [#183]: https://github.com/theagenticengineer/stylelint-sass/issues/183
 [#187]: https://github.com/theagenticengineer/stylelint-sass/issues/187
+[#188]: https://github.com/theagenticengineer/stylelint-sass/issues/188
