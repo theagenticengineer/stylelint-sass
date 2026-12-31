@@ -5,7 +5,13 @@ selector that doesn't concatenate or use pseudo-classes/elements produces the sa
 it.
 
 **Default**: `true`
-**Fixable**: Yes (removes the redundant `&`)
+**Fixable**: Yes (removes the redundant `&`), and off on `.sass`
+
+On `.sass` the fix is off in `recommended`, which sets `disableFix: true` on this rule: the
+report stays, and it carries no edit. sass-parser writes a fixed node as SCSS, and
+`stylelint --fix` stops with an error on a `.sass` file
+([#146](https://github.com/theagenticengineer/stylelint-sass/issues/146)). Keep
+`disableFix: true` when you set the rule yourself.
 
 ## Why?
 
@@ -42,7 +48,7 @@ The rule checks only rules inside another style rule, through any `@media`, `@su
 
 ```json
 {
-  "sass/selector-no-redundant-nesting-selector": true
+  "sass/selector-no-redundant-nesting-selector": [true, { "disableFix": true }]
 }
 ```
 

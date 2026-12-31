@@ -16,6 +16,15 @@ const availableNewerCoreRules = Object.fromEntries(
 );
 
 /**
+ * The setting of each fixable rule: on, with its fix off.
+ *
+ * A fix is the text of a changed node, and sass-parser writes a node as SCSS. So every report
+ * stays, and no report carries an edit for `--fix` or for an editor. A test reads the config and
+ * fails for a fixable rule with another setting.
+ */
+const NO_FIX = [true, { disableFix: true }];
+
+/**
  * Recommended Stylelint configuration for `stylelint-sass`.
  *
  * Extends the plugin with a curated set of core Stylelint rules and
@@ -52,9 +61,9 @@ export default {
         ],
       },
     ],
-    'shorthand-property-no-redundant-values': true,
-    'length-zero-no-unit': true,
-    'selector-no-deprecated': true,
+    'shorthand-property-no-redundant-values': NO_FIX,
+    'length-zero-no-unit': NO_FIX,
+    'selector-no-deprecated': NO_FIX,
     // Off: CSS does not define user-defined Sass functions such as `double()`, so the rule
     // reports them. sass/no-global-function-names covers the global Sass built-ins.
     'function-no-unknown': null,
@@ -86,12 +95,12 @@ export default {
     'sass/at-use-no-unnamespaced': true,
     'sass/no-duplicate-mixins': true,
     'sass/no-duplicate-load-rules': true,
-    'sass/selector-no-redundant-nesting-selector': true,
+    'sass/selector-no-redundant-nesting-selector': NO_FIX,
     'sass/no-duplicate-dollar-variables': true,
     'sass/selector-no-union-class-name': true,
     'sass/dimension-no-non-numeric-values': true,
     'sass/no-color-literals': true,
-    'sass/operator-no-unspaced': true,
+    'sass/operator-no-unspaced': NO_FIX,
     'sass/selector-no-adjacent-compounds': true,
   },
 };

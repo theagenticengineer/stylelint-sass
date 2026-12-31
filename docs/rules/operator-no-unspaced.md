@@ -5,7 +5,13 @@ Require spaces around math and comparison operators (`+`, `-`, `*`, `/`, `%`, `=
 a subtraction or a variable name).
 
 **Default**: `true`
-**Fixable**: Yes (insert spaces around operators)
+**Fixable**: Yes (insert spaces around operators), and off on `.sass`
+
+On `.sass` the fix is off in `recommended`, which sets `disableFix: true` on this rule: the
+report stays, and it carries no edit. sass-parser writes a fixed node as SCSS, and
+`stylelint --fix` stops with an error on a `.sass` file
+([#146](https://github.com/theagenticengineer/stylelint-sass/issues/146)). Keep
+`disableFix: true` when you set the rule yourself.
 
 ## Why?
 
@@ -27,7 +33,7 @@ subtraction. Consistent spacing around operators prevents confusion and makes th
 
 ```json
 {
-  "sass/operator-no-unspaced": true
+  "sass/operator-no-unspaced": [true, { "disableFix": true }]
 }
 ```
 

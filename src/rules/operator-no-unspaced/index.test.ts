@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import stylelint from 'stylelint';
 import customSyntax from '../../syntax.js';
+import { fixSyntax } from '../../__tests__/fix-syntax.js';
 
 const config = {
   plugins: ['./src/index.ts'],
@@ -14,7 +15,11 @@ async function lint(code: string) {
 }
 
 async function fix(code: string) {
-  const result = await stylelint.lint({ code, config, fix: true });
+  const result = await stylelint.lint({
+    code,
+    config: { ...config, customSyntax: fixSyntax },
+    fix: true,
+  });
   return result;
 }
 

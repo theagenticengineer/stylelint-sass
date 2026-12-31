@@ -31,6 +31,7 @@ describe('selector-no-deprecated on .sass', () => {
   });
 
   it('is part of recommended', () => {
-    expect(recommended.rules['selector-no-deprecated']).toBe(true);
+    // The rule is fixable, and a fix on `.sass` is SCSS, so the preset turns the fix off.
+    expect(recommended.rules['selector-no-deprecated']).toEqual([true, { disableFix: true }]);
   });
 });
