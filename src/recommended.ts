@@ -30,6 +30,38 @@ const newerCoreRules = Object.fromEntries(
 const NO_FIX = [true, { disableFix: true }];
 
 /**
+ * The functions of CSS that take a length, or another function with one. `length-zero-no-unit` skips
+ * the arguments of each other function, because it can be one of Sass or of the project.
+ */
+const LENGTH_FUNCTIONS = [
+  'translate(?:3d|[xyz])?',
+  'perspective',
+  'blur',
+  'drop-shadow',
+  '(?:-\\w+-)?(?:repeating-)?(?:linear|radial|conic)-gradient',
+  '-webkit-gradient',
+  '(?:-webkit-)?(?:image-set|cross-fade)',
+  'light-dark',
+  'circle',
+  'ellipse',
+  'inset',
+  'polygon',
+  'rect',
+  'xywh',
+  'shape',
+  'ray',
+  'minmax',
+  'fit-content',
+  'repeat',
+  'view',
+  'anchor',
+  'anchor-size',
+  'attr',
+  'env',
+  'var',
+];
+
+/**
  * Recommended Stylelint configuration for `stylelint-sass`.
  *
  * Extends the plugin with a curated set of core Stylelint rules and
@@ -69,7 +101,34 @@ export default {
       },
     ],
     'shorthand-property-no-redundant-values': NO_FIX,
-    'length-zero-no-unit': NO_FIX,
+    // A zero keeps its unit where a calculation can read it: `calc(100% - 0)` is invalid, and Dart
+    // Sass stops on `calc(100% - $gap)` with `$gap: 0`. The rule itself leaves `$gap: 0px` alone.
+    'length-zero-no-unit': [
+      true,
+      {
+        disableFix: true,
+        ignore: ['custom-properties'],
+        // Parentheses alone, as in `(min-width: 0px)`, are a function with no name to the rule.
+        ignoreFunctions: [`/^(?!(?:${LENGTH_FUNCTIONS.join('|')})?$)/i`],
+        ignorePreludeOfAtRules: [
+          'use',
+          'forward',
+          'mixin',
+          'include',
+          'content',
+          'function',
+          'return',
+          'if',
+          'else',
+          'each',
+          'for',
+          'while',
+          'debug',
+          'warn',
+          'error',
+        ],
+      },
+    ],
     'selector-no-deprecated': NO_FIX,
     // stylelint-config-recommended-scss turns on the scss counterpart. It reports `//` and `/* */`.
     'comment-no-empty': true,

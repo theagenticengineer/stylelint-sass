@@ -335,7 +335,10 @@ has a default, at that default, and these core Stylelint rules:
 - `color-no-invalid-hex`
 - `comment-no-empty`
 - `font-family-no-missing-generic-family-keyword`, which skips a value with `!important`
-- `length-zero-no-unit`
+- `length-zero-no-unit`, which skips a custom property, a Sass at-rule such as `@include`, and the
+  arguments of a function. It reads those of the CSS functions that take a length, such as
+  `translate()`. A `calc()` that reads the value needs the unit: Dart Sass stops on
+  `calc(100% - $gap)` when `$gap` is `0`
 - `max-nesting-depth: 3`
 - `no-descending-specificity`
 - `no-duplicate-selectors`
@@ -468,13 +471,16 @@ text:
   `@-moz-document url-prefix()`, a common way to reach Firefox alone. `recommended` leaves it off.
   `stylelint-config-standard` turns it on. To keep `@-moz-document`, set it to `null` in `rules` of
   the `.sass` override.
-- Six core rules find real mistakes and report valid Sass in a rare form, so `recommended` leaves
+- Seven core rules find real mistakes and report valid Sass in a rare form, so `recommended` leaves
   them as they are or turns them on:
   - `nesting-selector-no-missing-scoping-root` reports `&` at the top of a partial that another file
     loads inside a rule, with `meta.load-css()` or `@import`.
   - `font-family-no-missing-generic-family-keyword` reports `font-family: Foo` in a mixin that
     `@font-face` includes, or in the block of an `@include` that builds `@font-face`. It also
     reports `font-family: Foo, f(b)`, where `f()` returns `serif`.
+  - `length-zero-no-unit` reports a zero that needs its unit in a declaration: `0px + $n` with a `$n`
+    that has no unit, `$a == 0px`, `inset(0px)` with a function `inset()` of your own, and
+    `#{$name}: 0px` with the name of a custom property.
   - `syntax-string-no-invalid` reports an interpolation in the `syntax` of `@property`.
   - `at-rule-descriptor-no-unknown` reports a nested property in `@page` or `@font-face`.
   - `declaration-block-no-shorthand-property-overrides` reports `font:` with a nested `size` after
