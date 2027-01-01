@@ -82,9 +82,8 @@ const writtenOnce = new WeakSet<object>();
  * - A `sourceMappingURL` comment that PostCSS took out of the tree stays out of the text, because
  *   PostCSS adds its own.
  * - A single node still stringifies as SCSS. That is the edit that Stylelint computes for a
- *   fixable rule (`computeEditInfo`), and the text that a fix writes into the tree. `recommended`
- *   sets `disableFix: true` on each fixable rule, so it gives no such edit. A fixable rule
- *   turned on outside `recommended` needs the same setting.
+ *   fixable rule (`computeEditInfo`), and the text that a fix writes into the tree. Each rule of the
+ *   plugin turns these edits off for a Sass file.
  *
  * @param node - The node that PostCSS asks to write
  * @param builder - The PostCSS builder that receives the text

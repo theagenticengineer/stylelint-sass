@@ -111,7 +111,6 @@ describe('the README setup beside a config for SCSS', () => {
           files: ['**/*.sass'],
           customSyntax: `${name}/syntax`,
           extends: [`${name}/recommended`],
-          computeEditInfo: false,
           rules: { 'declaration-no-important': null, 'sass/declaration-no-important': true },
         },
       ],

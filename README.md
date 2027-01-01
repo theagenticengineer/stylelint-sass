@@ -142,7 +142,6 @@ export default {
       files: ['**/*.sass'],
       customSyntax: '@theagenticengineer/stylelint-sass/syntax',
       extends: ['@theagenticengineer/stylelint-sass/recommended'],
-      computeEditInfo: false,
       rules: {
         // Your own rules for .sass files, for example:
         'declaration-no-important': null,
@@ -156,10 +155,6 @@ export default {
 - The override comes after the other config, so `recommended` turns off the core rules that
   [Recommended config](#recommended-config) lists. The `.css` files keep each rule of the other
   config.
-- `computeEditInfo: false` matters in an editor. The Stylelint extension of VS Code asks for the edit
-  of each report. Such an edit can hold SCSS, such as the braces of `a::before {}`, and then breaks
-  the `.sass` file. On `@import url(a.css)` it stops the run. With this line each report stays, and
-  has no edit.
 - `rules` of the override holds your own choices for `.sass` files. The `rules` at the root of the
   config reach the `.sass` files too, and win over `recommended`.
   - A `sass/*` rule belongs in the override. At the root, it gives `Unknown rule` on each `.css` file.
@@ -189,7 +184,6 @@ export default {
       files: ['**/*.sass'],
       customSyntax: '@theagenticengineer/stylelint-sass/syntax',
       extends: ['@theagenticengineer/stylelint-sass/recommended'],
-      computeEditInfo: false,
       rules: {
         // Your own rules for .sass files, for example:
         'declaration-no-important': null,
@@ -248,15 +242,14 @@ export default {
       files: ['**/*.vue', '**/*.html'],
       customSyntax: postcssHtml({ sass }),
       extends: ['@theagenticengineer/stylelint-sass/recommended'],
-      computeEditInfo: false,
     },
   ],
 };
 ```
 
 - postcss-html 2 needs Node.js 22.12 or later. On Node.js 20, install `postcss-html@1`.
-- The override reaches each `<style>` block of the file. A CSS or SCSS block also loses its edits and
-  the core rules that `recommended` turns off.
+- The override reaches each `<style>` block of the file. A CSS or SCSS block also loses the core rules
+  that `recommended` turns off.
 - The `null` lines in `rules` of your `.sass` override belong in this override too.
 - Keep the SCSS configs out of this override. They stop the run on a file with a `<style lang="sass">`
   block.
@@ -514,16 +507,19 @@ text:
     older lock file, run `yarn upgrade stylelint postcss postcss-html` too.
 - A `<style lang="sass">` block that is indented as a whole gives a syntax error, as in Dart Sass.
   Prettier writes this form with `vueIndentScriptAndStyle: true`.
-- `recommended` offers no edit on `.sass`. It sets `disableFix: true` on each fixable rule, so
-  every report stays, and no report carries an edit for an editor (`computeEditInfo`).
-  - A fixable rule that you turn on outside `recommended` can stop the run in an editor, which sets
-    `computeEditInfo: true`, or give an edit that holds SCSS. Give the rule the same setting:
-    `"some-fixable-rule": [true, { "disableFix": true }]`. Or set `computeEditInfo: false` in an
-    override for `.sass` files, as in [Beside another config](#beside-another-config). At the root of
-    the config, the option of the editor wins over it.
-  - Stylelint as a PostCSS plugin with `fix: true` loses the reports of a fixable rule that has
-    no `disableFix: true`: the rule changes the tree in place of the report, and the changed tree
-    is never written.
+- An editor gets each report on `.sass`, and no edit for it. The Stylelint extension of VS Code asks
+  for edits with `computeEditInfo: true`. sass-parser writes a node as SCSS, so an edit can break the
+  file, and some fixes stop the run. Each `sass/*` rule turns the edits off for its file. The edits
+  that fit `.sass` go too.
+  - A file with a `<style lang="sass">` block gives no edit in its CSS and SCSS blocks either.
+  - A `.scss` or `.css` file that sass-parser reads with a syntax of its own gives no edit either.
+  - With no `sass/*` rule on, an edit can come back or stop the run. A fixable rule of another plugin
+    that the config names before the first `sass/*` rule does the same. Set `computeEditInfo: false`
+    in the override for `.sass` files there. At the root of the config, the option of the editor wins
+    over it.
+- `recommended` sets `disableFix: true` on each of its fixable rules, for Stylelint as a PostCSS
+  plugin with `fix: true`. There, a fixable rule without it changes the tree in place of the report,
+  and the changed tree is never written. Set it on each fixable rule that you turn on yourself.
 - `comment-no-empty` reads a block of `//` lines by its line endings. With LF line endings,
   sass-parser joins the lines into one comment, so a blank `//` line inside the block passes.
   With CRLF line endings, each line is a comment of its own, and the blank `//` line is reported

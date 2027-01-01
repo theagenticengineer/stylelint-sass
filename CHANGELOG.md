@@ -189,8 +189,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README shows the setup beside another config, such as `stylelint-config-standard`: one override
   for `.sass` files. That config stopped the run on a `.sass` file with a declaration, a variable or
   a `//` comment. `recommended` now turns off `annotation-no-unknown`,
-  `keyframe-declaration-no-important` and `comment-whitespace-inside`, which throw on valid Sass, and
-  the override turns off the edits that stop the run in an editor ([#237]).
+  `keyframe-declaration-no-important` and `comment-whitespace-inside`, which throw on valid Sass
+  ([#237]).
 - The README shows the setup beside `stylelint-config-standard-scss` and
   `stylelint-config-recommended-scss`: one override for `.scss` files and one for `.sass` files. Both
   configs turn on rules of stylelint-scss that stop the run on valid `.sass` ([#240]).
@@ -208,8 +208,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   functions that take a length, such as `translate()`. A `calc()` that reads the value needs the unit
   ([#247]).
 - A report on the first line of a `.sass` file with a byte order mark has the column that an editor
-  shows. It stood one column too far to the right. The edit that a fixable rule gives to an editor
-  changes the right text on each line of such a file ([#223]).
+  shows. It stood one column too far to the right ([#223]).
 - `sass/dollar-variable-no-missing-interpolation` reads each at-rule that Sass writes to the CSS as
   text, such as `@layer`, `@container`, `@property` and an unknown at-rule. It reports `$small` in
   `@container (width > $small)`, and in the parts of an `@import` that Sass writes as text, such as
@@ -226,6 +225,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/at-if-no-null` accepts a name such as `null-x` and a string such as `"== null"` ([#200]).
 - `sass/selector-no-redundant-nesting-selector` accepts `&` beside a second `&`, such as
   `& .b:not(&--c)`, and `&` in `@at-root`. Sass needs both ([#200]).
+- An editor that asks for edits, such as the Stylelint extension of VS Code, gets each report on
+  `.sass` and on a file with a `<style lang="sass">` block, and no edit. An edit put SCSS into the
+  file, such as the braces of `a::before {}`, and the fix of a rule such as `import-notation`
+  stopped the run. Each `sass/*` rule now turns the edits off for its file, so the config needs no
+  `computeEditInfo: false` ([#242]).
 - `/syntax` reads a selector with a line break anywhere inside its parentheses, as Dart Sass does since
   1.84.0. A line break before the `)` of `:is(.a, .b)` gave the file one `CssSyntaxError` and no other
   report ([#251]).
@@ -500,6 +504,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#237]: https://github.com/theagenticengineer/stylelint-sass/issues/237
 [#238]: https://github.com/theagenticengineer/stylelint-sass/issues/238
 [#240]: https://github.com/theagenticengineer/stylelint-sass/issues/240
+[#242]: https://github.com/theagenticengineer/stylelint-sass/issues/242
 [#244]: https://github.com/theagenticengineer/stylelint-sass/issues/244
 [#247]: https://github.com/theagenticengineer/stylelint-sass/issues/247
 [#251]: https://github.com/theagenticengineer/stylelint-sass/issues/251
