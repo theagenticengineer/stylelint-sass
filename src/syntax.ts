@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { sass } from 'sass-parser';
 import { insertDisableComments, showDisableComments } from './utils/disable-comments.js';
 import { parseWithPercentages } from './utils/percentage-selectors.js';
+import { parseWithoutMark } from './utils/source.js';
 import { toCssSyntaxError } from './utils/syntax-error.js';
 
 /**
@@ -129,7 +130,9 @@ const stringify: typeof sass.stringify = (node, builder) => {
  * A percentage selector, such as `50%` in `@keyframes`, parses although sass-parser rejects it.
  * A disable comment after code, such as `stylelint-disable-line`, reaches Stylelint, although the
  * tree has no node for it.
+ * In a `.sass` file with a byte order mark, each report has the place that an editor shows.
  * In the `<style lang="sass">` block of a Vue or an HTML file, each report has its place in that file.
+ * A byte order mark counts as a character there when the block starts on the first line.
  * `stringify` never writes a whole file as SCSS, so `stylelint --fix` stops before it changes a
  * `.sass` file.
  * Loading this module marks sass-parser's nodes as native to Stylelint's postcss, so they
@@ -146,11 +149,15 @@ const stringify: typeof sass.stringify = (node, builder) => {
 const syntax: { parse: typeof sass.parse; stringify: typeof sass.stringify } = {
   parse: (css, opts) => {
     try {
-      const root = parseWithPercentages(css.toString(), (text) => sass.parse(text, opts));
+      const parse = (source: string) =>
+        parseWithPercentages(source, (text) => sass.parse(text, opts));
       // postcss-html names the whole file for a `<style>` block, and counts from its start. PostCSS
       // reads this text for the place of a word, and sass-parser leaves it out.
       const { document } = (opts ?? {}) as { document?: string };
-      if (document === undefined) return showDisableComments(root);
+      if (document === undefined) {
+        return showDisableComments(parseWithoutMark(css.toString(), parse));
+      }
+      const root = parse(css.toString());
       Object.assign(root.source!.input, { document });
       return insertDisableComments(root);
     } catch (error) {
