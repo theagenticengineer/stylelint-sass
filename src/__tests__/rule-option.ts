@@ -4,6 +4,7 @@ import recommended from '../recommended.js';
 const SHOWN: Record<string, string> = {
   'sass/double-slash-comment-inline': 'never',
   'sass/double-slash-comment-whitespace-inside': 'always',
+  'sass/selector-nest-combinators': 'always',
 };
 
 /**

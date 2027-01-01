@@ -332,18 +332,21 @@
       "scss_on_sass": "reports"
     },
     "block-no-redundant-nesting": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow nesting a single block if it could be merged with its parent block.",
-      "reason": "A plain single-child block (\".foo\" then \".bar\") passes; sass/selector-no-union-class-name reports only the \"&-a\" chains, for another reason.",
-      "issue": 173,
+      "by": "sass/block-no-redundant-nesting",
+      "reason": "Reports where one selector gives the same CSS. It is silent on `.b &` two levels deep, where the fix of the counterpart changes the CSS, and on an interpolation that can hold a list. Report-only.",
       "proof": [
         {
           "file": "block-no-redundant-nesting.sass",
-          "lines": []
+          "lines": [2, 5, 6]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 18
+      "rank": 18,
+      "options": {
+        "sass/block-no-redundant-nesting": [true]
+      }
     },
     "comment-no-empty": {
       "state": "core",
@@ -1101,32 +1104,38 @@
       "scss_on_sass": "reports"
     },
     "selector-class-pattern": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Specify a pattern for class selectors.",
-      "reason": "recommended reports nothing on \".Bad_Name\"; the core rule selector-class-pattern reports it on .sass when configured.",
-      "issue": 173,
+      "by": "sass/selector-class-pattern",
+      "reason": "Reports the same names with the default options. It also reads the other names of a selector with an interpolation. With `resolveNestedSelectors`, it reports a suffix once, at its `&`; the counterpart reports the class again at each nested `&:hover`.",
       "proof": [
         {
           "file": "selector-class-pattern.sass",
-          "lines": []
+          "lines": [1]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 9
+      "rank": 9,
+      "options": {
+        "sass/selector-class-pattern": [true]
+      }
     },
     "selector-nest-combinators": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require or disallow nesting of combinators in selectors",
-      "reason": "recommended reports nothing on \".foo .bar\" or \".a > .b\".",
-      "issue": 173,
+      "by": "sass/selector-nest-combinators",
+      "reason": "Reports where the nested form gives the same CSS. It is silent on a list whose selectors start with different parts and on an interpolation that can hold a list. \"never\" also reports a rule in `@media` inside a rule.",
       "proof": [
         {
           "file": "selector-nest-combinators.sass",
-          "lines": []
+          "lines": [1, 3]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 38
+      "rank": 38,
+      "options": {
+        "sass/selector-nest-combinators": ["always"]
+      }
     },
     "selector-no-invalid": {
       "state": "covered",

@@ -43,6 +43,9 @@ import functionNoMissingInterpolationInCustomProperty from './rules/function-no-
 import dollarVariableNoMissingInterpolation from './rules/dollar-variable-no-missing-interpolation/index.js';
 import doubleSlashCommentInline from './rules/double-slash-comment-inline/index.js';
 import doubleSlashCommentWhitespaceInside from './rules/double-slash-comment-whitespace-inside/index.js';
+import selectorClassPattern from './rules/selector-class-pattern/index.js';
+import selectorNestCombinators from './rules/selector-nest-combinators/index.js';
+import blockNoRedundantNesting from './rules/block-no-redundant-nesting/index.js';
 import functionNoUnknown from './rules/function-no-unknown/index.js';
 import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-underscore/index.js';
 import loadPartialExtension from './rules/load-partial-extension/index.js';
@@ -123,6 +126,9 @@ const rules: stylelint.Plugin[] = [
   commentNoLoud,
   doubleSlashCommentInline,
   doubleSlashCommentWhitespaceInside,
+  selectorClassPattern,
+  selectorNestCombinators,
+  blockNoRedundantNesting,
 ];
 
 export default rules.map(withoutEdits);

@@ -106,6 +106,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     licence with `/*!`.
   - `sass/double-slash-comment-inline` requires or disallows a `//` comment on a line of code.
   - `sass/double-slash-comment-whitespace-inside` requires or disallows a space after `//`.
+- Three opt-in rules for selectors ([#268]):
+  - `sass/selector-class-pattern` checks the name of each class. `resolveNestedSelectors: true` also
+    checks the class that `&-suffix` builds.
+  - `sass/selector-nest-combinators` requires or disallows a nested rule for each step of a selector.
+  - `sass/block-no-redundant-nesting` reports a rule whose one statement is another rule.
 
 ### Changed
 
@@ -543,3 +548,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#262]: https://github.com/theagenticengineer/stylelint-sass/issues/262
 [#263]: https://github.com/theagenticengineer/stylelint-sass/issues/263
 [#266]: https://github.com/theagenticengineer/stylelint-sass/issues/266
+[#268]: https://github.com/theagenticengineer/stylelint-sass/issues/268

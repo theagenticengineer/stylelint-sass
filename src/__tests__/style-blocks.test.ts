@@ -114,8 +114,8 @@ describe('a file with style blocks', () => {
 
   it('reads each block by its own text', async () => {
     const code =
-      '<style>\n.a > .b { top: 0 }\n</style>\n<style lang="scss">\n@debug "a";\n</style>\n' +
-      '<p>b</p><style lang="sass">\n.a > .b\n  top: 1px+2px\n</style>\n';
+      '<style>\n.a { top: 0 }\n</style>\n<style lang="scss">\n@debug "a";\n</style>\n' +
+      '<p>b</p><style lang="sass">\n.a\n  top: 1px+2px\n</style>\n';
     expect(await places(code)).toEqual([
       '5:1-12 sass/no-debug',
       '9:11-12 sass/operator-no-unspaced',
