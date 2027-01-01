@@ -254,6 +254,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/syntax` reads a selector with a line break anywhere inside its parentheses, as Dart Sass does since
   1.84.0. A line break before the `)` of `:is(.a, .b)` gave the file one `CssSyntaxError` and no other
   report ([#251]).
+- `/syntax` reads that line break also in a list of selectors where a comment starts a later line,
+  such as `.a,` and `/* b */ :is(.c` on two lines ([#263]).
 - A percentage selector, such as `0%`, `50%, to` or `#{$step}%`, no longer stops the parser.
   sass-parser rejects it in `@keyframes`, in a mixin and in the content block of a mixin, so such a
   file got one `CssSyntaxError` and no other report. A percentage inside a style rule stays a syntax
@@ -533,3 +535,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#252]: https://github.com/theagenticengineer/stylelint-sass/issues/252
 [#254]: https://github.com/theagenticengineer/stylelint-sass/issues/254
 [#262]: https://github.com/theagenticengineer/stylelint-sass/issues/262
+[#263]: https://github.com/theagenticengineer/stylelint-sass/issues/263
