@@ -972,14 +972,14 @@
       "scss_on_sass": "reports"
     },
     "no-unused-private-members": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow unused private members such as functions, mixins, variables or placeholder selectors.",
-      "reason": "recommended reports nothing about an unused private member.",
-      "issue": 173,
+      "by": "sass/no-unused-private-members",
+      "reason": "Reports the same members, and also a variable of a mixin and a member that only its own body uses. It accepts `$_`, which takes the result of a call, and a member that a computed name can reach, such as `meta.get-function(\"-#{$a}\")`. The counterpart reports both.",
       "proof": [
         {
           "file": "no-unused-private-members.sass",
-          "lines": []
+          "lines": [2, 3, 5, 7]
         }
       ],
       "scss_on_sass": "reports",

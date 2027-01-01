@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 34, "core": 2, "partial": 0, "missing": 33, "excluded": 4 },
+    "stylelint_scss": { "covered": 35, "core": 2, "partial": 0, "missing": 32, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -151,11 +151,11 @@
         },
         {
           "file": "parity/cases/x-at-function-pattern.sass",
-          "reported": ["1:sass/at-function-pattern"]
+          "reported": ["1:sass/at-function-pattern", "1:sass/no-unused-private-members"]
         },
         {
           "file": "parity/cases/x-at-function-pattern-css.sass",
-          "reported": ["3:sass/at-function-pattern"]
+          "reported": ["3:sass/at-function-pattern", "3:sass/no-unused-private-members"]
         }
       ],
       "stylelint_scss_rule_on_sass": "reports"
@@ -689,7 +689,13 @@
         },
         {
           "file": "parity/cases/x-dollar-variable-private.sass",
-          "reported": ["6:sass/dollar-variable-pattern"]
+          "reported": [
+            "1:sass/no-unused-private-members",
+            "2:sass/no-unused-private-members",
+            "4:sass/no-unused-private-members",
+            "6:sass/dollar-variable-pattern",
+            "6:sass/no-unused-private-members"
+          ]
         }
       ],
       "stylelint_scss_rule_on_sass": "reports"
@@ -1194,11 +1200,21 @@
       "name": "no-unused-private-members",
       "purpose": "Disallow unused private members such as functions, mixins, variables or placeholder selectors.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing about an unused private member.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/no-unused-private-members.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/no-unused-private-members",
+      "reason": "Reports the same members, and also a variable of a mixin and a member that only its own body uses. It accepts `$_`, which takes the result of a call, and a member that a computed name can reach, such as `meta.get-function(\"-#{$a}\")`. The counterpart reports both.",
+      "issue": null,
+      "proof": [
+        {
+          "file": "parity/cases/no-unused-private-members.sass",
+          "reported": [
+            "2:sass/no-unused-private-members",
+            "3:sass/no-unused-private-members",
+            "5:sass/no-unused-private-members",
+            "7:sass/no-unused-private-members"
+          ]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 11
     },

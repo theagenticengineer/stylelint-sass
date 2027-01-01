@@ -208,6 +208,7 @@ export default {
     'sass/at-use-no-unnamespaced': true,
     'sass/no-duplicate-mixins': true,
     'sass/no-duplicate-load-rules': true,
+    'sass/no-unused-private-members': true,
     'sass/selector-no-redundant-nesting-selector': NO_FIX,
     'sass/no-duplicate-dollar-variables': true,
     'sass/selector-no-union-class-name': true,
