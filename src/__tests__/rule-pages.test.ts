@@ -6,6 +6,7 @@ import plugin from '../index.js';
 import recommended from '../recommended.js';
 import customSyntax from '../syntax.js';
 import { sass1, sass2 } from './dart-sass.js';
+import { ruleOption } from './rule-option.js';
 import { runBodies, type Run } from './run-bodies.js';
 
 const pagesDir = resolve(import.meta.dirname, '../../docs/rules');
@@ -284,7 +285,7 @@ const run = (sass: typeof sass1 | typeof sass2, { code }: Example): Run =>
  * ```
  */
 async function reports({ rule, code }: Example): Promise<string[]> {
-  const setting = [recommended.rules[rule as keyof typeof recommended.rules] ?? true].flat();
+  const setting = [ruleOption(rule)].flat();
   const option = /with (\w+): (true|\[.*\])/i.exec(code);
   const options = {
     ...(setting[1] as object | undefined),

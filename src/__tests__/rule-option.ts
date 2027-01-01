@@ -1,0 +1,23 @@
+import recommended from '../recommended.js';
+
+/** The option that the examples of a page show, for an opt-in rule that has no `true`. */
+const SHOWN: Record<string, string> = {
+  'sass/double-slash-comment-inline': 'never',
+  'sass/double-slash-comment-whitespace-inside': 'always',
+};
+
+/**
+ * Gives the setting that turns a rule of the plugin on: the one of `recommended`, or the one of the
+ * page of an opt-in rule.
+ *
+ * @param name - The full name, with `sass/`
+ * @returns The setting, for the `rules` of a config
+ *
+ * @example
+ * ```ts
+ * ruleOption('sass/no-debug'); // true
+ * ruleOption('sass/double-slash-comment-inline'); // 'never'
+ * ```
+ */
+export const ruleOption = (name: string) =>
+  recommended.rules[name as keyof typeof recommended.rules] ?? SHOWN[name] ?? true;

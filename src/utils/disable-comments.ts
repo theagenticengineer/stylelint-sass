@@ -18,7 +18,8 @@
 import type { Comment, Container, ChildNode as PostcssNode } from 'postcss';
 import { sass, type Root } from 'sass-parser';
 import { clauseRange } from './clauses.js';
-import { commentRanges, markShift, nodeText } from './source.js';
+import { allComments, type WrittenComment } from './comments.js';
+import { sourcePlace } from './source.js';
 
 /**
  * One of the four commands at the start of a comment. Stylelint reads the prefix, which a
@@ -29,63 +30,6 @@ export const COMMAND = /^[^\s.#%&]\S*-(?:disable(?:-next-line|-line)?|enable)(?!
 /** The callback of `walk`. */
 type Visitor = (node: PostcssNode, index: number) => false | void;
 
-/** A comment as SCSS has it: a block comment, or one `//` with its text. */
-interface Written {
-  /** The text without its marks. */
-  text: string;
-  /** The offset of its first mark. */
-  start: number;
-  /** The offset after it. */
-  end: number;
-  /** `true` for a block comment. */
-  isBlock: boolean;
-  /** The node of the tree that holds the comment. */
-  node?: Comment;
-  /** `true` for a deeper line with no `//`, which belongs to the comment above it. */
-  isRest?: boolean;
-}
-
-/**
- * Finds the place of a node in the text of its input, which has no byte order mark.
- *
- * @param node - A node of the tree
- * @returns The offsets of its start and its end
- */
-function placeOf(node: PostcssNode): { start: number; end: number } {
-  const { start, end } = node.source!;
-  const shift = markShift(node);
-  return { start: start!.offset - shift, end: end!.offset - shift };
-}
-
-/**
- * Splits a comment node of sass-parser into the comments of its lines, as SCSS has them.
- *
- * @param node - A comment node of the tree
- * @returns One entry for each line that holds text, or one for a block comment
- */
-function commentsOf(node: Comment): Written[] {
-  const source = nodeText(node);
-  const place = placeOf(node);
-  if (source.startsWith('/*')) {
-    const text = source.slice(2).replace(/\*\/$/, '');
-    return [{ text: text.trim(), ...place, isBlock: true, node }];
-  }
-  const comments: Written[] = [];
-  let offset = place.start;
-  for (const line of source.split('\n')) {
-    const text = line.trim();
-    const start = offset + line.length - line.trimStart().length;
-    const end = start + text.length;
-    const isRest = !text.startsWith('//');
-    if (text) {
-      const content = isRest ? text : text.slice(2).trim();
-      comments.push({ text: content, start, end, isBlock: false, node, isRest });
-    }
-    offset += line.length + 1;
-  }
-  return comments;
-}
-
 /**
  * Joins each line with no `//` with the comment above it, because it can go on with the rules of a
  * command. After `--` it stays a comment, as each other line of a description. The next command
@@ -94,8 +38,8 @@ function commentsOf(node: Comment): Written[] {
  * @param group - The comments below each other
  * @returns The comments
  */
-function withRest(group: Written[]): Written[] {
-  const joined: Written[] = [];
+function withRest(group: WrittenComment[]): WrittenComment[] {
+  const joined: WrittenComment[] = [];
   let hasDescription = false;
   for (const comment of group) {
     const last = joined.at(-1);
@@ -134,23 +78,7 @@ function findComments(root: Root): FoundComments {
   // Most files hold no command, and this check saves the search for their comments.
   if (!/-(?:dis|en)able/.test(input.css)) return { comments, replaced };
 
-  // The comments with a node go: the lines of such a comment are no code, so a quote there
-  // opens no string.
-  let code = input.css;
-  const written: Written[] = [];
-  root.walkComments((node) => {
-    const comment = node as unknown as Comment;
-    const { start, end } = placeOf(comment);
-    written.push(...commentsOf(comment));
-    code = code.slice(0, start) + code.slice(start, end).replace(/[^\r\n]/g, ' ') + code.slice(end);
-  });
-  for (const [start, to] of commentRanges(code)) {
-    const text = code.slice(start, to).trimEnd();
-    const isBlock = text.startsWith('/*');
-    const content = text.slice(2, isBlock ? -2 : undefined).trim();
-    written.push({ text: content, start, end: start + text.length, isBlock });
-  }
-  written.sort((a, b) => a.start - b.start);
+  const written = allComments(root as never);
 
   /**
    * Tells whether a comment stands below another one, in the same block and with no code between.
@@ -159,7 +87,7 @@ function findComments(root: Root): FoundComments {
    * @param below - The next comment of the file
    * @returns `true` when SCSS has them as neighbours
    */
-  const goesOn = (above: Written, below: Written | undefined): boolean => {
+  const goesOn = (above: WrittenComment, below: WrittenComment | undefined): boolean => {
     if (!below) return false;
     if (!/^\s*$/.test(input.css.slice(above.end, below.start))) return false;
     if (above.node) return above.node === below.node || above.node.next() === below.node;
@@ -217,7 +145,7 @@ export function insertDisableComments(root: Root): Root {
   // An `@else` has the place of its `@if`. The range of its header is read here, because the rules
   // read it later and a comment between the two would end the chain.
   const starts = statements.map((node) => {
-    const { start } = placeOf(node);
+    const { start } = sourcePlace(node);
     if (node.type !== 'atrule' || node.name !== 'else') return start;
     return start + clauseRange(node as never).index;
   });
@@ -277,7 +205,7 @@ export function showDisableComments(root: Root): Root {
       return undefined;
     };
     const done = walkTree((node, index) => {
-      if (passBefore(node.source?.start ? placeOf(node).start : -1) === false) return false;
+      if (passBefore(node.source?.start ? sourcePlace(node).start : -1) === false) return false;
       return replaced.has(node) ? undefined : callback(node, index);
     });
     return done === false ? false : passBefore(Infinity);

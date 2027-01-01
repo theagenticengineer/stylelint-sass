@@ -99,8 +99,30 @@ export function startOffset(statement: Node): number {
 export function nodeText(node: Node): string {
   const { source } = node;
   if (!source?.start || !source.end) return '';
+  const { start, end } = sourcePlace(node);
+  return source.input.css.slice(start, end);
+}
+
+/**
+ * Finds the place of a node in the text of its input. That text has no byte order mark, and in a
+ * `<style>` block it is the text of the block alone.
+ *
+ * PostCSS and postcss-scss give no end to an at-rule that is the last word of a file, such as
+ * `@import`. Its place ends with the text.
+ *
+ * @param node - A node of the tree, with a source
+ * @returns The offsets of its start and its end
+ *
+ * @example
+ * ```ts
+ * const { start, end } = sourcePlace(node);
+ * node.source!.input.css.slice(start, end) === nodeText(node); // true
+ * ```
+ */
+export function sourcePlace(node: Node): { start: number; end: number } {
+  const { start, end, input } = node.source!;
   const shift = markShift(node) + blockShift(node);
-  return source.input.css.slice(source.start.offset - shift, source.end.offset - shift);
+  return { start: start!.offset - shift, end: end ? end.offset - shift : input.css.length };
 }
 
 /** A range of a report: where it starts, and the position after its last character. */
@@ -180,6 +202,12 @@ interface ReadOptions {
   onComment?: (start: number, end: number) => void;
 }
 
+/**
+ * The start of a `url()` whose content is text. Sass reads the arguments of `my-url()` and of a
+ * `url()` with a string as code.
+ */
+const RAW_URL = /(?<![\w}-]|[^\0-\x7F])url\((?!\s*["'])/iy;
+
 /** The start of the next statement, after a line break: the `@` of an `@else`. */
 const NEXT_AT_RULE = /\s*@/y;
 
@@ -239,7 +267,8 @@ function withoutComments(
       return line;
     } else if (char === '(' || char === '[') {
       depth++;
-      if (char === '(' && rawUrlDepth === -1 && /url$/i.test(line.slice(-3))) rawUrlDepth = depth;
+      RAW_URL.lastIndex = Math.max(0, i - 3);
+      if (char === '(' && rawUrlDepth === -1 && RAW_URL.test(text)) rawUrlDepth = depth;
     } else if (char === ')' || char === ']') {
       if (rawUrlDepth === depth) rawUrlDepth = -1;
       depth = Math.max(0, depth - 1);

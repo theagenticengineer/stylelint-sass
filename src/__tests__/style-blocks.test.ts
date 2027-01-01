@@ -10,8 +10,8 @@ import { sass } from 'sass-parser';
 import stylelint from 'stylelint';
 import { describe, expect, it } from 'vitest';
 import plugin from '../index.js';
-import recommended from '../recommended.js';
 import customSyntax from '../syntax.js';
+import { ruleOption } from './rule-option.js';
 
 /** The SCSS parser that Stylelint users have, taken from the tree of stylelint-scss. */
 const postcssScss = createRequire(createRequire(import.meta.url).resolve('stylelint-scss'))(
@@ -28,12 +28,7 @@ const EXAMPLES = readdirSync(pagesDir).flatMap((page) =>
 );
 
 /** Each rule of the plugin, with its option in `recommended`, or turned on. */
-const RULES = Object.fromEntries(
-  plugin.map(({ ruleName }) => [
-    ruleName,
-    recommended.rules[ruleName as keyof typeof recommended.rules] ?? true,
-  ]),
-);
+const RULES = Object.fromEntries(plugin.map(({ ruleName }) => [ruleName, ruleOption(ruleName)]));
 
 /** The part of a file before its block. It is longer than most blocks. */
 const TEMPLATE = `<template>\n  <p title="é">${'text '.repeat(100)}</p>\n</template>\n\n`;
@@ -172,7 +167,8 @@ describe('a disable comment in a block of indented Sass', () => {
       config: {
         customSyntax: syntax,
         plugins: ['./src/index.ts'],
-        rules: RULES,
+        // The rules about the form of a comment report the disable comments of these tests.
+        rules: Object.fromEntries(Object.entries(RULES).filter(([name]) => !/comment/.test(name))),
         reportNeedlessDisables: true,
         reportDescriptionlessDisables: true,
       },

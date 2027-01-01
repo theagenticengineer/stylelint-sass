@@ -100,6 +100,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   own file never uses, such as `$-gap` or `=_reset`. `recommended` turns it on. In a project on
   `@import`, a partial that shares a private member with another file gets a report: set the rule
   to `null` there ([#262]).
+- Three opt-in rules for comments. They read each `//` line of a group, and a comment after code, which
+  has no node in the tree of sass-parser ([#266]):
+  - `sass/comment-no-loud` reports a `/* */` comment. `ignore: ["preserved-comments"]` accepts a
+    licence with `/*!`.
+  - `sass/double-slash-comment-inline` requires or disallows a `//` comment on a line of code.
+  - `sass/double-slash-comment-whitespace-inside` requires or disallows a space after `//`.
 
 ### Changed
 
@@ -536,3 +542,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#254]: https://github.com/theagenticengineer/stylelint-sass/issues/254
 [#262]: https://github.com/theagenticengineer/stylelint-sass/issues/262
 [#263]: https://github.com/theagenticengineer/stylelint-sass/issues/263
+[#266]: https://github.com/theagenticengineer/stylelint-sass/issues/266

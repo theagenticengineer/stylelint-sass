@@ -22,8 +22,8 @@ const installedStylelint = (
   readRootJson('node_modules/stylelint/package.json') as { version: string }
 ).version;
 
-/** The lines of parity/cases/comment-no-loud.sass that `scss/comment-no-loud` reports. */
-const LOUD_COMMENT_LINES = [1];
+/** The lines of parity/cases/no-dollar-variables.sass that `scss/no-dollar-variables` reports. */
+const VARIABLE_LINES = [1];
 
 /** The plugin under test, as `pnpm parity` passes the built one. */
 const toolkit = {
@@ -150,9 +150,9 @@ describe('parity with stylelint-scss', () => {
 
     it('on a missing rule with no issue', async () => {
       const problems = await problemsAfter((changed) => {
-        delete changed.decisions['stylelint-scss']['comment-no-loud']!.issue;
+        delete changed.decisions['stylelint-scss']['no-dollar-variables']!.issue;
       });
-      expect(problems).toEqual(['`comment-no-loud`: a missing rule names its issue']);
+      expect(problems).toEqual(['`no-dollar-variables`: a missing rule names its issue']);
     });
 
     it('on a missing rule that the plugin ships', async () => {
@@ -190,20 +190,22 @@ describe('parity with stylelint-scss', () => {
 
     it('on an unknown state', async () => {
       const problems = await problemsAfter((changed) => {
-        changed.decisions['stylelint-scss']['comment-no-loud']!.state = 'later';
+        changed.decisions['stylelint-scss']['no-dollar-variables']!.state = 'later';
       });
       expect(problems).toEqual([
-        '`comment-no-loud`: the state is one of covered, core, partial, missing, excluded',
+        '`no-dollar-variables`: the state is one of covered, core, partial, missing, excluded',
       ]);
     });
 
     it('on a proof case that does not exist', async () => {
       const problems = await problemsAfter((changed) => {
-        changed.decisions['stylelint-scss']['comment-no-loud']!.proof = [{ file: 'absent.sass' }];
+        changed.decisions['stylelint-scss']['no-dollar-variables']!.proof = [
+          { file: 'absent.sass' },
+        ];
       });
       expect(problems).toEqual([
-        '`comment-no-loud`: the proof case absent.sass does not exist',
-        'unused case: no decision names parity/cases/comment-no-loud.sass',
+        '`no-dollar-variables`: the proof case absent.sass does not exist',
+        'unused case: no decision names parity/cases/no-dollar-variables.sass',
       ]);
     });
 
@@ -244,21 +246,23 @@ describe('parity with stylelint-scss', () => {
 
       it('a missing entry flipped to covered, with its proof untouched', async () => {
         const problems = await problemsAfter((changed) => {
-          const entry = scssEntry(changed, 'comment-no-loud');
+          const entry = scssEntry(changed, 'no-dollar-variables');
           Object.assign(entry, { state: 'covered', by: 'sass/no-debug' });
           delete entry.issue;
         });
         expect(problems).toContain(
-          '`comment-no-loud`: a covered entry has one proof or more with a reported line',
+          '`no-dollar-variables`: a covered entry has one proof or more with a reported line',
         );
       });
 
       it('a proof with no `lines`', async () => {
         const problems = await problemsAfter((changed) => {
-          scssEntry(changed, 'at-use-no-unnamespaced').proof.push({ file: 'comment-no-loud.sass' });
+          scssEntry(changed, 'at-use-no-unnamespaced').proof.push({
+            file: 'no-dollar-variables.sass',
+          });
         });
         expect(problems).toContain(
-          '`at-use-no-unnamespaced`: the proof case comment-no-loud.sass lists its lines, ' +
+          '`at-use-no-unnamespaced`: the proof case no-dollar-variables.sass lists its lines, ' +
             'and `lines: []` says that no line is reported',
         );
       });
@@ -266,7 +270,7 @@ describe('parity with stylelint-scss', () => {
       it('a covered entry whose proofs all have empty `lines`', async () => {
         const problems = await problemsAfter((changed) => {
           scssEntry(changed, 'at-use-no-unnamespaced').proof = [
-            { file: 'comment-no-loud.sass', lines: [] },
+            { file: 'no-dollar-variables.sass', lines: [] },
           ];
         });
         expect(problems).toContain(
@@ -277,7 +281,7 @@ describe('parity with stylelint-scss', () => {
       it('accepts `lines: []` on a further proof of a covered entry', async () => {
         const problems = await problemsAfter((changed) => {
           scssEntry(changed, 'at-use-no-unnamespaced').proof.push({
-            file: 'comment-no-loud.sass',
+            file: 'no-dollar-variables.sass',
             lines: [],
           });
         });
@@ -298,7 +302,7 @@ describe('parity with stylelint-scss', () => {
 
       it('a missing entry with a proof that has no `lines`', async () => {
         const problems = await problemsAfter((changed) => {
-          delete scssEntry(changed, 'comment-no-loud').proof[0]!.lines;
+          delete scssEntry(changed, 'no-dollar-variables').proof[0]!.lines;
         });
         expect(problems).toHaveLength(1);
         expect(problems[0]).toContain('lists its lines');
@@ -306,9 +310,9 @@ describe('parity with stylelint-scss', () => {
 
       it('`by` on a missing entry', async () => {
         const problems = await problemsAfter((changed) => {
-          scssEntry(changed, 'comment-no-loud').by = 'sass/no-debug';
+          scssEntry(changed, 'no-dollar-variables').by = 'sass/no-debug';
         });
-        expect(problems).toContain('`comment-no-loud`: a missing entry names no rule in `by`');
+        expect(problems).toContain('`no-dollar-variables`: a missing entry names no rule in `by`');
       });
 
       it('`by` on an excluded entry', async () => {
@@ -336,36 +340,36 @@ describe('parity with stylelint-scss', () => {
 
       it('an excluded counterpart rule with a case that shows nothing', async () => {
         const problems = await problemsAfter((changed) => {
-          Object.assign(scssEntry(changed, 'comment-no-loud'), { state: 'excluded' });
-          delete scssEntry(changed, 'comment-no-loud').issue;
+          Object.assign(scssEntry(changed, 'no-dollar-variables'), { state: 'excluded' });
+          delete scssEntry(changed, 'no-dollar-variables').issue;
         });
         expect(problems).toEqual([
-          '`comment-no-loud`: an excluded entry shows a syntax error (`error: true`), ' +
+          '`no-dollar-variables`: an excluded entry shows a syntax error (`error: true`), ' +
             'or the lines that the stylelint-scss rule reports on the case',
         ]);
       });
 
       it('an excluded counterpart rule whose lines the stylelint-scss rule does not report', async () => {
         const problems = await problemsAfter((changed) => {
-          const entry = scssEntry(changed, 'comment-no-loud');
+          const entry = scssEntry(changed, 'no-dollar-variables');
           Object.assign(entry, {
             state: 'excluded',
-            proof: [{ file: 'comment-no-loud.sass', lines: [3] }],
+            proof: [{ file: 'no-dollar-variables.sass', lines: [3] }],
           });
           delete entry.issue;
         });
         expect(problems).toEqual([
-          '`comment-no-loud`: `scss/comment-no-loud` reports lines 1 of comment-no-loud.sass, ' +
+          '`no-dollar-variables`: `scss/no-dollar-variables` reports lines 1 of no-dollar-variables.sass, ' +
             'and the decision expects lines 3',
         ]);
       });
 
       it('accepts an excluded counterpart rule with the lines that the stylelint-scss rule reports', async () => {
         const problems = await problemsAfter((changed) => {
-          const entry = scssEntry(changed, 'comment-no-loud');
+          const entry = scssEntry(changed, 'no-dollar-variables');
           Object.assign(entry, {
             state: 'excluded',
-            proof: [{ file: 'comment-no-loud.sass', lines: LOUD_COMMENT_LINES }],
+            proof: [{ file: 'no-dollar-variables.sass', lines: VARIABLE_LINES }],
           });
           delete entry.issue;
         });

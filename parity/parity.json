@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 35, "core": 2, "partial": 0, "missing": 32, "excluded": 4 },
+    "stylelint_scss": { "covered": 38, "core": 2, "partial": 0, "missing": 29, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -420,11 +420,14 @@
       "name": "comment-no-loud",
       "purpose": "Disallow `/*`-comments.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on a \"/*\" comment; the wiki deferred sass/comment-no-loud to v0.2 and 0.2.0 ships without it.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/comment-no-loud.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/comment-no-loud",
+      "reason": "Reports the same comments, and also one inside a value or a selector, which has no node. The option `ignore: [\"preserved-comments\"]` accepts a licence with `/*!`. On .sass the counterpart reports each `//` comment too.",
+      "issue": null,
+      "options": { "sass/comment-no-loud": [true] },
+      "proof": [
+        { "file": "parity/cases/comment-no-loud.sass", "reported": ["1:sass/comment-no-loud"] }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 8
     },
@@ -718,11 +721,17 @@
       "name": "double-slash-comment-inline",
       "purpose": "Require or disallow `//`-comments to be inline comments.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "A trailing \"//\" comment compiles in .sass and recommended reports nothing.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/double-slash-comment-inline.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/double-slash-comment-inline",
+      "reason": "Reports the same comments with both options. It reads `//` in a custom property and in `url-prefix()` as text, as Sass does, and the report stands at the comment. The place of the counterpart moves two characters for each `//` before it.",
+      "issue": null,
+      "options": { "sass/double-slash-comment-inline": ["never"] },
+      "proof": [
+        {
+          "file": "parity/cases/double-slash-comment-inline.sass",
+          "reported": ["3:sass/double-slash-comment-inline"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 42
     },
@@ -730,12 +739,16 @@
       "name": "double-slash-comment-whitespace-inside",
       "purpose": "Require or disallow whitespace after the `//` in `//`-comments",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"//comment\".",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/double-slash-comment-whitespace-inside",
+      "reason": "Reports each `//` line of a group, and a comment after code. The counterpart is silent on .sass.",
+      "issue": null,
+      "options": { "sass/double-slash-comment-whitespace-inside": ["always"] },
       "proof": [
-        { "file": "parity/cases/double-slash-comment-whitespace-inside.sass", "reported": [] }
+        {
+          "file": "parity/cases/double-slash-comment-whitespace-inside.sass",
+          "reported": ["1:sass/double-slash-comment-whitespace-inside"]
+        }
       ],
       "stylelint_scss_rule_on_sass": "silent",
       "value_rank": 27
