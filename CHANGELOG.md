@@ -225,6 +225,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/at-if-no-null` accepts a name such as `null-x` and a string such as `"== null"` ([#200]).
 - `sass/selector-no-redundant-nesting-selector` accepts `&` beside a second `&`, such as
   `& .b:not(&--c)`, and `&` in `@at-root`. Sass needs both ([#200]).
+- `/syntax` reads `<style lang="sass">` when postcss-html holds another copy of PostCSS than Stylelint,
+  as in a project that lists an older `postcss`. The run stopped there with
+  `Cannot read properties of undefined`. With two copies, a file with no Sass block can still get a
+  false report of two core rules, which the README names ([#246]).
 - An editor that asks for edits, such as the Stylelint extension of VS Code, gets each report on
   `.sass` and on a file with a `<style lang="sass">` block, and no edit. An edit put SCSS into the
   file, such as the braces of `a::before {}`, and the fix of a rule such as `import-notation`
@@ -506,5 +510,6 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#240]: https://github.com/theagenticengineer/stylelint-sass/issues/240
 [#242]: https://github.com/theagenticengineer/stylelint-sass/issues/242
 [#244]: https://github.com/theagenticengineer/stylelint-sass/issues/244
+[#246]: https://github.com/theagenticengineer/stylelint-sass/issues/246
 [#247]: https://github.com/theagenticengineer/stylelint-sass/issues/247
 [#251]: https://github.com/theagenticengineer/stylelint-sass/issues/251

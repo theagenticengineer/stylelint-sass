@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import type { Document, Node, Root, Syntax } from 'postcss';
 import { sass } from 'sass-parser';
 import { insertDisableComments, showDisableComments } from './utils/disable-comments.js';
 import { parseWithPercentages } from './utils/percentage-selectors.js';
@@ -7,8 +8,21 @@ import { parseWithLineBreaks } from './utils/selector-line-breaks.js';
 import { parseWithoutMark } from './utils/source.js';
 import { toCssSyntaxError } from './utils/syntax-error.js';
 
+/** What this module reads of a postcss copy. Its types leave `rebuild` out. */
+interface Postcss {
+  Container: { rebuild: (node: Node) => void };
+  Document: new () => Document;
+  Root: new () => Root;
+}
+
+/** A postcss copy that Stylelint runs on, with the symbol that marks its nodes. */
+interface PostcssCopy {
+  postcss: Postcss;
+  marker: symbol;
+}
+
 /**
- * Finds the private `my` symbol of each postcss copy that Stylelint runs on.
+ * Finds each postcss copy that Stylelint runs on.
  *
  * postcss marks every node it builds with its own `my` symbol. A node without it counts as
  * foreign, and postcss rebuilds it onto its plain prototypes (in `LazyResult` and in
@@ -16,39 +30,44 @@ import { toCssSyntaxError } from './utils/syntax-error.js';
  * the rebuild strips sass-parser's getters (`parsedSelector`, the at-rule `name`). Stylelint is
  * resolved from this package and from the working directory, and postcss from each Stylelint.
  *
- * @returns The `my` symbol of each postcss copy found.
+ * @returns Each copy found, with its `my` symbol
  */
-function stylelintPostcssMarkers(): symbol[] {
-  const markers = new Set<symbol>();
+function stylelintPostcssCopies(): PostcssCopy[] {
+  const copies = new Map<symbol, PostcssCopy>();
   for (const base of [import.meta.url, join(process.cwd(), 'package.json')]) {
     try {
       const stylelintManifest = createRequire(base).resolve('stylelint/package.json');
-      const postcss = createRequire(stylelintManifest)('postcss') as { Root: new () => object };
+      const postcss = createRequire(stylelintManifest)('postcss') as Postcss;
       const marker = Object.getOwnPropertySymbols(new postcss.Root()).find(
         (symbol) => symbol.description === 'my',
       );
-      if (marker) markers.add(marker);
+      if (marker) copies.set(marker, { postcss, marker });
     } catch {
       // Stylelint or its postcss does not resolve from this base.
     }
   }
-  return [...markers];
+  return [...copies.values()];
 }
 
+/** The postcss copies of Stylelint. */
+const COPIES = stylelintPostcssCopies();
+
 /**
- * Marks sass-parser's postcss `Node.prototype` as native to Stylelint's postcss copies, so
- * every sass-parser node (parsed now or built later) keeps its own prototype.
+ * Marks sass-parser's nodes as native to Stylelint's postcss copies.
+ *
+ * Every node of sass-parser, parsed now or built later, inherits from its postcss
+ * `Node.prototype`. With the markers there, postcss never rebuilds the node, so it keeps its
+ * sass-parser prototype.
  */
 function adoptSassParserNodes(): void {
-  let nodePrototype = Object.getPrototypeOf(sass.parse('')) as object | null;
-  while (nodePrototype && Object.getPrototypeOf(nodePrototype) !== Object.prototype) {
-    nodePrototype = Object.getPrototypeOf(nodePrototype) as object | null;
+  let nodePrototype = Object.getPrototypeOf(sass.parse('')) as object;
+  while (Object.getPrototypeOf(nodePrototype) !== Object.prototype) {
+    nodePrototype = Object.getPrototypeOf(nodePrototype) as object;
   }
-  if (!nodePrototype) return;
-  for (const marker of stylelintPostcssMarkers()) {
-    // Writable: when sass-parser and Stylelint share one postcss copy, the marker is
-    // sass-parser's own symbol, and its node constructors assign `this[my] = true`, which
-    // throws in strict mode when the inherited property is read-only.
+  for (const { marker } of COPIES) {
+    // Writable: when both share one postcss copy, the marker is the symbol of that copy, and its
+    // node constructors assign `this[my] = true`, which throws in strict mode when the inherited
+    // property is read-only.
     Object.defineProperty(nodePrototype, marker, {
       value: true,
       configurable: true,
@@ -58,6 +77,82 @@ function adoptSassParserNodes(): void {
 }
 
 adoptSassParserNodes();
+
+/**
+ * Makes the documents of postcss-html native to Stylelint's postcss, when postcss-html runs on
+ * another copy.
+ *
+ * postcss rebuilds a foreign document together with each node inside, also those of sass-parser. And
+ * Stylelint asks with `instanceof` whether a root belongs to a document. So the document class of
+ * postcss-html inherits from the document of Stylelint's copy here, and postcss rebuilds only the
+ * blocks that are foreign, such as a CSS block. Only the class of postcss-html changes: the classes of
+ * its postcss copy stay as they are.
+ *
+ * @param document - A document of the syntax that reads the file
+ *
+ * @example
+ * ```ts
+ * adoptDocumentClass(postcssHtml({ sass }).parse(''));
+ * ```
+ */
+function adoptDocumentClass(document: Document): void {
+  const foreign = COPIES.filter(({ postcss }) => !(document instanceof postcss.Document));
+  if (!foreign[0]) return;
+  const prototype = Object.getPrototypeOf(document) as object;
+  const base = Object.getPrototypeOf(prototype) as object | null;
+  // `toResult` is a method of the document class of postcss itself.
+  if (!base || !Object.hasOwn(base, 'toResult')) return;
+  // In a workspace with two copies of Stylelint, one of them can own the document.
+  if (foreign.length === COPIES.length) {
+    Object.setPrototypeOf(prototype, foreign[0].postcss.Document.prototype as object);
+  }
+  for (const { postcss, marker } of foreign) {
+    Object.defineProperty(prototype, marker, {
+      configurable: true,
+      // postcss reads the mark once after the parse, where it would rebuild the document.
+      get(this: Document) {
+        for (const root of this.nodes) {
+          if (!(marker in root)) postcss.Container.rebuild(root);
+        }
+        return true;
+      },
+    });
+  }
+}
+
+/** The syntaxes of a whole file, and whether each one gives a document with `<style>` blocks. */
+const documentSyntaxes = new WeakMap<object, boolean>();
+
+/**
+ * Tells whether a syntax gives a document with `<style>` blocks, as postcss-html does, and adopts
+ * the class of that document once.
+ *
+ * The syntax parses an empty text here. So no search for its postcss copy on the disk is needed, and
+ * a version of postcss-html that gives a block no `document` option works too.
+ *
+ * @param fileSyntax - The syntax of the whole file, which postcss hands to each parser
+ * @returns `true` for a syntax such as the one of postcss-html
+ *
+ * @example
+ * ```ts
+ * givesDocument(postcssHtml({ sass })); // true
+ * givesDocument(syntax); // false
+ * ```
+ */
+function givesDocument(fileSyntax: Syntax): boolean {
+  const known = documentSyntaxes.get(fileSyntax);
+  if (known !== undefined) return known;
+  let isDocument = false;
+  try {
+    const document = fileSyntax.parse!('') as Document | Root;
+    isDocument = document.type === 'document';
+    if (isDocument) adoptDocumentClass(document as Document);
+  } catch {
+    // A syntax that takes no empty text keeps its document as postcss makes it.
+  }
+  documentSyntaxes.set(fileSyntax, isDocument);
+  return isDocument;
+}
 
 /** The issue that tracks a writer for the indented syntax. */
 const FIX_ISSUE = 'https://github.com/theagenticengineer/stylelint-sass/issues/146';
@@ -120,6 +215,16 @@ const stringify: typeof sass.stringify = (node, builder) => {
   );
 };
 
+/** The options that postcss-html gives for a `<style>` block. */
+interface BlockOptions {
+  /** The text of the whole file. */
+  document?: string;
+  /** The syntax of the whole file. */
+  syntax?: Syntax;
+  /** `false` for a block, also in a version that gives no `document`. */
+  map?: unknown;
+}
+
 /**
  * PostCSS syntax for `.sass` (indented syntax) files, for Stylelint's `customSyntax`.
  *
@@ -137,7 +242,8 @@ const stringify: typeof sass.stringify = (node, builder) => {
  * `stringify` never writes a whole file as SCSS, so `stylelint --fix` stops before it changes a
  * `.sass` file.
  * Loading this module marks sass-parser's nodes as native to Stylelint's postcss, so they
- * keep their sass-parser prototype even when the consumer holds two postcss copies.
+ * keep their sass-parser prototype even when the consumer holds two postcss copies. At the first
+ * `<style lang="sass">` block, the document class of postcss-html becomes native too.
  *
  * @example
  * ```js
@@ -156,12 +262,15 @@ const syntax: { parse: typeof sass.parse; stringify: typeof sass.stringify } = {
         );
       // postcss-html names the whole file for a `<style>` block, and counts from its start. PostCSS
       // reads this text for the place of a word, and sass-parser leaves it out.
-      const { document } = (opts ?? {}) as { document?: string };
-      if (document === undefined) {
+      const { document, syntax: fileSyntax, map } = (opts ?? {}) as BlockOptions;
+      // A syntax that picks the parser by the name of the file reads a `.sass` file too, with no
+      // `map`. A build tool can give `null` for no syntax.
+      const isBlock = map === false && !!fileSyntax && givesDocument(fileSyntax);
+      if (!isBlock && document === undefined) {
         return showDisableComments(parseWithoutMark(css.toString(), parse));
       }
       const root = parse(css.toString());
-      Object.assign(root.source!.input, { document });
+      if (document !== undefined) Object.assign(root.source!.input, { document });
       return insertDisableComments(root);
     } catch (error) {
       throw toCssSyntaxError(error, opts?.from);
