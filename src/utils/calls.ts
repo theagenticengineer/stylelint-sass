@@ -1,9 +1,12 @@
 /**
  * The Sass function that a call runs.
  */
-import type { AtRule, Root } from 'postcss';
+import type { AtRule, ChildNode, Root } from 'postcss';
 import type { AnyExpression, FunctionExpression } from 'sass-parser';
+import { walkExpressions } from './expressions.js';
 import { builtInModuleOf, loadedModules } from './modules.js';
+import { rawText } from './raw-text.js';
+import { nodeText, startOffset } from './source.js';
 
 /** A call of a function that Sass defines, or of a CSS function. */
 export interface FunctionCall {
@@ -99,4 +102,87 @@ export function argumentOf(
   if (named) return named.value;
   const placed = nodes[position];
   return placed?.name ? undefined : placed?.value;
+}
+
+/** The name of a call at the start of an expression, with its namespace. */
+const CALL_NAME = /^[\p{L}\p{N}_.-]+(?=\()/u;
+
+/** A call in a raw text. A name after a dot is a part of `progid:` in an old filter. */
+const RAW_CALL = /(?<![\p{L}\p{N}_.-])[a-z_-][\w-]*(?=\()/giu;
+
+/** The start of a `url()`. */
+const URL_START = /(?<![\w-])url\(/gi;
+
+/**
+ * Hides the content of each `url()`, which is no CSS value. It can hold parentheses, at any depth.
+ *
+ * @param text - A raw text with its strings hidden
+ * @returns The text with spaces in place of each content, and the same length
+ */
+function withoutUrls(text: string): string {
+  let hidden = '';
+  for (const { 0: start, index } of text.matchAll(URL_START)) {
+    const from = index + start.length;
+    if (from < hidden.length) continue;
+    let end = from;
+    for (let depth = 1; end < text.length; end++) {
+      if (text[end] === '(') depth++;
+      else if (text[end] === ')' && --depth === 0) break;
+    }
+    hidden += text.slice(hidden.length, from) + ' '.repeat(end - from);
+  }
+  return hidden + text.slice(hidden.length);
+}
+
+/** A function call as the author wrote it. */
+export interface WrittenCall {
+  /** The statement that holds the call. */
+  node: ChildNode;
+  /** The name as the author wrote it, with its namespace. */
+  name: string;
+  /** The index of the name in the text of the statement. */
+  index: number;
+  /** `true` in a text that Sass writes as it is, such as the value of a custom property. */
+  isText: boolean;
+  /** The call in the sass-parser tree, outside such a text. */
+  expression?: FunctionExpression;
+}
+
+/**
+ * Lists the function calls of a file, also in the interpolation of a `/* *\/` comment.
+ *
+ * @param root - The root of the sass-parser tree
+ * @returns The calls, statement by statement
+ *
+ * @example
+ * ```ts
+ * // width: math.div($a, 2)
+ * writtenCalls(root); // [{ node: decl, name: 'math.div', index: 7, isText: false }]
+ * ```
+ */
+export function writtenCalls(root: Root): WrittenCall[] {
+  const calls: WrittenCall[] = [];
+  root.walk((node) => {
+    if (!node.source?.start) return;
+    const text = nodeText(node);
+    const start = startOffset(node);
+    walkExpressions(node, (expression) => {
+      const { source, sassType } = expression;
+      if (!source?.start || !source.end) return;
+      const index = source.start.offset - start;
+      const written = text.slice(index, source.end.offset - start);
+      if (sassType === 'function-call') {
+        const name = CALL_NAME.exec(written)?.[0];
+        if (name) calls.push({ node, name, index, isText: false, expression });
+      } else if (sassType === 'string') {
+        // `rawText` hides a string in quotes. The value of a custom property, `element()` and
+        // `-webkit-calc()` are one text.
+        const hidden = withoutUrls(rawText(written));
+        for (const { 0: name, index: place } of hidden.matchAll(RAW_CALL)) {
+          calls.push({ node, name, index: index + place, isText: true });
+        }
+      }
+    });
+  });
+  return calls;
 }

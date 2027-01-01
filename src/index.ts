@@ -48,6 +48,9 @@ import selectorNestCombinators from './rules/selector-nest-combinators/index.js'
 import atRootNoRedundant from './rules/at-root-no-redundant/index.js';
 import atMixinNoRiskyNestingSelector from './rules/at-mixin-no-risky-nesting-selector/index.js';
 import atEachKeyValueSingleLine from './rules/at-each-key-value-single-line/index.js';
+import functionCalculationNoInterpolation from './rules/function-calculation-no-interpolation/index.js';
+import functionDisallowedList from './rules/function-disallowed-list/index.js';
+import mapKeysQuotes from './rules/map-keys-quotes/index.js';
 import blockNoRedundantNesting from './rules/block-no-redundant-nesting/index.js';
 import functionNoUnknown from './rules/function-no-unknown/index.js';
 import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-underscore/index.js';
@@ -135,6 +138,9 @@ const rules: stylelint.Plugin[] = [
   atRootNoRedundant,
   atMixinNoRiskyNestingSelector,
   atEachKeyValueSingleLine,
+  functionCalculationNoInterpolation,
+  functionDisallowedList,
+  mapKeysQuotes,
 ];
 
 export default rules.map(withoutEdits);

@@ -168,7 +168,7 @@ const NEXT: Record<string, Coverage | { optIn: string }> = {
 const NEXT_SAMPLES: Record<string, string> = {
   'color-module-compat': '@use "sass:color"\n\n$a: color.grayscale(1)\n',
   'color-opacity': '@use "sass:color"\n\n$a: color.opacity(red)\n',
-  'global-builtin': '$a: map-get((b: 1), b)\n',
+  'global-builtin': '$a: map-get(("b": 1), "b")\n',
   'if-function': '$a: if(true, 1, 2)\n',
   import: '@import "a"\n',
   'list-slash': '@use "sass:list"\n\n$a: list.slash(1, 2)\n',

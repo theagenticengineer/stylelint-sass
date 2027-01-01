@@ -664,18 +664,21 @@
       }
     },
     "function-calculation-no-interpolation": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow interpolation in `calc()`, `clamp()`, `min()`, and `max()` functions.",
-      "reason": "recommended reports nothing on \"calc(#{$c} + 1px)\".",
-      "issue": 173,
+      "by": "sass/function-calculation-no-interpolation",
+      "reason": "Also reads the other math functions of CSS, such as hypot(). It is silent where Sass needs the interpolation or computes another CSS, such as a part of a text. Report-only.",
       "proof": [
         {
           "file": "function-calculation-no-interpolation.sass",
-          "lines": []
+          "lines": [3, 4]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 12
+      "rank": 12,
+      "options": {
+        "sass/function-calculation-no-interpolation": [true]
+      }
     },
     "function-color-channel": {
       "state": "covered",
@@ -717,18 +720,21 @@
       "scss_on_sass": "crashes"
     },
     "function-disallowed-list": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Specify a list of disallowed functions.",
-      "reason": "recommended has no disallow list; the core rule function-disallowed-list works on .sass values when configured (at-rule params untested).",
-      "issue": 173,
+      "by": "sass/function-disallowed-list",
+      "reason": "Also reads at-rules, and a built-in function under an alias of its module. A function of CSS belongs to the core rule function-disallowed-list. Report-only.",
       "proof": [
         {
           "file": "function-disallowed-list.sass",
-          "lines": []
+          "lines": [2]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 15
+      "rank": 15,
+      "options": {
+        "sass/function-disallowed-list": [["my-fn"]]
+      }
     },
     "function-no-missing-interpolation-in-custom-property": {
       "state": "covered",
@@ -847,18 +853,21 @@
       "rank": 7
     },
     "map-keys-quotes": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require quoted keys in Sass maps.",
-      "reason": "recommended reports nothing on unquoted map keys.",
-      "issue": 173,
+      "by": "sass/map-keys-quotes",
+      "reason": "Reads the maps in every value. A number, a variable, a list and an operation pass, because quotes make another key of them. Report-only.",
       "proof": [
         {
           "file": "map-keys-quotes.sass",
-          "lines": []
+          "lines": [1]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 21
+      "rank": 21,
+      "options": {
+        "sass/map-keys-quotes": ["always"]
+      }
     },
     "media-feature-value-dollar-variable": {
       "state": "missing",

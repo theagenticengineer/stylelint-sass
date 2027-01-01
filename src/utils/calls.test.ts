@@ -6,7 +6,7 @@ import {
 } from 'sass-parser';
 import type { Root } from 'postcss';
 import { describe, expect, it } from 'vitest';
-import { argumentOf, callReader, ownFunctions } from './calls.js';
+import { argumentOf, callReader, ownFunctions, writtenCalls } from './calls.js';
 import { walkExpressions } from './expressions.js';
 
 /**
@@ -59,5 +59,19 @@ describe('argumentOf', () => {
     const { expression } = sass.parse(`$a: f(${args})\n`).first as VariableDeclaration;
     const found = argumentOf((expression as FunctionExpression).arguments, 'n', 0);
     expect((found as NumberExpression | undefined)?.value).toBe(value);
+  });
+});
+
+describe('writtenCalls', () => {
+  it('lists the name, the place and the kind of each call', () => {
+    const code = '.a\n  b: m.f(g(1)) "h(1)" url(i.png)\n  --c: j(k(1)) /* l(1) */\n// m(1)\n';
+    const root = sass.parse(code) as unknown as Root;
+    expect(writtenCalls(root).map(({ name, index, isText }) => [name, index, isText])).toEqual([
+      ['m.f', 3, false],
+      ['g', 7, false],
+      ['url', 20, true],
+      ['j', 5, true],
+      ['k', 7, true],
+    ]);
   });
 });
