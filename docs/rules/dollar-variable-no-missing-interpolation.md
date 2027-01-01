@@ -36,7 +36,8 @@ Each variable outside `#{}`, with or without a namespace, in raw text:
 - `layer()` and any other function in an `@import` of CSS, except `url()` and `supports()`:
   `@import "a.css" layer($name)`;
 - a custom property, `selector()`, `font-tech()` and `font-format()` in `@supports` and in the
-  `supports()` of an `@import`, also inside nested parentheses: `selector(:is($name, .b))`.
+  `supports()` of an `@import`, also inside nested parentheses: `selector(:is($name, .b))`
+  and `(--gap: (a: $name))`.
 
 A variable that holds a quoted string, as an item of the value:
 
@@ -84,6 +85,12 @@ A string with two backslashes, such as `"\\f101"`, needs `"#{$icon}"` for the ch
 - `@media`, a condition on a property in `@supports`, and the declarations in the block of an at-rule.
   Sass evaluates them. It also evaluates `url()`, the media queries and a condition on a property in
   `@import`.
+- Three forms of `@supports` that Sass writes as text:
+  - a function that it does not know, such as `f($name)`. In `f(--gap: $name)` the rule reports the
+    variable
+  - a custom property with no colon, such as `(--gap $name)`
+  - a group that starts with a function, such as `(selector(:focus-visible) and (top: $gap))`. The
+    rule reports a variable with a string there
 - An at-rule of Sass in capital letters, such as `@Include`. The repair is its name in small letters.
   `at-rule-no-unknown` reports such a line, except for `@Function`, which is also a name of CSS.
 - `list-style-type`, and each condition of `@supports` on a property that takes a string, such
