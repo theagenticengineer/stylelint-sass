@@ -327,6 +327,8 @@ export default {
 | [`sass/function-calculation-no-interpolation`](docs/rules/function-calculation-no-interpolation.md)                               | off          | Best Practices |
 | [`sass/function-disallowed-list`](docs/rules/function-disallowed-list.md)                                                         | off          | Best Practices |
 | [`sass/map-keys-quotes`](docs/rules/map-keys-quotes.md)                                                                           | off          | Best Practices |
+| [`sass/at-mixin-named-arguments`](docs/rules/at-mixin-named-arguments.md)                                                         | off          | Best Practices |
+| [`sass/at-function-named-arguments`](docs/rules/at-function-named-arguments.md)                                                   | off          | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -436,6 +438,8 @@ A rule with the default `off` is opt-in. Turn it on in `rules`, or in `rules` of
 - `sass/function-calculation-no-interpolation`
 - `sass/function-disallowed-list`
 - `sass/map-keys-quotes`
+- `sass/at-mixin-named-arguments`
+- `sass/at-function-named-arguments`
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.

@@ -388,6 +388,11 @@ describe('commentRanges', () => {
     ['a string', 'content: "// a" // b', ['// b']],
     ['an escaped quote', ".a\\'b // b", ['// b']],
     ['url()', 'src: url(//a.b/c) // b', ['// b']],
+    [
+      'url() with one bracket',
+      'src: f(url(//a[b), /* c */ url( a]//b )) // d',
+      ['/* c */', '// d'],
+    ],
     ['no comment', 'top: 0', []],
     ['a quote in an interpolated string', `content: "#{f($n, "it's")}" // b`, ['// b']],
     ['a quote three interpolations deep', `content: "#{f("#{g("#{"it's"}")}")}" // b`, ['// b']],

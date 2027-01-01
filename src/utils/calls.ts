@@ -118,8 +118,13 @@ const URL_START = /(?<![\w-])url\(/gi;
  *
  * @param text - A raw text with its strings hidden
  * @returns The text with spaces in place of each content, and the same length
+ *
+ * @example
+ * ```ts
+ * withoutUrls('f(url(a[b), 2)'); // 'f(url(   ), 2)'
+ * ```
  */
-function withoutUrls(text: string): string {
+export function withoutUrls(text: string): string {
   let hidden = '';
   for (const { 0: start, index } of text.matchAll(URL_START)) {
     const from = index + start.length;

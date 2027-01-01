@@ -121,6 +121,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     with no `#{ }`.
   - `sass/function-disallowed-list` reports each call of a Sass function that the project lists.
   - `sass/map-keys-quotes` asks for quotes around each key of a map that is text.
+- Two opt-in rules for named arguments ([#275]):
+  - `sass/at-mixin-named-arguments` asks for `+size($width: 1px)` with `"always"`, and for
+    `+size(1px)` with `"never"`.
+  - `sass/at-function-named-arguments` asks for the same in a call of a Sass function.
 
 ### Changed
 
@@ -561,3 +565,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#268]: https://github.com/theagenticengineer/stylelint-sass/issues/268
 [#270]: https://github.com/theagenticengineer/stylelint-sass/issues/270
 [#273]: https://github.com/theagenticengineer/stylelint-sass/issues/273
+[#275]: https://github.com/theagenticengineer/stylelint-sass/issues/275
