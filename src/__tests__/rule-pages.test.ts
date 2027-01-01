@@ -134,6 +134,9 @@ $primary: #036 !default
 $-primary: #036 !default
 $border-radius: 4px !default
 $-border-radius: 4px !default
+$gap: 1px !default
+=set-gap($value)
+  $gap: $value !global
 `;
 
 /**

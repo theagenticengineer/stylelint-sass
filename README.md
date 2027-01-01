@@ -329,6 +329,9 @@ export default {
 | [`sass/map-keys-quotes`](docs/rules/map-keys-quotes.md)                                                                           | off          | Best Practices |
 | [`sass/at-mixin-named-arguments`](docs/rules/at-mixin-named-arguments.md)                                                         | off          | Best Practices |
 | [`sass/at-function-named-arguments`](docs/rules/at-function-named-arguments.md)                                                   | off          | Best Practices |
+| [`sass/dollar-variable-default`](docs/rules/dollar-variable-default.md)                                                           | off          | Best Practices |
+| [`sass/dollar-variable-first-in-block`](docs/rules/dollar-variable-first-in-block.md)                                             | off          | Best Practices |
+| [`sass/dollar-variable-no-namespaced-assignment`](docs/rules/dollar-variable-no-namespaced-assignment.md)                         | off          | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -440,6 +443,9 @@ A rule with the default `off` is opt-in. Turn it on in `rules`, or in `rules` of
 - `sass/map-keys-quotes`
 - `sass/at-mixin-named-arguments`
 - `sass/at-function-named-arguments`
+- `sass/dollar-variable-default`
+- `sass/dollar-variable-first-in-block`
+- `sass/dollar-variable-no-namespaced-assignment`
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.

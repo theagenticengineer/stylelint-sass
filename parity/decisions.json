@@ -509,18 +509,21 @@
       "rank": 29
     },
     "dollar-variable-default": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require `!default` flag for `$`-variable declarations",
-      "reason": "recommended reports nothing on a variable without !default.",
-      "issue": 173,
+      "by": "sass/dollar-variable-default",
+      "reason": "Reports a variable that gets its first value. A private variable passes, and so does a variable that can have a value already. Report-only.",
       "proof": [
         {
           "file": "dollar-variable-default.sass",
-          "lines": []
+          "lines": [1]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 45
+      "rank": 45,
+      "options": {
+        "sass/dollar-variable-default": true
+      }
     },
     "dollar-variable-empty-line-after": {
       "state": "missing",
@@ -551,18 +554,21 @@
       "rank": 34
     },
     "dollar-variable-first-in-block": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require `$`-variable declarations to be placed first in a block (root or a rule).",
-      "reason": "recommended reports nothing on a variable declared after a declaration.",
-      "issue": 173,
+      "by": "sass/dollar-variable-first-in-block",
+      "reason": "Reports each variable below another statement of its block, where the move to the top keeps the CSS. Report-only.",
       "proof": [
         {
           "file": "dollar-variable-first-in-block.sass",
-          "lines": []
+          "lines": [3]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 40
+      "rank": 40,
+      "options": {
+        "sass/dollar-variable-first-in-block": true
+      }
     },
     "dollar-variable-no-missing-interpolation": {
       "state": "covered",
@@ -591,18 +597,21 @@
       "rank": 2
     },
     "dollar-variable-no-namespaced-assignment": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow assignment to namespaced variables.",
-      "reason": "recommended reports nothing on \"config.$foo: 1px\".",
-      "issue": 173,
+      "by": "sass/dollar-variable-no-namespaced-assignment",
+      "reason": "Reports each assignment to the variable of a module, also with `!default`. Report-only.",
       "proof": [
         {
           "file": "dollar-variable-no-namespaced-assignment.sass",
-          "lines": []
+          "lines": [2]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 14
+      "rank": 14,
+      "options": {
+        "sass/dollar-variable-no-namespaced-assignment": true
+      }
     },
     "dollar-variable-pattern": {
       "state": "covered",

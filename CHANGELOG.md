@@ -125,6 +125,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `sass/at-mixin-named-arguments` asks for `+size($width: 1px)` with `"always"`, and for
     `+size(1px)` with `"never"`.
   - `sass/at-function-named-arguments` asks for the same in a call of a Sass function.
+- Three opt-in rules for the policy of variables ([#277]):
+  - `sass/dollar-variable-default` asks for `!default` on a variable that gets its first value.
+  - `sass/dollar-variable-first-in-block` asks for the variables of a block above its other
+    statements, where the move keeps the CSS.
+  - `sass/dollar-variable-no-namespaced-assignment` reports `config.$gap: 3px`.
 
 ### Changed
 
@@ -569,4 +574,5 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#270]: https://github.com/theagenticengineer/stylelint-sass/issues/270
 [#273]: https://github.com/theagenticengineer/stylelint-sass/issues/273
 [#275]: https://github.com/theagenticengineer/stylelint-sass/issues/275
+[#277]: https://github.com/theagenticengineer/stylelint-sass/issues/277
 [#279]: https://github.com/theagenticengineer/stylelint-sass/issues/279

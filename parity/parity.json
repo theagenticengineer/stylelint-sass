@@ -1,5 +1,5 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "versions": {
     "stylelint-sass": "0.2.0",
     "stylelint-scss": "7.6.1",
@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 49, "core": 2, "partial": 0, "missing": 18, "excluded": 4 },
+    "stylelint_scss": { "covered": 52, "core": 2, "partial": 0, "missing": 15, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -611,11 +611,17 @@
       "name": "dollar-variable-default",
       "purpose": "Require `!default` flag for `$`-variable declarations",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on a variable without !default.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/dollar-variable-default.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/dollar-variable-default",
+      "reason": "Reports a variable that gets its first value. A private variable passes, and so does a variable that can have a value already. Report-only.",
+      "issue": null,
+      "options": { "sass/dollar-variable-default": true },
+      "proof": [
+        {
+          "file": "parity/cases/dollar-variable-default.sass",
+          "reported": ["1:sass/dollar-variable-default"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 45
     },
@@ -647,11 +653,17 @@
       "name": "dollar-variable-first-in-block",
       "purpose": "Require `$`-variable declarations to be placed first in a block (root or a rule).",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on a variable declared after a declaration.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/dollar-variable-first-in-block.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/dollar-variable-first-in-block",
+      "reason": "Reports each variable below another statement of its block, where the move to the top keeps the CSS. Report-only.",
+      "issue": null,
+      "options": { "sass/dollar-variable-first-in-block": true },
+      "proof": [
+        {
+          "file": "parity/cases/dollar-variable-first-in-block.sass",
+          "reported": ["3:sass/dollar-variable-first-in-block"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 40
     },
@@ -704,12 +716,16 @@
       "name": "dollar-variable-no-namespaced-assignment",
       "purpose": "Disallow assignment to namespaced variables.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"config.$foo: 1px\".",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/dollar-variable-no-namespaced-assignment",
+      "reason": "Reports each assignment to the variable of a module, also with `!default`. Report-only.",
+      "issue": null,
+      "options": { "sass/dollar-variable-no-namespaced-assignment": true },
       "proof": [
-        { "file": "parity/cases/dollar-variable-no-namespaced-assignment.sass", "reported": [] }
+        {
+          "file": "parity/cases/dollar-variable-no-namespaced-assignment.sass",
+          "reported": ["2:sass/dollar-variable-no-namespaced-assignment"]
+        }
       ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 14

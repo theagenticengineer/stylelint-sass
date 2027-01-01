@@ -202,8 +202,8 @@ describe('a disable comment in a block of indented Sass', () => {
     [
       'for a range',
       '// The vendor needs it\n// stylelint-disable sass/no-debug -- why\n@debug "a"\n' +
-        '// stylelint-enable sass/no-debug\n$Bad: 1px\n',
-      ['5 sass/dollar-variable-pattern'],
+        '// stylelint-enable sass/no-debug\n%Bad\n  top: 0\n',
+      ['5 sass/percent-placeholder-pattern'],
     ],
     [
       'after the header of a rule',
