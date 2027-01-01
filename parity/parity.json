@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "versions": {
     "stylelint-sass": "0.2.0",
     "stylelint-scss": "7.6.1",
@@ -845,7 +845,7 @@
       "scss_config": null,
       "state": "covered",
       "by": "sass/function-no-missing-interpolation-in-custom-property",
-      "reason": "Reports each call of a loaded module, of a Sass built-in and of a `@function` of the file outside interpolation, in a function of CSS too.",
+      "reason": "Reports each call of a loaded module, of a Sass built-in and of a `@function` of the file outside interpolation, in a function of CSS and after each at-rule that Sass writes as text too.",
       "issue": null,
       "proof": [
         {
@@ -866,6 +866,15 @@
           "reported": [
             "2:sass/function-no-missing-interpolation-in-custom-property",
             "3:sass/function-no-missing-interpolation-in-custom-property"
+          ]
+        },
+        {
+          "file": "parity/cases/x-function-no-missing-interpolation-in-custom-property-at-rule.sass",
+          "reported": [
+            "2:sass/function-no-missing-interpolation-in-custom-property",
+            "3:sass/function-no-missing-interpolation-in-custom-property",
+            "6:sass/function-no-missing-interpolation-in-custom-property",
+            "6:sass/no-import"
           ]
         }
       ],
