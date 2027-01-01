@@ -4,6 +4,7 @@ import type { Document, Node, Root, Syntax } from 'postcss';
 import { sass } from 'sass-parser';
 import { insertDisableComments, showDisableComments } from './utils/disable-comments.js';
 import { parseWithPercentages } from './utils/percentage-selectors.js';
+import { withRawSelectors } from './utils/raw-selectors.js';
 import { parseWithLineBreaks } from './utils/selector-line-breaks.js';
 import { parseWithoutMark } from './utils/source.js';
 import { toCssSyntaxError } from './utils/syntax-error.js';
@@ -234,6 +235,8 @@ interface BlockOptions {
  * file instead of aborting the run.
  * A percentage selector, such as `50%` in `@keyframes`, parses although sass-parser rejects it.
  * A selector with a line break inside its parentheses parses too, as in Dart Sass.
+ * A report in a selector has its place in the source text, also after a line break, a comment or
+ * spaces.
  * A disable comment after code, such as `stylelint-disable-line`, reaches Stylelint, although the
  * tree has no node for it.
  * In a `.sass` file with a byte order mark, each report has the place that an editor shows.
@@ -267,9 +270,9 @@ const syntax: { parse: typeof sass.parse; stringify: typeof sass.stringify } = {
       // `map`. A build tool can give `null` for no syntax.
       const isBlock = map === false && !!fileSyntax && givesDocument(fileSyntax);
       if (!isBlock && document === undefined) {
-        return showDisableComments(parseWithoutMark(css.toString(), parse));
+        return showDisableComments(withRawSelectors(parseWithoutMark(css.toString(), parse)));
       }
-      const root = parse(css.toString());
+      const root = withRawSelectors(parse(css.toString()));
       if (document !== undefined) Object.assign(root.source!.input, { document });
       return insertDisableComments(root);
     } catch (error) {

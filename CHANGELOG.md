@@ -229,6 +229,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as in a project that lists an older `postcss`. The run stopped there with
   `Cannot read properties of undefined`. With two copies, a file with no Sass block can still get a
   false report of two core rules, which the README names ([#246]).
+- A core rule that reports a part of a selector names the right place on `.sass` when the selector
+  has a line break, a comment or spaces. In `.x   .d` it names `.d` at 1:6, where it named 1:4. So a
+  disable comment on the line of the class works ([#254]).
+  - Each message shows the source text of the selector, as in SCSS. A list on several lines gives a
+    message on several lines. A `//` comment and a disable comment are runs of spaces there.
+  - The patterns of `selector-nested-pattern` and `selector-disallowed-list` read this text too. A
+    pattern for a list on several lines has to take the line break, such as `[\s\S]*` in place of
+    `.*`, or set `splitList: true`.
 - `sass/dollar-variable-no-missing-interpolation` and
   `sass/function-no-missing-interpolation-in-custom-property` find each custom property of `@supports`
   and of `@import … supports()`. They report `gap(2)` in `(--#{$name}: gap(2))`, `(--é: gap(2))`,
@@ -519,3 +527,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#247]: https://github.com/theagenticengineer/stylelint-sass/issues/247
 [#251]: https://github.com/theagenticengineer/stylelint-sass/issues/251
 [#252]: https://github.com/theagenticengineer/stylelint-sass/issues/252
+[#254]: https://github.com/theagenticengineer/stylelint-sass/issues/254
