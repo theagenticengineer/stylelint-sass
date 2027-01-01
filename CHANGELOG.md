@@ -91,6 +91,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/function-color-no-css-filter` reports `color.grayscale()` and `color.invert()` with a number,
   such as `color.grayscale(50%)`. Dart Sass deprecates them there. Write the CSS filter
   `grayscale(50%)`. `recommended` turns it on ([#230]).
+- `sass/keyframe-declaration-no-important` reports `!important` inside `@keyframes`, where a browser
+  drops the declaration. `recommended` turns it on ([#238]).
+- `sass/annotation-no-unknown` reports an unknown annotation, such as `!importnt`, in a custom property
+  and in the `result` of a function of CSS, which Sass writes as text. It also reports an `!important`
+  before the end of a value, as in `margin: 1px !important 2px`. `recommended` turns it on ([#238]).
 
 ### Changed
 
@@ -493,6 +498,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#233]: https://github.com/theagenticengineer/stylelint-sass/issues/233
 [#235]: https://github.com/theagenticengineer/stylelint-sass/issues/235
 [#237]: https://github.com/theagenticengineer/stylelint-sass/issues/237
+[#238]: https://github.com/theagenticengineer/stylelint-sass/issues/238
 [#240]: https://github.com/theagenticengineer/stylelint-sass/issues/240
 [#244]: https://github.com/theagenticengineer/stylelint-sass/issues/244
 [#247]: https://github.com/theagenticengineer/stylelint-sass/issues/247

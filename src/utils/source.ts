@@ -174,6 +174,8 @@ export interface DeclarationText {
 interface ReadOptions {
   /** `true` when the text ends where the statement ends, `false` when it can hold a block. */
   whole?: boolean;
+  /** `true` when `//` is text, as in CSS and in the value of a custom property. */
+  isRaw?: boolean;
   /** Called with the index of the start and the end of each comment. */
   onComment?: (start: number, end: number) => void;
 }
@@ -199,7 +201,7 @@ const NEXT_AT_RULE = /\s*@/y;
 function withoutComments(
   text: string,
   from: number,
-  { whole = false, onComment }: ReadOptions = {},
+  { whole = false, isRaw = false, onComment }: ReadOptions = {},
 ): string {
   let line = '';
   let depth = 0;
@@ -241,7 +243,7 @@ function withoutComments(
     } else if (char === ')' || char === ']') {
       if (rawUrlDepth === depth) rawUrlDepth = -1;
       depth = Math.max(0, depth - 1);
-    } else if (rawUrlDepth === -1 && char === '/' && text[i + 1] === '/') {
+    } else if (!isRaw && rawUrlDepth === -1 && char === '/' && text[i + 1] === '/') {
       // The statement goes on after the comment, on the next line.
       const end = text.indexOf('\n', i);
       const stop = end === -1 ? text.length : end;
@@ -269,6 +271,7 @@ function withoutComments(
  * Finds each comment of a text, past strings and the content of `url()`.
  *
  * @param text - A source text
+ * @param isRaw - `true` when `//` is text, so `/* *\/` alone is a comment
  * @returns The index of the start and the end of each comment, in source order
  *
  * @example
@@ -277,9 +280,10 @@ function withoutComments(
  * commentRanges('src: url(//a.b)'); // []
  * ```
  */
-export function commentRanges(text: string): [number, number][] {
+export function commentRanges(text: string, isRaw = false): [number, number][] {
   const ranges: [number, number][] = [];
-  withoutComments(text, 0, { whole: true, onComment: (start, end) => ranges.push([start, end]) });
+  const onComment = (start: number, end: number) => ranges.push([start, end]);
+  withoutComments(text, 0, { whole: true, isRaw, onComment });
   return ranges;
 }
 
@@ -338,6 +342,27 @@ export function declarationText(decl: Declaration): DeclarationText | null {
   return { name, value, valueIndex, important: Boolean(flag) };
 }
 
+/**
+ * Returns the source text of a declaration, without the children of a nested property.
+ *
+ * @param decl - A declaration
+ * @returns The name and the value
+ *
+ * @example
+ * ```ts
+ * // margin: 1px
+ * //   top: 2px
+ * ownText(decl); // 'margin: 1px\n  '
+ * ```
+ */
+export function ownText(decl: Declaration): string {
+  const text = nodeText(decl);
+  const childOffset = (decl as Declaration & { nodes?: Node[] }).nodes?.[0]?.source?.start?.offset;
+  const ownOffset = decl.source?.start?.offset;
+  if (childOffset === undefined || ownOffset === undefined) return text;
+  return text.slice(0, childOffset - ownOffset);
+}
+
 /** `!important` at the end of a statement, before the Sass flags of a variable. */
 const IMPORTANT_MARK = /!\s*important(?=(?:\s*!\s*(?:default|global))*$)/i;
 
@@ -357,14 +382,7 @@ const IMPORTANT_MARK = /!\s*important(?=(?:\s*!\s*(?:default|global))*$)/i;
  * ```
  */
 export function importantMark(decl: Declaration): { index: number; endIndex: number } | null {
-  let text = nodeText(decl);
-  // The children of a nested property are inside the node, after the value.
-  const childOffset = (decl as Declaration & { nodes?: Node[] }).nodes?.[0]?.source?.start?.offset;
-  const ownOffset = decl.source?.start?.offset;
-  if (childOffset !== undefined && ownOffset !== undefined) {
-    text = text.slice(0, childOffset - ownOffset);
-  }
-  let statement = withoutComments(text, 0, { whole: true }).trimEnd();
+  let statement = withoutComments(ownText(decl), 0, { whole: true }).trimEnd();
   if (statement.endsWith(';')) statement = statement.slice(0, -1).trimEnd();
   const mark = IMPORTANT_MARK.exec(statement);
   return mark ? { index: mark.index, endIndex: mark.index + mark[0].length } : null;

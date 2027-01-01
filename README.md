@@ -297,6 +297,8 @@ export default {
 | [`sass/declaration-nested-properties-no-divided-groups`](docs/rules/declaration-nested-properties-no-divided-groups.md)           | `true`       | Best Practices |
 | [`sass/declaration-block-no-duplicate-properties`](docs/rules/declaration-block-no-duplicate-properties.md)                       | `true`       | CSS view       |
 | [`sass/declaration-no-important`](docs/rules/declaration-no-important.md)                                                         | off          | CSS view       |
+| [`sass/keyframe-declaration-no-important`](docs/rules/keyframe-declaration-no-important.md)                                       | `true`       | CSS view       |
+| [`sass/annotation-no-unknown`](docs/rules/annotation-no-unknown.md)                                                               | `true`       | CSS view       |
 | [`sass/declaration-block-no-redundant-longhand-properties`](docs/rules/declaration-block-no-redundant-longhand-properties.md)     | off          | CSS view       |
 | [`sass/selector-no-invalid`](docs/rules/selector-no-invalid.md)                                                                   | `true`       | Selector view  |
 | [`sass/dollar-variable-no-missing-interpolation`](docs/rules/dollar-variable-no-missing-interpolation.md)                         | `true`       | Interpolation  |
@@ -355,17 +357,15 @@ reports valid Sass or throws on a `.sass` file. So a config that turns one of th
 - `declaration-property-value-no-unknown`
 - `declaration-block-no-duplicate-properties`
 - `declaration-no-important`
+- `annotation-no-unknown`
+- `keyframe-declaration-no-important`
 - `declaration-block-no-redundant-longhand-properties`
 - `selector-no-invalid`, on Stylelint 17.10 or later, the first version that ships it
 
 `sass/selector-no-invalid` runs that core rule. On an older Stylelint it reports nothing.
 
-It also turns off three core rules that `stylelint-config-standard` turns on, because each one stops
-the run with an error on a valid `.sass` file:
-
-- `annotation-no-unknown`
-- `keyframe-declaration-no-important`
-- `comment-whitespace-inside`
+It also turns off `comment-whitespace-inside`, which `stylelint-config-standard` turns on. The rule
+stops the run with an error on a valid `.sass` file.
 
 It turns off nineteen more core rules of `stylelint-config-standard`, because each one reports valid
 Sass:
@@ -448,9 +448,10 @@ text:
   view, and `sass/declaration-no-important` reads `!important` from the source text.
   `recommended` turns the first one on, and turns the three core rules off.
 - `annotation-no-unknown` and `keyframe-declaration-no-important` read `Declaration.important` too,
-  and throw `Not yet implemented`. `recommended` turns both off. Sass itself stops at an unknown
-  annotation, such as `!importnt`, except in raw text such as a custom property.
-  `sass/declaration-no-important` reports `!important` in a keyframe, as in any other declaration.
+  and throw `Not yet implemented`. `sass/annotation-no-unknown` and
+  `sass/keyframe-declaration-no-important` read the source text. `recommended` turns both on, and turns
+  the two core rules off. Sass itself stops at an unknown annotation, such as `!importnt`, except in
+  raw text such as a custom property.
 - `comment-whitespace-inside` throws `Invalid comment` on a `//` comment. `recommended` turns it off,
   so no rule checks the spaces inside `/* */` on `.sass`.
 - `selector-no-invalid` reads a selector as CSS, so it reports a placeholder in a selector list

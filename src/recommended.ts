@@ -142,13 +142,11 @@ export default {
     'declaration-property-value-no-unknown': null,
     'declaration-block-no-duplicate-properties': null,
     'declaration-no-important': null,
-    'declaration-block-no-redundant-longhand-properties': null,
-    ...newerCoreRules,
-    // Off: each of these core rules stops the run on valid `.sass`, and stylelint-config-standard
-    // turns it on. The first two read `Declaration.important`, which sass-parser has yet to build.
-    // The last one throws on a `//` comment.
     'annotation-no-unknown': null,
     'keyframe-declaration-no-important': null,
+    'declaration-block-no-redundant-longhand-properties': null,
+    ...newerCoreRules,
+    // Off: it throws on a `//` comment, and stylelint-config-standard turns it on.
     'comment-whitespace-inside': null,
     // Off: stylelint-config-standard turns each of these core rules on, and each one reports valid
     // Sass. The first ones read the text of a value, a prelude or a query as CSS.
@@ -250,5 +248,7 @@ export default {
     'sass/function-meta-no-escaped-string-name': true,
     'sass/function-if-no-legacy-syntax': true,
     'sass/function-color-no-css-filter': true,
+    'sass/annotation-no-unknown': true,
+    'sass/keyframe-declaration-no-important': true,
   },
 };

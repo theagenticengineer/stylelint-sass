@@ -54,6 +54,8 @@ import loadNoPrivateConfiguration from './rules/load-no-private-configuration/in
 import functionCallNoStringName from './rules/function-call-no-string-name/index.js';
 import functionMetaNoEscapedStringName from './rules/function-meta-no-escaped-string-name/index.js';
 import functionNoListSlash from './rules/function-no-list-slash/index.js';
+import annotationNoUnknown from './rules/annotation-no-unknown/index.js';
+import keyframeDeclarationNoImportant from './rules/keyframe-declaration-no-important/index.js';
 import functionIfNoLegacySyntax from './rules/function-if-no-legacy-syntax/index.js';
 import functionColorNoCssFilter from './rules/function-color-no-css-filter/index.js';
 import selectorNoBogusCombinators from './rules/selector-no-bogus-combinators/index.js';
@@ -109,6 +111,8 @@ const rules: stylelint.Plugin[] = [
   functionMetaNoEscapedStringName,
   functionNoListSlash,
   functionIfNoLegacySyntax,
+  annotationNoUnknown,
+  keyframeDeclarationNoImportant,
   functionColorNoCssFilter,
 ];
 
