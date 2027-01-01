@@ -45,6 +45,9 @@ import doubleSlashCommentInline from './rules/double-slash-comment-inline/index.
 import doubleSlashCommentWhitespaceInside from './rules/double-slash-comment-whitespace-inside/index.js';
 import selectorClassPattern from './rules/selector-class-pattern/index.js';
 import selectorNestCombinators from './rules/selector-nest-combinators/index.js';
+import atRootNoRedundant from './rules/at-root-no-redundant/index.js';
+import atMixinNoRiskyNestingSelector from './rules/at-mixin-no-risky-nesting-selector/index.js';
+import atEachKeyValueSingleLine from './rules/at-each-key-value-single-line/index.js';
 import blockNoRedundantNesting from './rules/block-no-redundant-nesting/index.js';
 import functionNoUnknown from './rules/function-no-unknown/index.js';
 import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-underscore/index.js';
@@ -129,6 +132,9 @@ const rules: stylelint.Plugin[] = [
   selectorClassPattern,
   selectorNestCombinators,
   blockNoRedundantNesting,
+  atRootNoRedundant,
+  atMixinNoRiskyNestingSelector,
+  atEachKeyValueSingleLine,
 ];
 
 export default rules.map(withoutEdits);

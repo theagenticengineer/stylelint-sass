@@ -1,18 +1,21 @@
 {
   "stylelint-scss": {
     "at-each-key-value-single-line": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow looping over the keys of a map to get each value inside the loop, instead of using `@each $key, $value in $map`.",
-      "reason": "recommended reports nothing on an @each over map.keys() followed by map.get().",
-      "issue": 173,
+      "by": "sass/at-each-key-value-single-line",
+      "reason": "Reads map.keys() and map.get() with an alias and as *. It is silent where the header gives other CSS, such as a value that is declared around the loop. Report-only.",
       "proof": [
         {
           "file": "at-each-key-value-single-line.sass",
-          "lines": []
+          "lines": [3]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 26
+      "rank": 26,
+      "options": {
+        "sass/at-each-key-value-single-line": [true]
+      }
     },
     "at-else-closing-brace-newline-after": {
       "state": "excluded",
@@ -224,18 +227,21 @@
       "rank": 36
     },
     "at-mixin-no-risky-nesting-selector": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow risky nesting selectors within a mixin.",
-      "reason": "recommended reports nothing on \".b &\" nested in a rule inside a mixin.",
-      "issue": 173,
+      "by": "sass/at-mixin-no-risky-nesting-selector",
+      "reason": "Reads each selector of a list, and the next rule around it through @media and @at-root. It is silent on & in a string or a comment, and on an interpolation that can hold a list. Report-only.",
       "proof": [
         {
           "file": "at-mixin-no-risky-nesting-selector.sass",
-          "lines": []
+          "lines": [4]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 13
+      "rank": 13,
+      "options": {
+        "sass/at-mixin-no-risky-nesting-selector": [true]
+      }
     },
     "at-mixin-parentheses-space-before": {
       "state": "missing",
@@ -265,18 +271,21 @@
       "scss_on_sass": "reports"
     },
     "at-root-no-redundant": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow redundant `@at-root` rule.",
-      "reason": "recommended reports nothing on a top-level @at-root or on \"@at-root .c &\".",
-      "issue": 173,
+      "by": "sass/at-root-no-redundant",
+      "reason": "Reports where the CSS is the same without the at-rule, also for a query such as (without: media). It is silent where an interpolation can hold a list. Report-only.",
       "proof": [
         {
           "file": "at-root-no-redundant.sass",
-          "lines": []
+          "lines": [1, 4]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 17
+      "rank": 17,
+      "options": {
+        "sass/at-root-no-redundant": [true]
+      }
     },
     "at-rule-conditional-no-parentheses": {
       "state": "missing",

@@ -166,6 +166,23 @@ export function placesParent(parts: readonly SelectorPart[]): boolean {
   );
 }
 
+/**
+ * Counts the parent selectors of a selector, also in an argument.
+ *
+ * @param parts - The parts of one selector
+ * @returns The number of `&`
+ *
+ * @example
+ * ```ts
+ * countParents(readSelectorParts('& + &:not(.a &)')![0]!); // 3
+ * ```
+ */
+export function countParents(parts: readonly SelectorPart[]): number {
+  return parts
+    .filter(({ holdsParent }) => holdsParent)
+    .reduce((count, { text }) => count + hideNames(text).split('&').length - 1, 0);
+}
+
 /** A class, or a parent selector with a suffix. */
 export interface ClassName {
   /** The name after the dot, or the suffix after `&`, as the author wrote it. */

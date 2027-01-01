@@ -321,6 +321,9 @@ export default {
 | [`sass/selector-class-pattern`](docs/rules/selector-class-pattern.md)                                                             | off          | Naming         |
 | [`sass/selector-nest-combinators`](docs/rules/selector-nest-combinators.md)                                                       | off          | Best Practices |
 | [`sass/block-no-redundant-nesting`](docs/rules/block-no-redundant-nesting.md)                                                     | off          | Best Practices |
+| [`sass/at-root-no-redundant`](docs/rules/at-root-no-redundant.md)                                                                 | off          | Best Practices |
+| [`sass/at-mixin-no-risky-nesting-selector`](docs/rules/at-mixin-no-risky-nesting-selector.md)                                     | off          | Best Practices |
+| [`sass/at-each-key-value-single-line`](docs/rules/at-each-key-value-single-line.md)                                               | off          | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -424,6 +427,9 @@ A rule with the default `off` is opt-in. Turn it on in `rules`, or in `rules` of
 - `sass/double-slash-comment-whitespace-inside`
 - `sass/selector-class-pattern`
 - `sass/selector-nest-combinators`, or its opposite `sass/block-no-redundant-nesting`
+- `sass/at-root-no-redundant`
+- `sass/at-mixin-no-risky-nesting-selector`
+- `sass/at-each-key-value-single-line`
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.
