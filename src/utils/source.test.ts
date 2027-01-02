@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
+import postcssHtml from 'postcss-html';
 import postcss, { Rule, type AtRule, type Declaration, type Root } from 'postcss';
 import { sass, scss } from 'sass-parser';
+import customSyntax from '../syntax.js';
 import {
   commentRanges,
   declarationText,
@@ -12,6 +14,7 @@ import {
   rangeInNode,
   selectorText,
   sourcePlace,
+  type SourceRange,
 } from './source.js';
 
 /** The parser that `stylelint-config-recommended-scss` depends on. */
@@ -341,33 +344,33 @@ describe('rangeInNode', () => {
   it('gives the lines and the columns of a part of a node', () => {
     const [decl] = declarations('.a\n  color: red\n');
     expect(rangeInNode(decl!, 7, 10)).toEqual({
-      start: { line: 2, column: 10 },
-      end: { line: 2, column: 13 },
+      start: { line: 2, column: 10, offset: 12 },
+      end: { line: 2, column: 13, offset: 15 },
     });
   });
 
   it('follows a value onto its second line', () => {
     const [decl] = declarations('.a\n  width: calc(1px +\n    2px)\n');
     expect(rangeInNode(decl!, 7, 26)).toEqual({
-      start: { line: 2, column: 10 },
-      end: { line: 3, column: 9 },
+      start: { line: 2, column: 10, offset: 12 },
+      end: { line: 3, column: 9, offset: 31 },
     });
-    expect(rangeInNode(decl!, 23, 26).start).toEqual({ line: 3, column: 6 });
+    expect(rangeInNode(decl!, 23, 26).start).toEqual({ line: 3, column: 6, offset: 28 });
   });
 
   it('ends on the line of the node in a file with a byte order mark', () => {
     const [decl] = declarations('\uFEFF.a\n  color: red\n');
     expect(rangeInNode(decl!, 7, 10)).toEqual({
-      start: { line: 2, column: 10 },
-      end: { line: 2, column: 13 },
+      start: { line: 2, column: 10, offset: 12 },
+      end: { line: 2, column: 13, offset: 15 },
     });
   });
 
   it('leaves the mark out of the columns of the first line', () => {
     const rule = sass.parse('\uFEFF.a\n  color: red\n').first!;
     expect(rangeInNode(rule, 0, 2)).toEqual({
-      start: { line: 1, column: 1 },
-      end: { line: 1, column: 3 },
+      start: { line: 1, column: 1, offset: 0 },
+      end: { line: 1, column: 3, offset: 2 },
     });
   });
 
@@ -376,6 +379,26 @@ describe('rangeInNode', () => {
     const copy = decl!.clone();
     copy.source = undefined;
     expect(rangeInNode(copy, 1, 2)).toEqual({ index: 1, endIndex: 2 });
+  });
+
+  it('gives the offset that PostCSS finds for the line and the column', () => {
+    const code = '.a\n  color: f(1,\n    red)\n';
+    const html = postcssHtml({ sass: customSyntax }) as unknown as { parse: typeof sass.parse };
+    const block = `<p></p>\n<style lang="sass">\n${code}</style>`;
+    for (const root of [customSyntax.parse(code), html.parse(block), sass.parse(`\uFEFF${code}`)]) {
+      let decl: Declaration | undefined;
+      root.walkDecls((node) => void (decl = node));
+      const { start, end } = rangeInNode(decl!, 7, 20) as Required<SourceRange>;
+      const places = [start, end].map(({ line, column }) => ({ line, column }));
+      expect(decl!.rangeBy({ start: places[0]!, end: places[1]! })).toEqual({ start, end });
+    }
+  });
+
+  it('reads the file once for many reports', () => {
+    const [decl] = declarations(`$a: (${'1,\n'.repeat(20000)})`);
+    const begin = performance.now();
+    for (let i = 0; i < 20000; i++) rangeInNode(decl!, 5 + i * 3, 6 + i * 3);
+    expect(performance.now() - begin).toBeLessThan(1000);
   });
 });
 
@@ -527,12 +550,12 @@ describe('selectorText', () => {
     expect(nodeText(first!)).toBe('.a { top: 0 }');
     expect(nodeText(second!)).toBe('.b { left: 0 }');
     expect(rangeInNode(first!, 0, 2)).toEqual({
-      start: { line: 1, column: 1 },
-      end: { line: 1, column: 3 },
+      start: { line: 1, column: 1, offset: 0 },
+      end: { line: 1, column: 3, offset: 2 },
     });
     expect(rangeInNode(second!, 0, 2)).toEqual({
-      start: { line: 2, column: 1 },
-      end: { line: 2, column: 3 },
+      start: { line: 2, column: 1, offset: 14 },
+      end: { line: 2, column: 3, offset: 16 },
     });
   });
 

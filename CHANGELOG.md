@@ -224,6 +224,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A core rule such as `color-no-invalid-hex` names the right line and column in a value and in the
+  parameters of an at-rule: on several lines, after a comment, two spaces, a tab or a color name.
+  `stylelint-disable-line` works on the line of the fault. The reports are the same as before, so a
+  disable comment that stands on the old line moves to the line of the report ([#198]).
+- `sass/no-color-literals` names the color alone, in place of the whole declaration ([#198]).
+- A rule of the plugin with many reports in one large file is faster: each report finds its place
+  with no second read of the file ([#271]).
 - `sass/selector-no-invalid` accepts a rule of a `.css` or `.scss` file with a line break after its
   brace, nested rules included. Before, it could report the selector together with the brace, as in
   `Invalid selector ".card {"`. It also reads a selector on two lines, such as `.card` above
@@ -563,6 +570,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#193]: https://github.com/theagenticengineer/stylelint-sass/issues/193
 [#195]: https://github.com/theagenticengineer/stylelint-sass/issues/195
 [#197]: https://github.com/theagenticengineer/stylelint-sass/issues/197
+[#198]: https://github.com/theagenticengineer/stylelint-sass/issues/198
 [#200]: https://github.com/theagenticengineer/stylelint-sass/issues/200
 [#203]: https://github.com/theagenticengineer/stylelint-sass/issues/203
 [#204]: https://github.com/theagenticengineer/stylelint-sass/issues/204
@@ -596,6 +604,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#266]: https://github.com/theagenticengineer/stylelint-sass/issues/266
 [#268]: https://github.com/theagenticengineer/stylelint-sass/issues/268
 [#270]: https://github.com/theagenticengineer/stylelint-sass/issues/270
+[#271]: https://github.com/theagenticengineer/stylelint-sass/issues/271
 [#273]: https://github.com/theagenticengineer/stylelint-sass/issues/273
 [#275]: https://github.com/theagenticengineer/stylelint-sass/issues/275
 [#277]: https://github.com/theagenticengineer/stylelint-sass/issues/277

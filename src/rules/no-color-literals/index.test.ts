@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { scss } from 'sass-parser';
 import stylelint from 'stylelint';
+import postcssHtml from 'postcss-html';
 import customSyntax from '../../syntax.js';
 
 const defaultConfig = {
@@ -151,5 +153,49 @@ describe('sass/no-color-literals', () => {
   it('does not flag color in comment', async () => {
     const result = await lint('// color: red\n.box\n  width: 100px');
     expect(result.warnings).toHaveLength(0);
+  });
+
+  // The place of a report
+
+  it.each([
+    ['a color name', '.a\n  border:  1px  Red', [[2, 17, 2, 20]]],
+    ['a hex color', '.a\n  border: 1px/* c */#FFF', [[2, 21, 2, 25]]],
+    ['a color function', '.a\n  border: 1px rgb( 0,0 ,0 )', [[2, 15, 2, 28]]],
+    ['a color on the last line', '.a\n  border: f(1, // c\n    2)  red', [[3, 9, 3, 12]]],
+    ['CRLF', '.a\r\n  border: f(1,\r\n    2)  red', [[3, 9, 3, 12]]],
+    ['a byte order mark', '\uFEFF.a\n  color: red', [[2, 10, 2, 13]]],
+  ])('names the color alone: %s', async (_name, code, places) => {
+    const { warnings } = await lint(code);
+    expect(warnings.map((w) => [w.line, w.column, w.endLine, w.endColumn])).toEqual(places);
+  });
+
+  it('goes silent with a disable comment on the line of the color', async () => {
+    const comment = '// stylelint-disable-line sass/no-color-literals';
+    const { warnings } = await lint(`.a\n  border: f(1,\n    2) red ${comment}`);
+    expect(warnings).toEqual([]);
+  });
+
+  it('names the color in a style block', async () => {
+    const code = '<style lang="sass">\n.a\n  border: 1px red\n</style>';
+    const config = { ...defaultConfig, customSyntax: postcssHtml({ sass: customSyntax }) };
+    const { results } = await stylelint.lint({ code, config });
+    expect(results[0]!.warnings).toMatchObject([{ line: 3, column: 15 }]);
+  });
+
+  it('names the color in SCSS', async () => {
+    // Stylelint copies the object, and the methods of sass-parser stay on its class.
+    const syntax = { ...customSyntax, parse: scss.parse.bind(scss) };
+    const config = { ...defaultConfig, customSyntax: syntax };
+    const { results } = await stylelint.lint({ code: '.a {\n  border: 1px\n    red;\n}', config });
+    expect(results[0]!.warnings).toMatchObject([{ line: 3, column: 5 }]);
+  });
+
+  it('names the declaration of a color that a plugin made', async () => {
+    const root = customSyntax.parse('.a\n  color: red');
+    (root.first.first.expression as { source?: object }).source = undefined;
+    const syntax = { ...customSyntax, parse: () => root };
+    const config = { ...defaultConfig, customSyntax: syntax };
+    const { results } = await stylelint.lint({ code: '.a\n  color: red', config });
+    expect(results[0]!.warnings).toMatchObject([{ line: 2, column: 3, endColumn: 14 }]);
   });
 });

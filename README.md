@@ -584,9 +584,6 @@ text:
   sass-parser joins the lines into one comment, so a blank `//` line inside the block passes.
   With CRLF line endings, each line is a comment of its own, and the blank `//` line is reported
   as an empty comment.
-- A core rule such as `color-no-invalid-hex` can name the wrong line inside a value on several lines,
-  and a disable comment on the right line has no effect there
-  ([#198](https://github.com/theagenticengineer/stylelint-sass/issues/198)).
 - `sass/function-no-unknown` reads one file at a time. In a project on `@import`, it reports a partial
   that calls a function of another partial. Load the function with `@use`, name it in
   `ignoreFunctions`, or set the rule to `null`.

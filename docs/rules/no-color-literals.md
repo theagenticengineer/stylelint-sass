@@ -27,6 +27,8 @@ This rule flags color literals in property declarations so they are caught durin
 assignments are allowed by default (`allowInVariables: true`), since that is where design tokens are
 defined.
 
+The report names the color alone, also in a value on several lines.
+
 ## Configuration
 
 ```json

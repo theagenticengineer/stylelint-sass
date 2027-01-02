@@ -125,12 +125,87 @@ export function sourcePlace(node: Node): { start: number; end: number } {
   return { start: start!.offset - shift, end: end ? end.offset - shift : input.css.length };
 }
 
+/** The place of a character in a file. */
+export interface SourcePlace {
+  /** The line, from 1. */
+  line: number;
+  /** The column, from 1. */
+  column: number;
+  /** The offset. Without it, PostCSS reads the file from its start for each report. */
+  offset?: number;
+}
+
 /** A range of a report: where it starts, and the position after its last character. */
 export interface SourceRange {
-  /** The line and the column of the first character. */
-  start: { line: number; column: number };
-  /** The line and the column after the last character. */
-  end: { line: number; column: number };
+  /** The place of the first character. */
+  start: SourcePlace;
+  /** The place after the last character. */
+  end: SourcePlace;
+}
+
+/**
+ * Finds the last number of a sorted list that is not greater than another number.
+ *
+ * @param length - The length of the list
+ * @param numberAt - Gives a number of the list
+ * @param limit - The number to compare with
+ * @returns Its index in the list, or 0 when each number is greater
+ *
+ * @example
+ * ```ts
+ * const lines = [0, 10, 20];
+ * lastUpTo(3, (i) => lines[i]!, 15); // 1
+ * ```
+ */
+export function lastUpTo(
+  length: number,
+  numberAt: (index: number) => number,
+  limit: number,
+): number {
+  let low = 0;
+  let high = length;
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if (numberAt(middle) <= limit) low = middle;
+    else high = middle;
+  }
+  return low;
+}
+
+/** The index of each line in the text of a node. The source of a node stays the same. */
+const lineTables = new WeakMap<Source, number[]>();
+
+/**
+ * Finds the place of a character of a node.
+ *
+ * @param node - A node with a source
+ * @param index - The index of the character inside {@link nodeText}
+ * @returns Its place in the file
+ *
+ * @example
+ * ```ts
+ * // $a: f(1,
+ * //   2)
+ * placeInNode(decl, 11); // { line: 2, column: 3, offset: 11 }
+ * ```
+ */
+export function placeInNode(node: Node, index: number): Required<SourcePlace> {
+  const source = node.source!;
+  const begin = source.start!;
+  let lines = lineTables.get(source);
+  if (!lines) {
+    lines = [0, ...Array.from(nodeText(node).matchAll(/\n/g), (match) => match.index + 1)];
+    lineTables.set(source, lines);
+  }
+  const line = lastUpTo(lines.length, (i) => lines[i]!, index);
+  const shift = markShift(node);
+  // sass-parser counts the mark as a column of the first line.
+  const first = begin.column - (begin.line === 1 ? shift : 0);
+  return {
+    line: begin.line + line,
+    column: index - lines[line]! + (line === 0 ? first : 1),
+    offset: begin.offset - shift + index,
+  };
 }
 
 /**
@@ -155,25 +230,8 @@ export function rangeInNode(
   index: number,
   endIndex: number,
 ): SourceRange | { index: number; endIndex: number } {
-  const begin = node.source?.start;
-  const text = nodeText(node);
-  if (!begin || !text) return { index, endIndex };
-  // sass-parser counts the mark as a column of the first line.
-  const shift = begin.line === 1 ? markShift(node) : 0;
-  let line = begin.line;
-  let column = begin.column - shift;
-  let start = { line, column };
-  for (let i = 0; i <= endIndex; i++) {
-    if (i === index) start = { line, column };
-    if (i === endIndex) break;
-    if (text[i] === '\n') {
-      line++;
-      column = 1;
-    } else {
-      column++;
-    }
-  }
-  return { start, end: { line, column } };
+  if (!nodeText(node)) return { index, endIndex };
+  return { start: placeInNode(node, index), end: placeInNode(node, endIndex) };
 }
 
 /** The parts of a declaration as the author wrote them. */
