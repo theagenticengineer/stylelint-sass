@@ -250,6 +250,12 @@ describe(RULE, () => {
       '& in a string of selector.append()',
       '@use "sass:selector"\n%-p\n  @at-root #{selector.append("#{&}", "-c")}\n    left: 0\n.a\n  @extend %-p-c\n',
     ],
+    ['& before a comment', '%-p\n  &/* b */-c\n    left: 0\n.a\n  @extend %-p-c\n'],
+    [
+      '& between comments',
+      '%-p\n  .b/* b */, &/* b */-c/* b */\n    left: 0\n.a\n  @extend %-p-c\n',
+    ],
+    ['& before two comments', '%-p\n  &/* b *//**/-c\n    left: 0\n.a\n  @extend %-p-c\n'],
     ['& in a variable', '%-p\n  $s: &\n  @at-root #{$s}-c\n    left: 0\n.a\n  @extend %-p-c\n'],
     ['& in an addition', '%-p\n  @at-root #{& + "-c"}\n    left: 0\n.a\n  @extend %-p-c\n'],
     [
@@ -325,6 +331,37 @@ describe(RULE, () => {
     [
       'a nested & with no suffix',
       '%-p\n  &:hover\n    top: 0\n%-p-c\n  top: 0\n.a\n  @extend %-p-c\n',
+      '%-p',
+    ],
+    [
+      'a suffix in a comment',
+      '%-p\n  &:hover, // &-c\n  .b /* &-c */\n    top: 0\n%-p-c\n  top: 0\n.a\n  @extend %-p-c\n',
+      '%-p',
+    ],
+    [
+      'a suffix in a comment below the selector',
+      '%-p\n  &:hover\n    top: 0\n    // a\n      &-c\n%-p-c\n  top: 0\n.a\n  @extend %-p-c\n',
+      '%-p',
+    ],
+    [
+      'a computed suffix in a comment',
+      '%-p\n  .b/* #{& + "-c"} */\n    top: 0\n%-p-c\n  top: 0\n.a\n  @extend %-p-c\n',
+      '%-p',
+    ],
+    // Sass writes a space for a comment after an interpolation.
+    [
+      '#{&} before a comment',
+      '%-p\n  #{&}/* b */-c\n    left: 0\n%-p-c\n  top: 0\n.a\n  @extend %-p-c\n',
+      '%-p',
+    ],
+    [
+      '#{&} before two comments',
+      '%-p\n  #{&}/* b *//**/-c\n    left: 0\n%-p-c\n  top: 0\n.a\n  @extend %-p-c\n',
+      '%-p',
+    ],
+    [
+      'a nested & with no suffix before a comment',
+      '%-p\n  &/* b */:hover\n    top: 0\n%-p-c\n  top: 0\n.a\n  @extend %-p-c\n',
       '%-p',
     ],
     ['a longer placeholder', `${PLACEHOLDER}%-p-q\n  top: 0\n.a\n  @extend %-p-q\n`, '%-p'],
