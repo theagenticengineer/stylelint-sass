@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 47, "core": 2, "partial": 0, "missing": 20, "excluded": 4 },
+    "stylelint_scss": { "covered": 49, "core": 2, "partial": 0, "missing": 18, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -120,11 +120,17 @@
       "name": "at-function-named-arguments",
       "purpose": "Require named parameters in SCSS function call rule.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on a positional call of a user function.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/at-function-named-arguments.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/at-function-named-arguments",
+      "reason": "Reads the parameters of the functions that the file defines and of the functions of Sass, in every value. It is silent where the file does not show the parameters. Report-only.",
+      "issue": null,
+      "options": { "sass/at-function-named-arguments": ["always"] },
+      "proof": [
+        {
+          "file": "parity/cases/at-function-named-arguments.sass",
+          "reported": ["4:sass/at-function-named-arguments", "4:sass/at-function-named-arguments"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "crashes",
       "value_rank": 37
     },
@@ -268,11 +274,17 @@
       "name": "at-mixin-named-arguments",
       "purpose": "Require named parameters in at-mixin call rule.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on a positional @include argument.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/at-mixin-named-arguments.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/at-mixin-named-arguments",
+      "reason": "Reads the parameters of the mixins that the file defines and of the mixins of Sass. It is silent where the file does not show the parameters. Report-only.",
+      "issue": null,
+      "options": { "sass/at-mixin-named-arguments": ["always"] },
+      "proof": [
+        {
+          "file": "parity/cases/at-mixin-named-arguments.sass",
+          "reported": ["4:sass/at-mixin-named-arguments"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 36
     },

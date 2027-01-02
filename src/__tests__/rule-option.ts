@@ -2,6 +2,8 @@ import recommended from '../recommended.js';
 
 /** The option that the examples of a page show, for an opt-in rule that has no `true`. */
 const SHOWN: Record<string, string | [string[]]> = {
+  'sass/at-function-named-arguments': 'never',
+  'sass/at-mixin-named-arguments': 'always',
   'sass/double-slash-comment-inline': 'never',
   'sass/double-slash-comment-whitespace-inside': 'always',
   'sass/function-disallowed-list': [['old-rem', 'math.random']],

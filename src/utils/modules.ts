@@ -196,9 +196,32 @@ export function isGlobalFunction(name: string, modules: LoadedModules): boolean 
 }
 
 /**
- * Tells whether a file loads a Sass file with `@import`, at any depth. `@import "a.css"` and
- * `@import url(a)` are CSS. A tree of another parser does not tell the two apart, so each `@import`
- * counts there.
+ * Lists each `@import` of a Sass file, at any depth. `@import "a.css"` and `@import url(a)` belong
+ * to CSS.
+ * A tree of another parser does not tell the two apart, so each `@import` counts there.
+ *
+ * @param root - The root of the tree
+ * @returns The at-rules, in source order
+ *
+ * @example
+ * ```ts
+ * // @import "card"
+ * // @import "card.css"
+ * sassImports(root).length; // 1
+ * ```
+ */
+export function sassImports(root: Root): AtRule[] {
+  const found: AtRule[] = [];
+  root.walkAtRules('import', (atRule) => {
+    const { imports } = atRule as AtRule & { imports?: { nodes: { sassType: string }[] } };
+    if (!imports || imports.nodes.some(({ sassType }) => sassType === 'dynamic-import'))
+      found.push(atRule);
+  });
+  return found;
+}
+
+/**
+ * Tells whether a file loads a Sass file with `@import`. See {@link sassImports}.
  *
  * @param root - The root of the tree
  * @returns `true` for an `@import` of a Sass file
@@ -210,13 +233,7 @@ export function isGlobalFunction(name: string, modules: LoadedModules): boolean 
  * ```
  */
 export function hasSassImport(root: Root): boolean {
-  let found = false;
-  root.walkAtRules('import', (atRule) => {
-    const { imports } = atRule as AtRule & { imports?: { nodes: { sassType: string }[] } };
-    if (!imports || imports.nodes.some(({ sassType }) => sassType === 'dynamic-import'))
-      found = true;
-  });
-  return found;
+  return sassImports(root).length > 0;
 }
 
 /**

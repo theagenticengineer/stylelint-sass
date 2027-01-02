@@ -85,18 +85,21 @@
       "scss_on_sass": "reports"
     },
     "at-function-named-arguments": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require named parameters in SCSS function call rule.",
-      "reason": "recommended reports nothing on a positional call of a user function.",
-      "issue": 173,
+      "by": "sass/at-function-named-arguments",
+      "reason": "Reads the parameters of the functions that the file defines and of the functions of Sass, in every value. It is silent where the file does not show the parameters. Report-only.",
       "proof": [
         {
           "file": "at-function-named-arguments.sass",
-          "lines": []
+          "lines": [4]
         }
       ],
       "scss_on_sass": "crashes",
-      "rank": 37
+      "rank": 37,
+      "options": {
+        "sass/at-function-named-arguments": ["always"]
+      }
     },
     "at-function-parentheses-space-before": {
       "state": "missing",
@@ -213,18 +216,21 @@
       "rank": 25
     },
     "at-mixin-named-arguments": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require named parameters in at-mixin call rule.",
-      "reason": "recommended reports nothing on a positional @include argument.",
-      "issue": 173,
+      "by": "sass/at-mixin-named-arguments",
+      "reason": "Reads the parameters of the mixins that the file defines and of the mixins of Sass. It is silent where the file does not show the parameters. Report-only.",
       "proof": [
         {
           "file": "at-mixin-named-arguments.sass",
-          "lines": []
+          "lines": [4]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 36
+      "rank": 36,
+      "options": {
+        "sass/at-mixin-named-arguments": ["always"]
+      }
     },
     "at-mixin-no-risky-nesting-selector": {
       "state": "covered",

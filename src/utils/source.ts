@@ -265,11 +265,11 @@ function withoutComments(
       quote = char;
     } else if (!whole && char === '{' && depth === 0) {
       return line;
-    } else if (char === '(' || char === '[') {
+    } else if (char === '(' || (char === '[' && rawUrlDepth === -1)) {
       depth++;
       RAW_URL.lastIndex = Math.max(0, i - 3);
       if (char === '(' && rawUrlDepth === -1 && RAW_URL.test(text)) rawUrlDepth = depth;
-    } else if (char === ')' || char === ']') {
+    } else if (char === ')' || (char === ']' && rawUrlDepth === -1)) {
       if (rawUrlDepth === depth) rawUrlDepth = -1;
       depth = Math.max(0, depth - 1);
     } else if (!isRaw && rawUrlDepth === -1 && char === '/' && text[i + 1] === '/') {

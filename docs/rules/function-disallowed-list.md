@@ -34,7 +34,8 @@ A name, a pattern, or a list of them:
 
 Sass reads `old_rem` and `old-rem` as one name, and so does an entry with a name. A pattern reads the
 name as the file writes it, and also with `-` for each `_`: `"/^my-/"` finds `my_gap()`, and
-`"/^my_/"` misses `my-gap()`.
+`"/^my_/"` misses `my-gap()`. A pattern also reads the name with its Sass module: `"/^math\\./"` finds
+`m.random()` after `@use "sass:math" as m`.
 
 ## How to repair a report
 
