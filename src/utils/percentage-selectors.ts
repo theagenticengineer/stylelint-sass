@@ -226,8 +226,14 @@ function restoreSelectors(root: Root, masks: Masks, placeholder: string): Set<nu
  *
  * @param root - The tree of the masked text
  * @param css - The source text
+ *
+ * @example
+ * ```ts
+ * restoreInput(root, css);
+ * root.source!.input.css === css; // true, for a text with no mark
+ * ```
  */
-function restoreInput(root: Root, css: string): void {
+export function restoreInput(root: Root, css: string): void {
   const input = root.source!.input as Input & { document?: string };
   const text = css.replace(/^\uFEFF/, '');
   if (input.document === input.css) input.document = text;

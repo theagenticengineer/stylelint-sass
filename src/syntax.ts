@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { sass } from 'sass-parser';
 import { insertDisableComments, showDisableComments } from './utils/disable-comments.js';
 import { parseWithPercentages } from './utils/percentage-selectors.js';
+import { parseWithLineBreaks } from './utils/selector-line-breaks.js';
 import { parseWithoutMark } from './utils/source.js';
 import { toCssSyntaxError } from './utils/syntax-error.js';
 
@@ -128,6 +129,7 @@ const stringify: typeof sass.stringify = (node, builder) => {
  * A Sass syntax error becomes a `CssSyntaxError`, which Stylelint reports as a problem in that
  * file instead of aborting the run.
  * A percentage selector, such as `50%` in `@keyframes`, parses although sass-parser rejects it.
+ * A selector with a line break inside its parentheses parses too, as in Dart Sass.
  * A disable comment after code, such as `stylelint-disable-line`, reaches Stylelint, although the
  * tree has no node for it.
  * In a `.sass` file with a byte order mark, each report has the place that an editor shows.
@@ -150,7 +152,9 @@ const syntax: { parse: typeof sass.parse; stringify: typeof sass.stringify } = {
   parse: (css, opts) => {
     try {
       const parse = (source: string) =>
-        parseWithPercentages(source, (text) => sass.parse(text, opts));
+        parseWithLineBreaks(source, (lines) =>
+          parseWithPercentages(lines, (text) => sass.parse(text, opts)),
+        );
       // postcss-html names the whole file for a `<style>` block, and counts from its start. PostCSS
       // reads this text for the place of a word, and sass-parser leaves it out.
       const { document } = (opts ?? {}) as { document?: string };
