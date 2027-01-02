@@ -247,7 +247,8 @@ export default {
 };
 ```
 
-- postcss-html 2 needs Node.js 22.12 or later. On Node.js 20, install `postcss-html@1`.
+- postcss-html 2 needs Node.js 22.12 or later. On Node.js 20, install `postcss-html@1`. Use version
+  1.8 or later: with an older one, many reports name a wrong place.
 - The override reaches each `<style>` block of the file. A CSS or SCSS block also loses the core rules
   that `recommended` turns off.
 - The `null` lines in `rules` of your `.sass` override belong in this override too.
@@ -499,12 +500,12 @@ text:
     run stops and prints no report. Keep `.sass` files out of a `--fix` run:
     `stylelint --fix "src/**/*.css"`, then `stylelint "src/**/*.sass"`.
   - A file with a `<style lang="sass">` block stops a `--fix` run in the same way.
-- `<style lang="sass">` needs one copy of PostCSS for Stylelint and postcss-html. With two copies, the
-  run stops with `Cannot read properties of undefined`.
-  - `npm ls postcss`, `pnpm why postcss` or `yarn why postcss` shows the copy of each package.
-    sass-parser can have a copy of its own.
-  - The install line of [Vue and HTML files](#vue-and-html-files) gives one copy. With Yarn 1 and an
-    older lock file, run `yarn upgrade stylelint postcss postcss-html` too.
+- With two copies of PostCSS, one for Stylelint and one for postcss-html, a file with no
+  `<style lang="sass">` block can get a false report of `nesting-selector-no-missing-scoping-root` and
+  `no-invalid-position-declaration`. It stops after the first Sass block that the run reads.
+  - In a workspace with two copies of Stylelint, the false report can stay after that block too.
+  - `npm ls postcss`, `pnpm why postcss` or `yarn why postcss` shows the copies.
+  - The install line of [Vue and HTML files](#vue-and-html-files) gives one copy.
 - A `<style lang="sass">` block that is indented as a whole gives a syntax error, as in Dart Sass.
   Prettier writes this form with `vueIndentScriptAndStyle: true`.
 - An editor gets each report on `.sass`, and no edit for it. The Stylelint extension of VS Code asks
