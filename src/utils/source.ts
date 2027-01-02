@@ -5,15 +5,24 @@
  * stays inside the value, spacing disappears, and a trailing `//` comment has no node. These
  * helpers read the text of a node as the author wrote it.
  */
-import type { AtRule, Declaration, Node, Rule } from 'postcss';
+import type { AtRule, Declaration, Node, Root, Rule } from 'postcss';
 import { interpolationEnd } from './interpolation.js';
+
+/**
+ * Finds how far the offsets of a node stand from the text of its file. In a file with a byte order
+ * mark, the text has no mark, sass-parser counts it, and PostCSS and postcss-scss leave it out.
+ *
+ * @param node - A node of a stylesheet
+ * @returns 1 for a node of sass-parser in a file with the mark, and 0 for any other node
+ */
+function markShift(node: Node): number {
+  return node.source?.input.hasBOM && 'sassType' in node ? 1 : 0;
+}
 
 /**
  * Returns the source text of a node, from its first to its last character.
  *
  * The text of a declaration includes its trailing comment and the children of a nested property.
- * In a file with a byte order mark, sass-parser counts the mark in its offsets, and PostCSS
- * takes the mark out of the text, so each offset moves back by one.
  *
  * @param node - A node of the sass-parser tree
  * @returns The text, or an empty string when the node has no source
@@ -26,7 +35,7 @@ import { interpolationEnd } from './interpolation.js';
 export function nodeText(node: Node): string {
   const { source } = node;
   if (!source?.start || !source.end) return '';
-  const shift = source.input.hasBOM ? 1 : 0;
+  const shift = markShift(node);
   return source.input.css.slice(source.start.offset - shift, source.end.offset - shift);
 }
 
@@ -64,7 +73,7 @@ export function rangeInNode(
   const text = nodeText(node);
   if (!begin || !text) return { index, endIndex };
   // sass-parser counts the mark as a column of the first line.
-  const shift = node.source?.input.hasBOM && begin.line === 1 ? 1 : 0;
+  const shift = begin.line === 1 ? markShift(node) : 0;
   let line = begin.line;
   let column = begin.column - shift;
   let start = { line, column };
@@ -310,13 +319,48 @@ export function headerText(atRule: AtRule, from = 0): string {
 }
 
 /**
- * Returns the selector of a rule as the author wrote it, on every line of a selector list.
+ * Finds the brace that opens the block of a rule, in a `.css` or `.scss` file.
+ *
+ * @param text - The text of a rule up to its first statement, with comments as spaces
+ * @returns The index of the brace, or `-1` in the indented syntax, which has none
+ */
+function blockStart(text: string): number {
+  let quote = '';
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]!;
+    if (char === '\\') i++;
+    else if (text.startsWith('#{', i)) i = interpolationEnd(text, i) - 1;
+    else if (quote) quote = char === quote ? '' : quote;
+    else if (char === '"' || char === "'") quote = char;
+    else if (char === '{') return i;
+  }
+  return -1;
+}
+
+/**
+ * Tells whether a stylesheet is plain CSS, which Sass does not read: a `.css` file.
+ *
+ * @param root - The root of a stylesheet
+ * @returns `true` for CSS, `false` for Sass and for a file with no name
+ *
+ * @example
+ * ```ts
+ * isPlainCss(root); // true for 'main.css', false for 'main.sass'
+ * ```
+ */
+export function isPlainCss(root: Root): boolean {
+  return /\.css$/i.test(root.source?.input.file ?? '');
+}
+
+/**
+ * Returns the selector of a rule as the author wrote it, on every line of a selector list. In a
+ * `.css` or `.scss` file, a line break is white space, and the selector ends at its block.
  *
  * sass-parser normalises `selector`: `.a   >   .b ,.c` gives `.a > .b, .c`, and a comment
  * goes. In the returned text, each comment is a run of spaces of the same length, so an index
  * in the text is an index in the source of the rule.
  *
- * @param rule - A rule of the sass-parser tree
+ * @param rule - A rule, or the `@at-root .a` of postcss-scss, whose text starts with its name
  * @returns The selector text, or an empty string when the node has no source
  *
  * @example
@@ -326,6 +370,13 @@ export function headerText(atRule: AtRule, from = 0): string {
  * selectorText(rule); // '.a,\n.b'
  * ```
  */
-export function selectorText(rule: Rule): string {
-  return withoutComments(nodeText(rule), 0, { list: true }).trimEnd();
+export function selectorText(rule: Rule | AtRule): string {
+  const text = nodeText(rule);
+  if (!text) return '';
+  const first = rule.nodes?.[0]?.source?.start;
+  const head = first ? text.slice(0, first.offset - rule.source!.start!.offset) : text;
+  const code = withoutComments(head, 0, { whole: true });
+  const end = blockStart(code);
+  if (end !== -1) return code.slice(0, end).trimEnd();
+  return withoutComments(text, 0, { list: true }).trimEnd();
 }

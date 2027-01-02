@@ -1623,6 +1623,22 @@
           "reported": ["1:sass/selector-no-adjacent-compounds"]
         }
       ]
+    },
+    {
+      "name": "sass/selector-no-bogus-combinators",
+      "purpose": "Disallow a combinator with no selector on one of its sides.",
+      "state": "covered",
+      "by": "sass/selector-no-bogus-combinators",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-selector-no-bogus-combinators.sass",
+          "reported": [
+            "1:sass/selector-no-bogus-combinators",
+            "7:sass/selector-no-bogus-combinators"
+          ]
+        }
+      ]
     }
   ],
   "core_rules_added_since_17_8": [

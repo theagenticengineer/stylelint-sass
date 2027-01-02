@@ -1439,6 +1439,15 @@
           "lines": [1]
         }
       ]
+    },
+    "sass/selector-no-bogus-combinators": {
+      "purpose": "Disallow a combinator with no selector on one of its sides.",
+      "proof": [
+        {
+          "file": "u-selector-no-bogus-combinators.sass",
+          "lines": [1, 7]
+        }
+      ]
     }
   }
 }

@@ -180,6 +180,7 @@ npx stylelint "src/**/*.sass"
 | [`sass/dollar-variable-no-duplicate-flags`](docs/rules/dollar-variable-no-duplicate-flags.md)                                     | `true`       | Modern Sass    |
 | [`sass/load-no-private-configuration`](docs/rules/load-no-private-configuration.md)                                               | `true`       | Module System  |
 | [`sass/function-call-no-string-name`](docs/rules/function-call-no-string-name.md)                                                 | `true`       | Modern Sass    |
+| [`sass/selector-no-bogus-combinators`](docs/rules/selector-no-bogus-combinators.md)                                               | `true`       | Modern Sass    |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -267,6 +268,9 @@ text:
 - `selector-no-unmatchable` reads `&` as CSS nesting does, as `:is()` of the parent. Sass joins
   `&` as text, so `&:hover` under `&::before` compiles to the matchable `.a::before:hover`, which
   the rule reports. `recommended` leaves it off.
+- `at-rule-no-vendor-prefix` reports `@-moz-document`, which browsers read only in their own style
+  sheets. Dart Sass 2 writes the at-rule to the CSS with no warning, and the core rule also reports
+  `@-moz-document url-prefix()`, a common way to reach Firefox alone. `recommended` leaves it off.
 - sass-parser leaves `@charset` out of the AST, because Sass writes the charset itself, so
   `at-charset-rule-no-invalid` never reports in `.sass`.
 - `relative-selector-nesting-notation` with `"implicit"` reports the same selectors as

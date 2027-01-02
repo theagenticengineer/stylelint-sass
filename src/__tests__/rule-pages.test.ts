@@ -159,6 +159,8 @@ const FAULTS: Record<string, RegExp> = {
   'sass/operator-no-newline-before': /^This operation (?:is|could either be) parsed as/,
   'sass/operator-no-unspaced': /^This operation (?:is|could either be) parsed as|^Using \/ for/,
   'sass/selector-no-adjacent-compounds': /^Adjacent compound selectors/,
+  'sass/selector-no-bogus-combinators':
+    /is(?: only)? (?:invalid CSS|valid for nesting)|^The selector ".*" is invalid|^expected selector/,
   'sass/selector-no-invalid': /^Expected a number/,
 };
 

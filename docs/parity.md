@@ -152,6 +152,7 @@ Stylelint 17.8 is the oldest supported release. "Tier" tells where a `core` rule
 - `sass/no-slash-division`: Disallow a slash that Dart Sass 1 divides, and that Dart Sass 2 writes to the CSS.
 - `sass/no-warn`: Disallow @warn.
 - `sass/selector-no-adjacent-compounds`: Disallow compound selectors written without whitespace.
+- `sass/selector-no-bogus-combinators`: Disallow a combinator with no selector on one of its sides.
 
 ## How to change an answer
 
