@@ -110,6 +110,26 @@ export function loadedModules(root: Root): LoadedModules {
 }
 
 /**
+ * Finds the `sass:` module that gives a function to a file with `as *`.
+ *
+ * @param name - The name of the function, with hyphens
+ * @param modules - The modules of the file
+ * @returns The name of the module, such as `color`, or `undefined` when no module has the function
+ *
+ * @example
+ * ```ts
+ * // @use "sass:color" as *
+ * builtInModuleOf('red', modules); // 'color'
+ * ```
+ */
+export function builtInModuleOf(name: string, modules: LoadedModules): string | undefined {
+  return modules.unnamespaced
+    .filter((url) => url.startsWith('sass:'))
+    .map((url) => url.slice(5))
+    .find((module) => MODULE_FUNCTIONS.get(module)?.has(name));
+}
+
+/**
  * Tells whether a call in a text names a Sass function. The answer is `true` for:
  *
  * - a call with the namespace of a loaded module: `config.gap()`;
@@ -138,9 +158,7 @@ export function isSassFunction(name: string, modules: LoadedModules): boolean {
   }
   if (GLOBAL_FUNCTIONS.has(written)) return true;
   if (ALSO_CSS.has(written)) return false;
-  return modules.unnamespaced.some(
-    (url) => url.startsWith('sass:') && MODULE_FUNCTIONS.get(url.slice(5))?.has(written),
-  );
+  return builtInModuleOf(written, modules) !== undefined;
 }
 
 /** The global Sass functions whose name CSS has too. */
@@ -171,9 +189,7 @@ export function isGlobalFunction(name: string, modules: LoadedModules): boolean 
   return (
     GLOBAL_FUNCTIONS.has(written) ||
     GLOBAL_AND_CSS.has(written) ||
-    modules.unnamespaced.some(
-      (url) => url.startsWith('sass:') && MODULE_FUNCTIONS.get(url.slice(5))?.has(written),
-    )
+    builtInModuleOf(written, modules) !== undefined
   );
 }
 

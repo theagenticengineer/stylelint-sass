@@ -3,18 +3,21 @@
  */
 import type { Node, Root } from 'postcss';
 import type { AnyExpression, FunctionExpression } from 'sass-parser';
+import { callReader } from './calls.js';
 import { isVariable, walkExpressions } from './expressions.js';
-import { loadedModules } from './modules.js';
 import { assignmentsOf } from './variable-values.js';
 
-/** The two functions, and the form of the string that each one returns. */
-const RESULT = { quote: 'quoted', unquote: 'unquoted' } as const;
-
 /** The name of one of the two functions. */
-type QuoteFunction = keyof typeof RESULT;
+type QuoteFunction = 'quote' | 'unquote';
 
 /** A string with quotes or a string without quotes. */
-type StringForm = (typeof RESULT)[QuoteFunction];
+type StringForm = 'quoted' | 'unquoted';
+
+/** The form of the string that each function returns. */
+const RESULT: ReadonlyMap<string, StringForm> = new Map([
+  ['quote', 'quoted'],
+  ['unquote', 'unquoted'],
+]);
 
 /** A call whose argument already has the form that the function returns. */
 export interface RedundantCall {
@@ -51,27 +54,7 @@ export function walkRedundantCalls(
   wanted: QuoteFunction,
   callback: (call: RedundantCall) => void,
 ): void {
-  const { namespaces } = loadedModules(root);
-  const ownFunctions = new Set<string>();
-  root.walkAtRules('function', ({ params }) => {
-    ownFunctions.add(/^[^\s(]+/.exec(params)?.[0] ?? '');
-  });
-
-  /**
-   * Finds which of the two functions a call runs.
-   *
-   * @param expression - An expression of the file
-   * @returns The function, or `undefined` for every other expression
-   */
-  const calledFunction = (expression: AnyExpression): QuoteFunction | undefined => {
-    if (expression.sassType !== 'function-call') return undefined;
-    const { name, namespace } = expression as FunctionExpression;
-    if (name !== 'quote' && name !== 'unquote') return undefined;
-    const runsSass = namespace
-      ? namespaces.get(namespace) === 'sass:string'
-      : !ownFunctions.has(name);
-    return runsSass ? name : undefined;
-  };
+  const readCall = callReader(root);
 
   /**
    * Tells which form the string of an expression has.
@@ -95,16 +78,15 @@ export function walkRedundantCalls(
       );
       return forms.every((form) => form === forms[0]) ? forms[0] : undefined;
     }
-    const called = calledFunction(expression);
-    return called && RESULT[called];
+    return RESULT.get(readCall(expression)?.name ?? '');
   };
 
   root.walk((node) => {
     walkExpressions(node, (expression) => {
-      if (calledFunction(expression) !== wanted) return;
+      if (readCall(expression)?.name !== wanted) return;
       const { name, namespace, arguments: list } = expression as FunctionExpression;
       const argument = list.nodes[0]?.value;
-      if (!argument || formOf(argument, node) !== RESULT[wanted]) return;
+      if (!argument || formOf(argument, node) !== RESULT.get(wanted)) return;
       callback({
         node,
         name: namespace ? `${namespace}.${name}` : name,

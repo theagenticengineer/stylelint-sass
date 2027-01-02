@@ -51,6 +51,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `sass/function-unquote-no-unquoted-strings-inside` reports `unquote()` around a string without
   quotes. Sass returns both strings as they are. Both read `string.quote()`, an alias, and a
   variable of the file. `recommended` turns both on ([#204]).
+- `sass/function-color-channel` reports the functions of `sass:color` that read one channel, such as
+  `color.red()`, `color.hue()` and `color.alpha()`. Dart Sass 2 stops at them with an error, and
+  warns on `color.alpha()` and `color.opacity()`. The message names the call of `color.channel()`
+  that replaces each one. `recommended` turns it on ([#161]).
 
 ### Changed
 
@@ -93,6 +97,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gives no report now ([#184]).
 - The four pattern rules refuse an invalid regular expression and the empty patterns `"/"` and
   `"//"`, which turned a rule off with no message ([#184]).
+- `sass/no-global-function-names` names replacements that Dart Sass 2 runs with no warning:
+  - `red()`, `green()`, `blue()`, `hue()`, `saturation()` and `lightness()` give way to
+    `color.channel()`, with the channel and the color space.
+  - `darken()`, `lighten()`, `desaturate()`, `opacify()`, `fade-in()`, `transparentize()` and
+    `fade-out()` give way to `color.scale()` or `color.adjust()`.
+  - `feature-exists()` has no replacement, and `meta.feature-exists()` gets a report too ([#161]).
+- `sass/no-global-function-names` reports more calls: `keywords()`, `get-mixin()`, `get-module()`,
+  `load()`, `module-functions()`, `module-mixins()`, `module-variables()`, a name with `_` such as
+  `map_get()`, and `saturate()`, `invert()`, `grayscale()`, `alpha()` and `opacity()` on a color.
+  The CSS functions of the same names stay accepted. It also reads `#{}` in a selector and in a
+  property name. The report names the function, so in a value on several lines it moves to the line
+  of the call ([#161]).
 
 ### Fixed
 
@@ -101,6 +117,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/dimension-no-non-numeric-values` accepts a string in quotes, `"#{$n}px"`, a longer name,
   `slide-#{$n}s`, the text of `url()`, the value of a custom property, and a sum of texts such as
   `"fade-" + "in"` ([#200]).
+- `sass/no-global-function-names` accepts a function of the file with the name of a global one, a
+  function that `@use "sass:math" as *` loads, and a name in a string, a comment or the text of a
+  custom property ([#161]).
 - `sass/at-if-no-null` accepts a name such as `null-x` and a string such as `"== null"` ([#200]).
 - `sass/selector-no-redundant-nesting-selector` accepts `&` beside a second `&`, such as
   `& .b:not(&--c)`, and `&` in `@at-root`. Sass needs both ([#200]).
@@ -325,6 +344,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#139]: https://github.com/theagenticengineer/stylelint-sass/issues/139
 [#146]: https://github.com/theagenticengineer/stylelint-sass/issues/146
 [#158]: https://github.com/theagenticengineer/stylelint-sass/issues/158
+[#161]: https://github.com/theagenticengineer/stylelint-sass/issues/161
 [#166]: https://github.com/theagenticengineer/stylelint-sass/issues/166
 [#175]: https://github.com/theagenticengineer/stylelint-sass/issues/175
 [#179]: https://github.com/theagenticengineer/stylelint-sass/issues/179

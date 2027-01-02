@@ -13,6 +13,7 @@
  */
 import type { ChildNode, Declaration, Result, Root } from 'postcss';
 import stylelint from 'stylelint';
+import { ownFunctions } from '../../utils/calls.js';
 import { RECENT_CSS_FUNCTIONS } from '../../utils/css-functions.js';
 import { runCoreRule } from '../../utils/css-view.js';
 import { walkExpressions } from '../../utils/expressions.js';
@@ -183,11 +184,7 @@ const ruleFunction: stylelint.Rule = (primary, secondaryOptions) => {
     const modules = loadedModules(root);
     if (hasForeignMembers(root, modules)) return;
 
-    const functions = new Set<string>();
-    root.walkAtRules('function', ({ params }) => {
-      // sass-parser writes the name with `-` for each `_`.
-      functions.add(/^[^\s(]+/.exec(params)?.[0] ?? '');
-    });
+    const functions = ownFunctions(root);
     const { ignoreFunctions } = (secondaryOptions ?? {}) as { ignoreFunctions?: unknown };
 
     const calls = callsOf(root).filter(({ name }) => {

@@ -46,6 +46,7 @@ import operatorNoNewlineAfter from './rules/operator-no-newline-after/index.js';
 import operatorNoNewlineBefore from './rules/operator-no-newline-before/index.js';
 import functionQuoteNoQuotedStringsInside from './rules/function-quote-no-quoted-strings-inside/index.js';
 import functionUnquoteNoUnquotedStringsInside from './rules/function-unquote-no-unquoted-strings-inside/index.js';
+import functionColorChannel from './rules/function-color-channel/index.js';
 
 const rules: stylelint.Plugin[] = [
   noDebug,
@@ -88,6 +89,7 @@ const rules: stylelint.Plugin[] = [
   operatorNoNewlineBefore,
   functionQuoteNoQuotedStringsInside,
   functionUnquoteNoUnquotedStringsInside,
+  functionColorChannel,
 ];
 
 export default rules;

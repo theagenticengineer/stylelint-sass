@@ -1,9 +1,8 @@
 /**
  * Rule: `sass/no-global-function-names`
  *
- * Disallow use of global Sass function names that have been moved to
- * built-in modules. Since Dart Sass 1.80, `@import` is deprecated and
- * functions should be accessed via `@use "sass:*"` namespaced modules.
+ * Disallow the global Sass functions. Each one lives in a `sass:` module that a file loads with
+ * `@use`, and Dart Sass deprecates the global name.
  *
  * @example
  * ```sass
@@ -21,7 +20,14 @@
  *   background: color.adjust($primary, $lightness: -10%)
  * ```
  */
+import type { Node } from 'postcss';
+import type { AnyExpression } from 'sass-parser';
 import stylelint from 'stylelint';
+import { callReader, type FunctionCall } from '../../utils/calls.js';
+import { CHANNEL_CALLS } from '../../utils/color-channels.js';
+import { isVariable, walkExpressions } from '../../utils/expressions.js';
+import { rangeInNode } from '../../utils/source.js';
+import { assignmentsOf } from '../../utils/variable-values.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -34,210 +40,209 @@ const meta = {
 };
 
 /**
- * Entry in the deprecated function lookup table.
- *
- * @example
- * ```ts
- * { module: 'color', replacement: 'color.adjust' }
- * ```
+ * The replacements of each global function, the preferred one first. Dart Sass 2 runs each of them
+ * with no warning. `min()`, `max()`, `round()` and `abs()` stay out, because CSS has them. Sass
+ * runs its own function for some arguments, such as `round(7px)`, and warns there (#162).
  */
-interface DeprecatedFunction {
-  /** The `sass:*` module the function belongs to. */
-  module: string;
-  /** The recommended namespaced replacement (e.g. `color.adjust`). */
-  replacement: string;
-}
-
-/**
- * Comprehensive map of deprecated global Sass function names to their
- * namespaced replacements. Covers functions from sass:color, sass:list,
- * sass:map, sass:math, sass:meta, sass:selector, and sass:string
- * built-in modules.
- *
- * Functions that conflict with native CSS functions are intentionally
- * excluded to prevent false positives (e.g. `min`, `max`, `round`,
- * `abs`, `invert`, `grayscale`, `saturate`, `alpha`, `opacity`).
- * See: https://github.com/stylelint-scss/stylelint-scss/issues/486
- */
-const DEPRECATED_FUNCTIONS: ReadonlyMap<string, DeprecatedFunction> = new Map([
+const REPLACEMENTS: ReadonlyMap<string, readonly string[]> = new Map([
+  // `whiteness()` and `blackness()` have no global form.
+  ...['red', 'green', 'blue', 'hue', 'saturation', 'lightness', 'alpha', 'opacity'].map(
+    (name): [string, string[]] => [name, [CHANNEL_CALLS.get(name)!]],
+  ),
   // sass:color
-  // Excluded: alpha, grayscale, invert, opacity, saturate (CSS-native)
-  ['adjust-color', { module: 'color', replacement: 'color.adjust' }],
-  ['adjust-hue', { module: 'color', replacement: 'color.adjust' }],
-  ['blue', { module: 'color', replacement: 'color.blue' }],
-  ['change-color', { module: 'color', replacement: 'color.change' }],
-  ['complement', { module: 'color', replacement: 'color.complement' }],
-  ['darken', { module: 'color', replacement: 'color.adjust' }],
-  ['desaturate', { module: 'color', replacement: 'color.adjust' }],
-  ['green', { module: 'color', replacement: 'color.green' }],
-  ['hue', { module: 'color', replacement: 'color.hue' }],
-  ['ie-hex-str', { module: 'color', replacement: 'color.ie-hex-str' }],
-  ['lighten', { module: 'color', replacement: 'color.adjust' }],
-  ['lightness', { module: 'color', replacement: 'color.lightness' }],
-  ['mix', { module: 'color', replacement: 'color.mix' }],
-  ['opacify', { module: 'color', replacement: 'color.adjust' }],
-  ['red', { module: 'color', replacement: 'color.red' }],
-  ['saturation', { module: 'color', replacement: 'color.saturation' }],
-  ['scale-color', { module: 'color', replacement: 'color.scale' }],
-  ['transparentize', { module: 'color', replacement: 'color.adjust' }],
-  ['fade-in', { module: 'color', replacement: 'color.adjust' }],
-  ['fade-out', { module: 'color', replacement: 'color.adjust' }],
-
+  ['adjust-color', ['color.adjust']],
+  ['adjust-hue', ['color.adjust']],
+  ['change-color', ['color.change']],
+  ['complement', ['color.complement']],
+  ['darken', ['color.scale', 'color.adjust']],
+  ['desaturate', ['color.scale', 'color.adjust']],
+  ['fade-in', ['color.scale', 'color.adjust']],
+  ['fade-out', ['color.scale', 'color.adjust']],
+  ['grayscale', ['color.grayscale']],
+  ['ie-hex-str', ['color.ie-hex-str']],
+  ['invert', ['color.invert']],
+  ['lighten', ['color.scale', 'color.adjust']],
+  ['mix', ['color.mix']],
+  ['opacify', ['color.scale', 'color.adjust']],
+  ['saturate', ['color.scale', 'color.adjust']],
+  ['scale-color', ['color.scale']],
+  ['transparentize', ['color.scale', 'color.adjust']],
   // sass:list
-  ['append', { module: 'list', replacement: 'list.append' }],
-  ['index', { module: 'list', replacement: 'list.index' }],
-  ['is-bracketed', { module: 'list', replacement: 'list.is-bracketed' }],
-  ['join', { module: 'list', replacement: 'list.join' }],
-  ['length', { module: 'list', replacement: 'list.length' }],
-  ['list-separator', { module: 'list', replacement: 'list.separator' }],
-  ['nth', { module: 'list', replacement: 'list.nth' }],
-  ['set-nth', { module: 'list', replacement: 'list.set-nth' }],
-  ['zip', { module: 'list', replacement: 'list.zip' }],
-
+  ['append', ['list.append']],
+  ['index', ['list.index']],
+  ['is-bracketed', ['list.is-bracketed']],
+  ['join', ['list.join']],
+  ['length', ['list.length']],
+  ['list-separator', ['list.separator']],
+  ['nth', ['list.nth']],
+  ['set-nth', ['list.set-nth']],
+  ['zip', ['list.zip']],
   // sass:map
-  ['map-get', { module: 'map', replacement: 'map.get' }],
-  ['map-has-key', { module: 'map', replacement: 'map.has-key' }],
-  ['map-keys', { module: 'map', replacement: 'map.keys' }],
-  ['map-merge', { module: 'map', replacement: 'map.merge' }],
-  ['map-remove', { module: 'map', replacement: 'map.remove' }],
-  ['map-values', { module: 'map', replacement: 'map.values' }],
-
+  ['map-get', ['map.get']],
+  ['map-has-key', ['map.has-key']],
+  ['map-keys', ['map.keys']],
+  ['map-merge', ['map.merge']],
+  ['map-remove', ['map.remove']],
+  ['map-values', ['map.values']],
   // sass:math
-  // Excluded: abs, max, min, round (CSS Values Level 4 native)
-  ['ceil', { module: 'math', replacement: 'math.ceil' }],
-  ['comparable', { module: 'math', replacement: 'math.compatible' }],
-  ['floor', { module: 'math', replacement: 'math.floor' }],
-  ['percentage', { module: 'math', replacement: 'math.percentage' }],
-  ['random', { module: 'math', replacement: 'math.random' }],
-  ['unit', { module: 'math', replacement: 'math.unit' }],
-  ['unitless', { module: 'math', replacement: 'math.is-unitless' }],
-
+  ['ceil', ['math.ceil']],
+  ['comparable', ['math.compatible']],
+  ['floor', ['math.floor']],
+  ['percentage', ['math.percentage']],
+  ['random', ['math.random']],
+  ['unit', ['math.unit']],
+  ['unitless', ['math.is-unitless']],
   // sass:meta
-  ['call', { module: 'meta', replacement: 'meta.call' }],
-  ['content-exists', { module: 'meta', replacement: 'meta.content-exists' }],
-  ['feature-exists', { module: 'meta', replacement: 'meta.feature-exists' }],
-  ['function-exists', { module: 'meta', replacement: 'meta.function-exists' }],
-  ['get-function', { module: 'meta', replacement: 'meta.get-function' }],
-  ['global-variable-exists', { module: 'meta', replacement: 'meta.global-variable-exists' }],
-  ['inspect', { module: 'meta', replacement: 'meta.inspect' }],
-  ['mixin-exists', { module: 'meta', replacement: 'meta.mixin-exists' }],
-  ['type-of', { module: 'meta', replacement: 'meta.type-of' }],
-  ['variable-exists', { module: 'meta', replacement: 'meta.variable-exists' }],
-
+  ['call', ['meta.call']],
+  ['content-exists', ['meta.content-exists']],
+  ['function-exists', ['meta.function-exists']],
+  ['get-function', ['meta.get-function']],
+  ['get-mixin', ['meta.get-mixin']],
+  ['get-module', ['meta.get-module']],
+  ['global-variable-exists', ['meta.global-variable-exists']],
+  ['inspect', ['meta.inspect']],
+  ['keywords', ['meta.keywords']],
+  ['load', ['meta.load']],
+  ['mixin-exists', ['meta.mixin-exists']],
+  ['module-functions', ['meta.module-functions']],
+  ['module-mixins', ['meta.module-mixins']],
+  ['module-variables', ['meta.module-variables']],
+  ['type-of', ['meta.type-of']],
+  ['variable-exists', ['meta.variable-exists']],
   // sass:selector
-  ['is-superselector', { module: 'selector', replacement: 'selector.is-superselector' }],
-  ['selector-append', { module: 'selector', replacement: 'selector.append' }],
-  ['selector-extend', { module: 'selector', replacement: 'selector.extend' }],
-  ['selector-nest', { module: 'selector', replacement: 'selector.nest' }],
-  ['selector-parse', { module: 'selector', replacement: 'selector.parse' }],
-  ['selector-replace', { module: 'selector', replacement: 'selector.replace' }],
-  ['selector-unify', { module: 'selector', replacement: 'selector.unify' }],
-  ['simple-selectors', { module: 'selector', replacement: 'selector.simple-selectors' }],
-
+  ['is-superselector', ['selector.is-superselector']],
+  ['selector-append', ['selector.append']],
+  ['selector-extend', ['selector.extend']],
+  ['selector-nest', ['selector.nest']],
+  ['selector-parse', ['selector.parse']],
+  ['selector-replace', ['selector.replace']],
+  ['selector-unify', ['selector.unify']],
+  ['simple-selectors', ['selector.simple-selectors']],
   // sass:string
-  ['quote', { module: 'string', replacement: 'string.quote' }],
-  ['str-index', { module: 'string', replacement: 'string.index' }],
-  ['str-insert', { module: 'string', replacement: 'string.insert' }],
-  ['str-length', { module: 'string', replacement: 'string.length' }],
-  ['str-slice', { module: 'string', replacement: 'string.slice' }],
-  ['to-lower-case', { module: 'string', replacement: 'string.to-lower-case' }],
-  ['to-upper-case', { module: 'string', replacement: 'string.to-upper-case' }],
-  ['unique-id', { module: 'string', replacement: 'string.unique-id' }],
-  ['unquote', { module: 'string', replacement: 'string.unquote' }],
+  ['quote', ['string.quote']],
+  ['str-index', ['string.index']],
+  ['str-insert', ['string.insert']],
+  ['str-length', ['string.length']],
+  ['str-slice', ['string.slice']],
+  ['to-lower-case', ['string.to-lower-case']],
+  ['to-upper-case', ['string.to-upper-case']],
+  ['unique-id', ['string.unique-id']],
+  ['unquote', ['string.unquote']],
 ]);
 
-/**
- * Build a single regex that matches any deprecated global function call.
- * Uses a negative lookbehind to avoid matching namespaced calls (e.g.
- * `color.adjust(`) and a word boundary / hyphen-aware pattern so that
- * partial names don't match.
- *
- * @returns A global RegExp that captures the deprecated function name
- */
-function buildFunctionCallRegex(): RegExp {
-  const names = [...DEPRECATED_FUNCTIONS.keys()].map(escapeRegExp);
-  // Sort longest-first so `adjust-color` matches before `adjust`
-  names.sort((a, b) => b.length - a.length);
-  // Negative lookbehind: not preceded by `.` or `$` or word char
-  // Lookahead: followed by `(`
-  return new RegExp(`(?<![.$\\w-])(?:${names.join('|')})(?=\\()`, 'g');
-}
-
-/**
- * Escape special regex characters in a string.
- *
- * @param s - The string to escape
- * @returns The escaped string safe for use in a RegExp
- */
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/** Pre-compiled regex for matching deprecated function calls in values. */
-const FUNCTION_CALL_RE = buildFunctionCallRegex();
+/** The function that Dart Sass 2 removed in each form, and that has no replacement. */
+const REMOVED = 'feature-exists';
 
 /**
  * Diagnostic messages produced by this rule.
- *
- * @param name - The deprecated global function name
- * @param replacement - The recommended namespaced replacement
  */
 const messages = utils.ruleMessages(ruleName, {
   rejected: (name: string, replacement: string) =>
     `Unexpected global function '${name}'. Use '${replacement}' instead`,
+  removed: (name: string) => `Unexpected deprecated function '${name}'. Sass has no replacement`,
 });
+
+/** The functions that write a color. */
+const COLOR_FUNCTION = /^(?:rgba?|hsla?|hwb)$/;
+
+/** Reads the call of an expression. See `callReader`. */
+type ReadCall = ReturnType<typeof callReader>;
+
+/**
+ * Tells whether an expression is a color: a name, a hex color, a call such as `hsl()`, or a
+ * variable of the file that holds one in each assignment.
+ *
+ * @param expression - The argument of a call
+ * @param readCall - Reads a call of the file
+ * @param place - The statement that holds the call, or `undefined` to leave variables unknown
+ * @returns `true` for a color
+ */
+function isColor(expression: AnyExpression | undefined, readCall: ReadCall, place?: Node): boolean {
+  if (!expression) return false;
+  if (expression.sassType === 'parenthesized') return isColor(expression.inParens, readCall, place);
+  if (!isVariable(expression)) {
+    return (
+      expression.sassType === 'color' || COLOR_FUNCTION.test(readCall(expression)?.fullName ?? '')
+    );
+  }
+  if (!place || expression.namespace) return false;
+  const assignments = assignmentsOf(place, expression.variableName);
+  return (
+    assignments.length > 0 &&
+    assignments.every((assignment) => isColor(assignment.expression, readCall))
+  );
+}
+
+/**
+ * Tells whether a call runs the global Sass function. CSS has five of the names too, and Sass
+ * decides by the arguments: `invert(red)` is Sass, and `invert(50%)` is CSS.
+ *
+ * @param call - A call with no namespace
+ * @param readCall - Reads a call of the file
+ * @param place - The statement that holds the call
+ * @returns `true` for the Sass function
+ */
+function runsSass({ name, expression }: FunctionCall, readCall: ReadCall, place: Node): boolean {
+  const { nodes } = expression.arguments;
+  const first = nodes[0]?.value;
+  switch (name) {
+    case 'alpha':
+      // `alpha(opacity=50)` is a filter of Internet Explorer.
+      return !(first?.sassType === 'binary-operation' && first.operator === '=');
+    case 'saturate':
+      return nodes.length > 1;
+    case 'invert':
+      return nodes.length > 1 || isColor(first, readCall, place);
+    case 'grayscale':
+    case 'opacity':
+      return isColor(first, readCall, place);
+    default:
+      return true;
+  }
+}
 
 /**
  * Stylelint rule function for `sass/no-global-function-names`.
  *
- * Walks all declarations (including `$variable` declarations) and
- * at-rules, searching values for calls to deprecated global Sass
- * functions.
- *
  * @param primary - The primary option (boolean `true` to enable)
- * @returns A PostCSS plugin callback that walks nodes
+ * @returns A PostCSS plugin callback that reads each function call of the file
  */
 const ruleFunction: stylelint.Rule = (primary) => {
   return (root, result) => {
-    const validOptions = utils.validateOptions(result, ruleName, {
-      actual: primary,
-    });
+    const validOptions = utils.validateOptions(result, ruleName, { actual: primary });
     if (!validOptions) return;
 
+    const readCall = callReader(root);
+
     /**
-     * Check a string value for deprecated global function calls and
-     * report any matches.
+     * Writes the message for a call.
      *
-     * @param value - The declaration value to scan
-     * @param node - The PostCSS node for error reporting
+     * @param call - A call of the file
+     * @param node - The statement that holds the call
+     * @returns The message, or `undefined` for a call that the rule accepts
      */
-    function checkValue(value: string, node: import('postcss').Node): void {
-      FUNCTION_CALL_RE.lastIndex = 0;
-      let match: RegExpExecArray | null;
-      while ((match = FUNCTION_CALL_RE.exec(value)) !== null) {
-        const name = match[0];
-        const entry = DEPRECATED_FUNCTIONS.get(name);
-        /* istanbul ignore next -- safety guard */
-        if (!entry) continue;
+    const messageFor = (call: FunctionCall, node: Node): string | undefined => {
+      const { name, fullName, module } = call;
+      if (name === REMOVED) return messages.removed(fullName);
+      const replacements = REPLACEMENTS.get(name);
+      if (module || !replacements || !runsSass(call, readCall, node)) return undefined;
+      return messages.rejected(fullName, replacements.join("' or '"));
+    };
+
+    root.walk((node) => {
+      walkExpressions(node, (expression) => {
+        const call = readCall(expression);
+        const message = call && messageFor(call, node);
+        if (!message) return;
+        const index = expression.source!.start!.offset - node.source!.start!.offset;
         utils.report({
-          message: messages.rejected(name, entry.replacement),
+          message,
           node,
+          ...rangeInNode(node, index, index + call.fullName.length),
           result,
           ruleName,
         });
-      }
-    }
-
-    // Check declaration values (includes $variable declarations)
-    root.walkDecls((decl) => {
-      checkValue(decl.value, decl);
-    });
-
-    // Check at-rule params (e.g. @if unitless($val), @return percentage(0.5))
-    root.walkAtRules((atRule) => {
-      if (atRule.params) {
-        checkValue(atRule.params, atRule);
-      }
+      });
     });
   };
 };
