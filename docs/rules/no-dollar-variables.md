@@ -49,9 +49,12 @@ one when it calls `random()`, or when a variable in it changes between the two l
   and a negative number need them too. Keep a space before them.
   - One number, one word, one string or one call can stand without parentheses, when no operator
     and no `/` stands next to it.
-  - In `calc()`, `min()`, `max()` and `clamp()`, only an operation on numbers gets parentheses. A
-    word and a `var()` stand there without them. `-$gap` and `url()` stop Sass there, so let a
-    function return them.
+  - In a calculation, such as `calc()`, `min()` or `round()`, only an operation on numbers gets
+    parentheses. A word and a `var()` stand there without them. `-$gap`, `10px % 3` and `url()` can
+    stop Sass there, so let a function return them.
+  - `pi`, `e`, `infinity`, `-infinity` and `nan` are numbers when they stand in a calculation, and
+    text when a variable holds them. `calc($w * 1px)` with `$w: pi` is `calc(pi * 1px)` in the CSS,
+    and `calc(pi * 1px)` is `3.1415926536px` there. Let a function return them too.
 - **Many places read it.** Let a function return it: `$brand: #036` becomes `@function brand()`
   with `@return #036`, and each `$brand` becomes `brand()`. In another file, `config.$brand`
   becomes `config.brand()`.
@@ -64,14 +67,25 @@ one when it calls `random()`, or when a variable in it changes between the two l
 - **Several lines set it**, as in an `@if`. Write a function with the `@if` in it, and one `@return`
   for each value.
 - **It holds `&`**, such as `$root: &`. In a nested rule and in a function, `&` is another selector.
-  - Write the outer selector by name: in `.card`, `#{$root}__title` becomes `.card__title`. A
-    function of `sass:selector` takes it as a string, `".card"`.
+  - Write the whole outer selector by name: in `.card`, `#{$root}__title` becomes `.card__title`. In
+    `.card` inside `.list`, it becomes `.list .card__title`. A function of `sass:selector` takes it
+    as a string, `".list .card"`.
+  - In a file that an `@import` inside a rule loads, the selector of that rule is a part of the
+    outer selector too.
   - In a mixin, the outer selector is another one for each `@include`. Give the mixin a parameter
     for it, `=box($root)`, and write `+box(".card")`.
 - **It counts the steps of a `@while`**, one by one. `@while $i <= 3` becomes
   `@for $i from 1 through 3`, and `to 3` takes the place of `through 3` for `$i < 3`. A `@for`
   counts down when its end is below its start. Put an `@if` around it where the `@while` can have
-  no step.
+  no step. The two loops are equal when all of these are true:
+  - The line that sets the start of `$i` stands directly above the loop, in the same block. Above
+    an outer loop, or outside a mixin, it runs once, and a `@for` starts again each time.
+  - `$i` starts at a whole number, and the end is a whole number that the body does not change.
+  - The last line of the body is the only one that changes `$i`.
+  - Only the lines of the loop read `$i`. A mixin outside the loop that reads it stops Sass.
+
+  Keep the variable in each other case, and turn the rule off for its lines.
+
 - **The body of a function needs it.** Keep it, with `ignoreInsideAtRules: ["function"]`.
 
 These forms need a decision of the project:

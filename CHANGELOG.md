@@ -228,6 +228,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   parameters of an at-rule: on several lines, after a comment, two spaces, a tab or a color name.
   `stylelint-disable-line` works on the line of the fault. The reports are the same as before, so a
   disable comment that stands on the old line moves to the line of the report ([#198]).
+- `sass/no-unused-private-members` accepts a placeholder with a comment between `&` and a suffix, as
+  in `&/* title */-title`, when an `@extend` needs the joined name ([#289]).
+- The page of `sass/no-dollar-variables` names the whole outer selector for `$root: &`, the
+  conditions of `@while` to `@for`, and `%` and `pi` in a calculation ([#289]).
 - `sass/no-color-literals`, which `recommended` turns on, reports a color in the arguments of a
   function: `linear-gradient(red, #336699)`, `color.adjust(#336699, $lightness: 10%)` and
   `var(--line, #ccc)`. So a project can get new reports, and `allowInFunctions: true` accepts these
@@ -618,3 +622,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#282]: https://github.com/theagenticengineer/stylelint-sass/issues/282
 [#283]: https://github.com/theagenticengineer/stylelint-sass/issues/283
 [#288]: https://github.com/theagenticengineer/stylelint-sass/issues/288
+[#289]: https://github.com/theagenticengineer/stylelint-sass/issues/289

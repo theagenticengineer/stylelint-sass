@@ -337,7 +337,13 @@ class Symbols {
    */
   #addsSuffix(node: ChildNode, text: string): boolean {
     if (!isRule(node) && !(isAtRule(node) && node.name === 'at-root')) return text.includes('&');
-    return SUFFIX.test(text) || computesSuffix(text);
+    // Sass joins a suffix after a comment: `&/* title */-title`. After an interpolation the comment
+    // is a space: `#{&}/* title */-title`.
+    let joined = textBeforeChildren(node);
+    for (const [start, end] of [...commentRanges(joined)].reverse()) {
+      joined = joined.slice(0, start) + (joined[start - 1] === '}' ? ' ' : '') + joined.slice(end);
+    }
+    return SUFFIX.test(joined) || computesSuffix(joined);
   }
 
   /**
