@@ -851,10 +851,10 @@
       "rank": 46
     },
     "no-duplicate-dollar-variables": {
-      "state": "partial",
+      "state": "covered",
       "purpose": "Disallow duplicate dollar variables within a stylesheet.",
       "by": "sass/no-duplicate-dollar-variables",
-      "reason": "Reports repeated variables of one scope, at root and inside a rule, and treats \"-\" and \"_\" as equal. It misses a variable that a nested block declares again, with and without \"!global\".",
+      "reason": "Reports repeated variables of one scope, treats \"-\" and \"_\" as equal, and accepts a \"!global\" write of a root variable. The option \"nestedScopes\" compares a variable with the scopes around it too, and reports such a write.",
       "proof": [
         {
           "file": "no-duplicate-dollar-variables.sass",
@@ -863,22 +863,27 @@
         {
           "file": "x-no-duplicate-dollar-variables.sass",
           "lines": [4, 7]
-        }
-      ],
-      "scss_on_sass": "reports",
-      "issue": 184,
-      "gaps": [
+        },
         {
           "file": "x-no-duplicate-dollar-variables-nested.sass",
           "lines": [3, 5, 9]
         }
-      ]
+      ],
+      "scss_on_sass": "reports",
+      "options": {
+        "sass/no-duplicate-dollar-variables": [
+          true,
+          {
+            "nestedScopes": true
+          }
+        ]
+      }
     },
     "no-duplicate-load-rules": {
       "state": "covered",
       "purpose": "Disallow duplicate `@import`, `@use` and `@forward` rules.",
       "by": "sass/no-duplicate-load-rules",
-      "reason": "Reports repeated @use, @forward and @import, including \"a\" and \"a.sass\".",
+      "reason": "Reports repeated @use, @forward and @import, including \"a\" and \"a.sass\", in each place of an @import list.",
       "proof": [
         {
           "file": "no-duplicate-load-rules.sass",
@@ -887,29 +892,38 @@
         {
           "file": "x-no-duplicate-load-rules.sass",
           "lines": [2]
+        },
+        {
+          "file": "x-no-duplicate-load-rules-list.sass",
+          "lines": [2]
         }
       ],
       "scss_on_sass": "reports"
     },
     "no-duplicate-mixins": {
-      "state": "partial",
+      "state": "covered",
       "purpose": "Disallow duplicate mixins within a stylesheet.",
       "by": "sass/no-duplicate-mixins",
-      "reason": "Reports repeated mixins of one scope in both \"@mixin\" and \"=\" forms, and misses a mixin that a nested block defines again.",
+      "reason": "Reports repeated mixins of one scope in both \"@mixin\" and \"=\" forms. The option \"nestedScopes\" compares a mixin with the scopes around it too.",
       "proof": [
         {
           "file": "no-duplicate-mixins.sass",
           "lines": [3, 7]
-        }
-      ],
-      "scss_on_sass": "reports",
-      "issue": 184,
-      "gaps": [
+        },
         {
           "file": "x-no-duplicate-mixins-nested.sass",
           "lines": [4]
         }
-      ]
+      ],
+      "scss_on_sass": "reports",
+      "options": {
+        "sass/no-duplicate-mixins": [
+          true,
+          {
+            "nestedScopes": true
+          }
+        ]
+      }
     },
     "no-global-function-names": {
       "state": "partial",
@@ -1015,24 +1029,21 @@
       "scss_on_sass": "reports"
     },
     "percent-placeholder-pattern": {
-      "state": "partial",
+      "state": "covered",
       "purpose": "Specify a pattern for `%`-placeholders.",
       "by": "sass/percent-placeholder-pattern",
-      "reason": "Reports a placeholder name outside the pattern when the selector starts with the placeholder, and misses a placeholder in another place of the selector, such as \".a, %fooBar\" and \".a %fooBar\".",
+      "reason": "Reports a placeholder name outside the pattern in each place of a selector, and accepts what follows the name, such as \":hover\".",
       "proof": [
         {
           "file": "percent-placeholder-pattern.sass",
           "lines": [1]
-        }
-      ],
-      "scss_on_sass": "reports",
-      "issue": 184,
-      "gaps": [
+        },
         {
           "file": "x-percent-placeholder-pattern.sass",
           "lines": [1, 3]
         }
-      ]
+      ],
+      "scss_on_sass": "reports"
     },
     "property-no-unknown": {
       "state": "covered",

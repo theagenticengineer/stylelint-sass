@@ -42,6 +42,28 @@ namespaces them automatically.
 }
 ```
 
+### Options
+
+#### `nestedScopes: true`
+
+Compare a mixin with the scopes around it too. A mixin in a nested block that repeats a name of an
+outer block hides the outer mixin inside that block:
+
+```json
+{
+  "sass/no-duplicate-mixins": [true, { "nestedScopes": true }]
+}
+```
+
+```sass
+=button
+  padding: 8px
+
+.form
+  =button        // reported: hides the mixin of the root
+    padding: 4px
+```
+
 ## BAD
 
 ```sass

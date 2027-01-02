@@ -23,7 +23,7 @@
  * ```
  */
 import stylelint from 'stylelint';
-import type { ChildNode, Container } from 'postcss';
+import { Scopes } from '../../utils/scopes.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -68,40 +68,37 @@ function extractMixinName(params: string): string {
  * Stylelint rule function for `sass/no-duplicate-mixins`.
  *
  * Walks `@mixin` at-rules and tracks seen mixin names per scope (parent node).
- * Reports duplicates within the same scope.
+ * Reports duplicates within the same scope, and with `nestedScopes` also the mixin that a scope
+ * around it holds.
  *
  * @param primary - The primary option (boolean `true` to enable)
+ * @param secondaryOptions - `nestedScopes: true` compares nested scopes
  * @returns A PostCSS plugin callback
  */
-const ruleFunction: stylelint.Rule = (primary) => {
+const ruleFunction: stylelint.Rule = (primary, secondaryOptions) => {
   return (root, result) => {
-    const validOptions = utils.validateOptions(result, ruleName, {
-      actual: primary,
-    });
+    const validOptions = utils.validateOptions(
+      result,
+      ruleName,
+      { actual: primary },
+      { actual: secondaryOptions, possible: { nestedScopes: [true, false] }, optional: true },
+    );
     if (!validOptions) return;
 
-    const scopeMap = new Map<Container<ChildNode> | undefined, Set<string>>();
+    const { nestedScopes } = (secondaryOptions ?? {}) as { nestedScopes?: boolean };
+    const scopes = new Scopes(nestedScopes);
 
     root.walkAtRules('mixin', (node) => {
       const name = extractMixinName(node.params);
       if (!name) return;
 
-      const scope = node.parent;
-      let seen = scopeMap.get(scope);
-      if (!seen) {
-        seen = new Set<string>();
-        scopeMap.set(scope, seen);
-      }
-
-      if (seen.has(name)) {
+      if (scopes.declare(name, node.parent!)) {
         utils.report({
           message: messages.rejected(name),
           node,
           result,
           ruleName,
         });
-      } else {
-        seen.add(name);
       }
     });
   };

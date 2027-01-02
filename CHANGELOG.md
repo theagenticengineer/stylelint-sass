@@ -71,6 +71,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `f($n+1)`, the operators inside `#{}`, in `@media`, in `@supports` and in each Sass at-rule. Code
   that passed can get new reports. The report names the operator, so in a value on several lines it
   moves to the line of the operator ([#200]).
+- `sass/percent-placeholder-pattern` reads each placeholder of a selector, such as `.a, %fooBar` and
+  `.a %fooBar`. The report covers the placeholder alone. A custom pattern gets the bare name, so a
+  pattern that accepts `foo:hover` needs `foo` alone now. The rule reads the tree of sass-parser.
+  With another parser, such as postcss-scss, it gives no report now ([#184]).
+- `sass/no-duplicate-dollar-variables` and `sass/no-duplicate-mixins` take the option
+  `nestedScopes: true`, which compares a name with the scopes around it too. For variables it also
+  reports an accumulator in a loop, an assignment in `@if` that changes an outer variable, and a
+  second `!global` write in the file, also when the root declares no such variable ([#184]).
+- `sass/no-duplicate-load-rules` reads each URL of an `@import` list, and a URL in `url()` with no
+  quotes. A second `url(a.css)` gets a new report, also after `"a.css"`. The report covers the URL
+  and its queries. With a parser other than sass-parser, a second `@use` or `@forward` of one file
+  gives no report now ([#184]).
+- The four pattern rules refuse an invalid regular expression and the empty patterns `"/"` and
+  `"//"`, which turned a rule off with no message ([#184]).
 
 ### Fixed
 
@@ -103,6 +117,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `recommended` no longer turns on `value-no-invalid` on stylelint 18. The rule reports every
   `$variable` inside a plain function call, such as `double($gap)` or `rgba($c, 0.5)`, and in
   space-separated lists such as `1px solid $c` ([#166]).
+- `sass/percent-placeholder-pattern` accepts what follows a name, such as `%a:hover` ([#184]).
+- `sass/no-duplicate-dollar-variables` accepts a local variable beside a `!global` one of the same
+  name ([#184]).
+- `sass/no-duplicate-load-rules` accepts one CSS file for two media, such as `"a.css" screen` and
+  `"a.css" print`, a load with a query after a plain one, such as `"a.css"` and `"a.css" print`, and
+  a CSS file beside a Sass file of the same name ([#184]).
+- The four pattern rules and the options that take a regular expression give the same answer for
+  each name when the expression has the flag `g` ([#184]).
 
 ## [0.2.0] - 2026-11-15
 
@@ -300,6 +322,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#179]: https://github.com/theagenticengineer/stylelint-sass/issues/179
 [#181]: https://github.com/theagenticengineer/stylelint-sass/issues/181
 [#183]: https://github.com/theagenticengineer/stylelint-sass/issues/183
+[#184]: https://github.com/theagenticengineer/stylelint-sass/issues/184
 [#187]: https://github.com/theagenticengineer/stylelint-sass/issues/187
 [#188]: https://github.com/theagenticengineer/stylelint-sass/issues/188
 [#190]: https://github.com/theagenticengineer/stylelint-sass/issues/190

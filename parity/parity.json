@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 24, "core": 2, "partial": 6, "missing": 37, "excluded": 4 },
+    "stylelint_scss": { "covered": 27, "core": 2, "partial": 3, "missing": 37, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -990,10 +990,11 @@
       "name": "no-duplicate-dollar-variables",
       "purpose": "Disallow duplicate dollar variables within a stylesheet.",
       "scss_config": null,
-      "state": "partial",
+      "state": "covered",
       "by": "sass/no-duplicate-dollar-variables",
-      "reason": "Reports repeated variables of one scope, at root and inside a rule, and treats \"-\" and \"_\" as equal. It misses a variable that a nested block declares again, with and without \"!global\".",
-      "issue": 184,
+      "reason": "Reports repeated variables of one scope, treats \"-\" and \"_\" as equal, and accepts a \"!global\" write of a root variable. The option \"nestedScopes\" compares a variable with the scopes around it too, and reports such a write.",
+      "issue": null,
+      "options": { "sass/no-duplicate-dollar-variables": [true, { "nestedScopes": true }] },
       "proof": [
         {
           "file": "parity/cases/no-duplicate-dollar-variables.sass",
@@ -1009,9 +1010,15 @@
             "7:sass/no-duplicate-dollar-variables"
           ]
         },
-        { "file": "parity/cases/x-no-duplicate-dollar-variables-nested.sass", "reported": [] }
+        {
+          "file": "parity/cases/x-no-duplicate-dollar-variables-nested.sass",
+          "reported": [
+            "3:sass/no-duplicate-dollar-variables",
+            "5:sass/no-duplicate-dollar-variables",
+            "9:sass/no-duplicate-dollar-variables"
+          ]
+        }
       ],
-      "gaps": [{ "file": "x-no-duplicate-dollar-variables-nested.sass", "lines": [3, 5, 9] }],
       "stylelint_scss_rule_on_sass": "reports"
     },
     {
@@ -1020,7 +1027,7 @@
       "scss_config": null,
       "state": "covered",
       "by": "sass/no-duplicate-load-rules",
-      "reason": "Reports repeated @use, @forward and @import, including \"a\" and \"a.sass\".",
+      "reason": "Reports repeated @use, @forward and @import, including \"a\" and \"a.sass\", in each place of an @import list.",
       "issue": null,
       "proof": [
         {
@@ -1036,6 +1043,10 @@
         {
           "file": "parity/cases/x-no-duplicate-load-rules.sass",
           "reported": ["1:sass/load-partial-extension", "2:sass/no-duplicate-load-rules"]
+        },
+        {
+          "file": "parity/cases/x-no-duplicate-load-rules-list.sass",
+          "reported": ["1:sass/no-import", "2:sass/no-duplicate-load-rules", "2:sass/no-import"]
         }
       ],
       "stylelint_scss_rule_on_sass": "reports"
@@ -1044,18 +1055,21 @@
       "name": "no-duplicate-mixins",
       "purpose": "Disallow duplicate mixins within a stylesheet.",
       "scss_config": "recommended",
-      "state": "partial",
+      "state": "covered",
       "by": "sass/no-duplicate-mixins",
-      "reason": "Reports repeated mixins of one scope in both \"@mixin\" and \"=\" forms, and misses a mixin that a nested block defines again.",
-      "issue": 184,
+      "reason": "Reports repeated mixins of one scope in both \"@mixin\" and \"=\" forms. The option \"nestedScopes\" compares a mixin with the scopes around it too.",
+      "issue": null,
+      "options": { "sass/no-duplicate-mixins": [true, { "nestedScopes": true }] },
       "proof": [
         {
           "file": "parity/cases/no-duplicate-mixins.sass",
           "reported": ["3:sass/no-duplicate-mixins", "7:sass/no-duplicate-mixins"]
         },
-        { "file": "parity/cases/x-no-duplicate-mixins-nested.sass", "reported": [] }
+        {
+          "file": "parity/cases/x-no-duplicate-mixins-nested.sass",
+          "reported": ["4:sass/no-duplicate-mixins"]
+        }
       ],
-      "gaps": [{ "file": "x-no-duplicate-mixins-nested.sass", "lines": [4] }],
       "stylelint_scss_rule_on_sass": "reports"
     },
     {
@@ -1193,18 +1207,20 @@
       "name": "percent-placeholder-pattern",
       "purpose": "Specify a pattern for `%`-placeholders.",
       "scss_config": "standard",
-      "state": "partial",
+      "state": "covered",
       "by": "sass/percent-placeholder-pattern",
-      "reason": "Reports a placeholder name outside the pattern when the selector starts with the placeholder, and misses a placeholder in another place of the selector, such as \".a, %fooBar\" and \".a %fooBar\".",
-      "issue": 184,
+      "reason": "Reports a placeholder name outside the pattern in each place of a selector, and accepts what follows the name, such as \":hover\".",
+      "issue": null,
       "proof": [
         {
           "file": "parity/cases/percent-placeholder-pattern.sass",
           "reported": ["1:sass/percent-placeholder-pattern"]
         },
-        { "file": "parity/cases/x-percent-placeholder-pattern.sass", "reported": [] }
+        {
+          "file": "parity/cases/x-percent-placeholder-pattern.sass",
+          "reported": ["1:sass/percent-placeholder-pattern", "3:sass/percent-placeholder-pattern"]
+        }
       ],
-      "gaps": [{ "file": "x-percent-placeholder-pattern.sass", "lines": [1, 3] }],
       "stylelint_scss_rule_on_sass": "reports"
     },
     {

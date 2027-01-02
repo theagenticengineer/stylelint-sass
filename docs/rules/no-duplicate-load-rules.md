@@ -25,6 +25,14 @@ This rule flags any `@use`, `@forward`, or `@import` that loads a module already
 same directive type in the same file. It normalizes file extensions (`.sass`, `.scss`, `.css`)
 so that `@use "variables"` and `@use "variables.sass"` are treated as duplicates.
 
+It reads each URL of an `@import` list, and names the URL that repeats. Sass keeps an `@import` of a
+CSS file, such as `"print.css"` or `url(print.css)`, in the CSS. The rule compares such files with
+their media queries, as the core rule `no-duplicate-at-import-rules` does: `screen` and `print` are
+two loads, and a load with no query repeats each earlier one. Queries with `layer`, `supports()` or
+interpolation at the start are compared as one text. A comment is no part of a query.
+
+A URL of a Sass file is compared with its escapes decoded, so `"a\62"` and `"ab"` are one file.
+
 Note that `@use` and `@forward` of the same module are **not** considered duplicates — they serve
 different purposes (consuming vs re-exporting).
 
@@ -60,6 +68,12 @@ different purposes (consuming vs re-exporting).
 ```
 
 ```sass
+// A later URL of a list
+@import "legacy/helpers", "legacy/grid"
+@import "legacy/grid"
+```
+
+```sass
 // Same module with different aliases is still a duplicate load
 @use "colors" as c
 @use "colors" as clr
@@ -92,6 +106,12 @@ different purposes (consuming vs re-exporting).
 // @use and @forward of the same module — different purposes
 @use "colors" as c
 @forward "colors"
+```
+
+```sass
+// One CSS file for two media
+@import "layout.css" screen
+@import "layout.css" print
 ```
 
 ```sass

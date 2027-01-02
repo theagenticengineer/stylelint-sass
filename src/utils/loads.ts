@@ -5,7 +5,7 @@
 import type { AtRule, Root } from 'postcss';
 import type { AnyExpression, StringExpression } from 'sass-parser';
 import { loadedModules, type LoadedModules } from './modules.js';
-import { commentRanges, nodeText } from './source.js';
+import { nodeText, withoutCommentText } from './source.js';
 
 /** One URL that a stylesheet loads. */
 export interface Load {
@@ -21,8 +21,8 @@ export interface Load {
   endIndex: number;
 }
 
-/** A string in quotes. An escaped quote ends it early, and `add` skips the escape. */
-const STRING = /(["']).*?\1/s;
+/** A string in quotes. */
+const STRING = /(["'])(?:\\.|(?!\1)[^\\])*\1/s;
 
 /** What sass-parser gives to an at-rule that loads files. */
 interface LoadRule extends AtRule {
@@ -61,9 +61,10 @@ function isLoadCss(rule: LoadRule, modules: LoadedModules): boolean {
 
 /**
  * Lists the URLs that a file loads. A CSS `@import`, such as `@import "a.css"` or `url(a)`, loads
- * nothing at compile time. A URL that Sass computes and a URL with an escape stay out.
+ * nothing at compile time. A URL that Sass computes stays out.
  *
  * @param root - The root of the sass-parser tree
+ * @param escapes - `true` to list a URL with an escape too, as the author wrote it
  * @returns The loads in source order
  *
  * @example
@@ -72,7 +73,7 @@ function isLoadCss(rule: LoadRule, modules: LoadedModules): boolean {
  * loadsOf(root); // [{ kind: 'use', url: 'ui/_card', index: 6, endIndex: 14, node }]
  * ```
  */
-export function loadsOf(root: Root): Load[] {
+export function loadsOf(root: Root, escapes = false): Load[] {
   const modules = loadedModules(root);
   const loads: Load[] = [];
   root.walkAtRules((node) => {
@@ -81,7 +82,7 @@ export function loadsOf(root: Root): Load[] {
     const from = node.source?.start?.offset ?? 0;
 
     /**
-     * Adds a URL. An escape can stand for any character, so a URL with one stays out.
+     * Adds a URL. An escape can stand for any character, so it needs a caller that decodes it.
      *
      * @param kind - The construct
      * @param index - The index of the URL, or of the quote before it
@@ -90,17 +91,13 @@ export function loadsOf(root: Root): Load[] {
     const add = (kind: Load['kind'], index: number, endIndex: number): void => {
       const quote = /["']/.test(text[index] ?? '') ? 1 : 0;
       const url = text.slice(index + quote, endIndex - quote);
-      if (/#\{|\\/.test(url)) return;
+      if (url.includes('#{') || (!escapes && url.includes('\\'))) return;
       loads.push({ kind, node, url, index: index + quote, endIndex: endIndex - quote });
     };
 
     if (rule.sassType === 'use-rule' || rule.sassType === 'forward-rule') {
-      let header = text;
-      for (const [start, end] of commentRanges(text)) {
-        header = header.slice(0, start) + ' '.repeat(end - start) + header.slice(end);
-      }
       // Sass accepts `@use` and `@forward` with a URL in quotes alone.
-      const { 0: string, index } = STRING.exec(header)!;
+      const { 0: string, index } = STRING.exec(withoutCommentText(text))!;
       add(rule.sassType === 'use-rule' ? 'use' : 'forward', index, index + string.length);
     } else if (rule.sassType === 'import-rule') {
       for (const { sassType, source } of rule.imports?.nodes ?? []) {

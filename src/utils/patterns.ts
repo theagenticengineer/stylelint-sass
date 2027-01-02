@@ -46,6 +46,27 @@ export function toRegExp(pattern: string | RegExp): RegExp | null {
 }
 
 /**
+ * Tell whether a value is a valid primary option of a pattern rule.
+ *
+ * An empty pattern accepts every name, and `"/"` and `"//"` hold an empty one. A string that is no
+ * regular expression would turn the rule off with no word.
+ *
+ * @param value - The primary option
+ * @returns `true` for `true`, a `RegExp`, and a string that holds a pattern
+ *
+ * @example
+ * ```ts
+ * isPatternOption('/^[a-z]+$/'); // true
+ * isPatternOption('//');         // false
+ * isPatternOption('(');          // false
+ * ```
+ */
+export function isPatternOption(value: unknown): boolean {
+  if (value === true) return true;
+  return !/^\/{0,2}$/.test(String(value)) && toRegExp(value as string) !== null;
+}
+
+/**
  * Test whether a name matches the given pattern.
  *
  * @param name - The identifier to test (without sigil like `$` or `%`)
@@ -59,7 +80,8 @@ export function toRegExp(pattern: string | RegExp): RegExp | null {
  * ```
  */
 export function matchesPattern(name: string, pattern: RegExp): boolean {
-  return pattern.test(name);
+  // `test()` starts where the last match ended when the pattern has the flag `g`.
+  return name.search(pattern) !== -1;
 }
 
 /**
@@ -77,7 +99,7 @@ export function matchesPattern(name: string, pattern: RegExp): boolean {
  */
 export function matchesOption(list: unknown, name: string): boolean {
   return [list].flat().some((entry) => {
-    if (entry instanceof RegExp) return entry.test(name);
+    if (entry instanceof RegExp) return matchesPattern(name, entry);
     if (typeof entry !== 'string') return false;
     const pattern = /^\/(.+)\/([a-z]*)$/.exec(entry);
     return pattern ? new RegExp(pattern[1]!, pattern[2]).test(name) : entry === name;

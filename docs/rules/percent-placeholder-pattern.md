@@ -40,6 +40,10 @@ Unlike `$variables` and mixin names, sass-parser does **not** normalize `_` to `
 selectors, so `%visually_hidden` and `%visually-hidden` are distinct. The default pattern uses `-`
 to match the broader Sass community convention.
 
+The rule reads each placeholder of a selector: in a list, after another selector, and inside a
+pseudo-class such as `:not(%name)`. What follows the name, such as `:hover` or `.active`, is no part
+of it.
+
 The rule decodes CSS escapes before matching, as Sass does, so `%f\6Fo` is checked as `%foo`. It
 skips interpolated names such as `%button-#{$size}`, which are only known once Sass runs.
 
@@ -78,6 +82,9 @@ Two leading prefixes, such as `--name`, are reported.
 
 A regex pattern (string or RegExp) that placeholder names must match.
 
+An invalid regular expression and an empty pattern (`""`, `"/"`, `"//"`) are refused as an invalid
+option.
+
 ## BAD
 
 ```sass
@@ -98,6 +105,15 @@ A regex pattern (string or RegExp) that placeholder names must match.
   display: none
 ```
 
+```sass
+// In a list, and after another selector
+.a, %fooBar
+  display: none
+
+.a %fooBar
+  display: none
+```
+
 ## GOOD
 
 ```sass
@@ -110,6 +126,15 @@ A regex pattern (string or RegExp) that placeholder names must match.
 // Single word
 %clearfix
   overflow: hidden
+```
+
+```sass
+// Before a pseudo-class or a class
+%button:hover
+  color: red
+
+%button.isActive
+  color: red
 ```
 
 ```sass
