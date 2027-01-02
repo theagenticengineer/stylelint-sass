@@ -16,8 +16,8 @@
  */
 import type { AtRule, Declaration, Node } from 'postcss';
 import stylelint from 'stylelint';
-import { isCssFunction } from '../../utils/css-functions.js';
 import { isVariable, walkExpressions } from '../../utils/expressions.js';
+import { headerPlaces } from '../../utils/header-places.js';
 import { loadedModules } from '../../utils/modules.js';
 import { rawText, rawValueText } from '../../utils/raw-text.js';
 import { headerText, nodeText, rangeInNode, startOffset } from '../../utils/source.js';
@@ -75,48 +75,6 @@ const STRING_PROPERTIES: ReadonlySet<string> = new Set([
   'text-emphasis-style',
   'text-overflow',
 ]);
-
-/** The at-rules of CSS where Sass evaluates the text. */
-const EVALUATED_IN_CSS = ['import', 'media', 'supports'];
-
-/**
- * The at-rules that Sass reads. It writes the text of each other at-rule to the CSS as it is, also
- * of `@MEDIA`.
- */
-const SASS_AT_RULES: ReadonlySet<string> = new Set([
-  ...EVALUATED_IN_CSS,
-  'at-root',
-  'charset',
-  'content',
-  'debug',
-  'each',
-  'else',
-  'elseif',
-  'error',
-  'extend',
-  'for',
-  'forward',
-  'function',
-  'if',
-  'include',
-  'mixin',
-  'return',
-  'use',
-  'warn',
-  'while',
-]);
-
-/** The names before a parenthesis of `@import` where Sass evaluates the text. */
-const EVALUATED_IMPORT_PART = /(?<![\w-])(?:and|supports|url)$/i;
-
-/** The `supports()` of `@import`, and `@supports` before its first parenthesis. */
-const SUPPORTS = /(?<![\w-])supports$/i;
-
-/** The end of a name before a parenthesis. */
-const NAME_END = /[\p{L}\p{N}_-]$/u;
-
-/** The functions of `@supports` that hold raw text. */
-const RAW_SUPPORTS_FUNCTION = /(?<![\w-])(?:selector|font-tech|font-format)$/i;
 
 /**
  * A variable in a raw text. A name ends with no hyphen, and before the letter that stands for an
@@ -218,62 +176,6 @@ function stringItems(decl: Declaration): Found[] {
 }
 
 /**
- * Finds the open parentheses around a place of a text.
- *
- * @param text - The text, with strings, comments and interpolations hidden
- * @param index - The place
- * @returns The index of each open parenthesis, from the inner one to the outer one
- */
-function openParentheses(text: string, index: number): number[] {
-  const found: number[] = [];
-  for (let i = index - 1, closed = 0; i >= 0; i--) {
-    if (text[i] === ')') closed++;
-    else if (text[i] === '(') {
-      if (closed > 0) closed--;
-      else found.push(i);
-    }
-  }
-  return found;
-}
-
-/**
- * Finds the variables of `@supports`, or of `supports()` in `@import`, that reach the CSS as text or
- * as a quoted string.
- *
- * @param atRule - A `@supports` or `@import` rule of the sass-parser tree
- * @param namespaces - The namespaces of the file
- * @returns Each variable that needs `#{}`, first to last
- */
-function supportsVariables(atRule: AtRule, namespaces: ReadonlyMap<string, string>): Found[] {
-  const text = rawText(headerText(atRule));
-  return variablesOf(text, namespaces).filter(({ name, index }) => {
-    const parentheses = openParentheses(text, index);
-    if (atRule.name === 'import') {
-      const before = text.slice(0, parentheses.at(-1) ?? 0);
-      if (!NAME_END.test(before)) return false;
-      // Sass writes `layer()` and any function that it does not know as text.
-      if (!EVALUATED_IMPORT_PART.test(before)) return true;
-      if (!SUPPORTS.test(before)) return false;
-    }
-    let inFunction = false;
-    for (const open of parentheses) {
-      const before = text.slice(0, open);
-      if (RAW_SUPPORTS_FUNCTION.test(before)) return true;
-      const property = /^\s*([\w-]+)\s*:/.exec(text.slice(open + 1, index))?.[1]?.toLowerCase();
-      if (property?.startsWith('--')) return true;
-      if (NAME_END.test(before) && !SUPPORTS.test(before)) inFunction = true;
-      else if (property) {
-        const takesString =
-          STRING_PROPERTIES.has(property) || STRING_PROPERTIES.has(withoutPrefix(property));
-        // Sass evaluates the argument of a function, and the value of a module is unknown.
-        return !inFunction && !takesString && holdsQuotedString(atRule, name.slice(1));
-      }
-    }
-    return false;
-  });
-}
-
-/**
  * Finds the variables in the header of an at-rule that need `#{}`.
  *
  * @param atRule - An at-rule of the tree
@@ -281,15 +183,16 @@ function supportsVariables(atRule: AtRule, namespaces: ReadonlyMap<string, strin
  * @returns Each variable that needs `#{}`, first to last
  */
 function headerVariables(atRule: AtRule, namespaces: ReadonlyMap<string, string>): Found[] {
-  // postcss-scss gives `@return$a` the name `return$a`.
-  const name = atRule.name.replace(/\$.*/, '');
-  if (name === 'supports' || name === 'import') return supportsVariables(atRule, namespaces);
-  const lowerName = name.toLowerCase();
-  const isRaw =
-    !SASS_AT_RULES.has(lowerName) ||
-    (name !== lowerName && EVALUATED_IN_CSS.includes(lowerName)) ||
-    isCssFunction(atRule);
-  return isRaw ? variablesOf(rawText(headerText(atRule)), namespaces) : [];
+  const text = rawText(headerText(atRule));
+  const placeAt = headerPlaces(atRule, text);
+  return variablesOf(text, namespaces).filter(({ name, index }) => {
+    const place = placeAt(index);
+    if (place === null || place === 'text') return place !== null;
+    const takesString =
+      STRING_PROPERTIES.has(place.property) || STRING_PROPERTIES.has(withoutPrefix(place.property));
+    // The value of a module is unknown.
+    return !takesString && holdsQuotedString(atRule, name.slice(1));
+  });
 }
 
 /**

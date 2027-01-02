@@ -1,0 +1,10 @@
+@use "sass:math"
+@layer math.div(9px, 2)
+@container (width > math.div(9px, 2))
+  .b
+    top: math.div(9px, 2)
+@import "b.css" layer(math.div(9px, 2))
+@media (width > math.div(9px, 2))
+  .b
+    top: 0
+@layer #{math.div(9px, 2)}

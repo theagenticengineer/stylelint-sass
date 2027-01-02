@@ -215,6 +215,7 @@ describe(RULE, () => {
       'a string in @supports for a property that takes one',
       '$a: "x"\n@supports (content: $a)\n  .a\n    top: 0\n',
     ],
+    ['a string for it in capitals', '$a: "x"\n@supports (CONTENT: $a)\n  .a\n    top: 0\n'],
     [
       'a value in @supports',
       '$a: grid\n@supports (display: $a) and (not (top: $b))\n  .a\n    top: 0\n',

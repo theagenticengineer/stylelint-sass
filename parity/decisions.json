@@ -713,7 +713,7 @@
       "state": "covered",
       "purpose": "Disallow Sass function calls without interpolation in CSS custom property values.",
       "by": "sass/function-no-missing-interpolation-in-custom-property",
-      "reason": "Reports each call of a loaded module, of a Sass built-in and of a `@function` of the file outside interpolation, in a function of CSS too.",
+      "reason": "Reports each call of a loaded module, of a Sass built-in and of a `@function` of the file outside interpolation, in a function of CSS and after each at-rule that Sass writes as text too.",
       "proof": [
         {
           "file": "function-no-missing-interpolation-in-custom-property.sass",
@@ -726,6 +726,10 @@
         {
           "file": "x-function-no-missing-interpolation-in-custom-property-css-function.sass",
           "lines": [2, 3]
+        },
+        {
+          "file": "x-function-no-missing-interpolation-in-custom-property-at-rule.sass",
+          "lines": [2, 3, 6]
         }
       ],
       "scss_on_sass": "crashes",
