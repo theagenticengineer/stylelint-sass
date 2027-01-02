@@ -59,8 +59,11 @@ A slash that Sass writes to the CSS separates two values:
 - Two numbers in an argument of a CSS function: `var(--ratio, 16/9)`, `rotate(1turn/3)`.
 - A name, an interpolation, a color, a list or a CSS function such as `var()` on one side:
   `font: #{$size}/#{$height} serif`, `grid-row: auto/span 2`, `[a] 1fr/[b] 1fr`.
+- A variable of the file that holds text, a list or a calculation that Sass keeps in each of its
+  assignments: `font: $size/1.5` with `$size: clamp(1rem, 2vw, 3rem)`.
 
-A slash that divides gets a report:
+A slash that divides gets a report. [`sass/no-slash-division`](no-slash-division.md) reports it too,
+also with spaces:
 
 - A variable on one side, or another operation: `$a/2`, `1/2 + $a`.
 - Two numbers alone in a variable, a map, parentheses, a default, a `@return`, or an argument of a
@@ -73,7 +76,7 @@ Known limits:
 
 - An operator beside the `if()` function, `if($a, 1, 2)+1`, gets no report.
 - The result of a math function decides some slashes, and the rule reads the text alone. It accepts
-  `min(7px, 9px)/2` in a CSS value, and reports `$x: calc(100% - 1px)/2`.
+  `max($a, 1vw)/2` in a CSS value, and reports `$x: calc(100% - 1px)/2`.
 - A function of a file that `@import` or `as *` loads counts as a CSS function, so
   `half(1px/2)` gets no report.
 - In a file with `@import` or `as *`, `rem()`, `mod()`, `pow()`, `sqrt()` and the other math

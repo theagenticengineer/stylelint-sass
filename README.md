@@ -146,6 +146,7 @@ npx stylelint "src/**/*.sass"
 | [`sass/mixins-before-declarations`](docs/rules/mixins-before-declarations.md)                                                     | `true`       | Ordering       |
 | [`sass/declarations-before-nesting`](docs/rules/declarations-before-nesting.md)                                                   | `true`       | Ordering       |
 | [`sass/no-global-function-names`](docs/rules/no-global-function-names.md)                                                         | `true`       | Modern Sass    |
+| [`sass/no-slash-division`](docs/rules/no-slash-division.md)                                                                       | `true`       | Modern Sass    |
 | [`sass/at-use-no-redundant-alias`](docs/rules/at-use-no-redundant-alias.md)                                                       | `true`       | Modern Sass    |
 | [`sass/at-if-no-null`](docs/rules/at-if-no-null.md)                                                                               | `true`       | Modern Sass    |
 | [`sass/at-use-no-unnamespaced`](docs/rules/at-use-no-unnamespaced.md)                                                             | `true`       | Modern Sass    |

@@ -98,6 +98,7 @@ export default {
     'sass/extends-before-declarations': true,
     'sass/mixins-before-declarations': true,
     'sass/no-global-function-names': true,
+    'sass/no-slash-division': true,
     'sass/at-use-no-redundant-alias': true,
     'sass/at-if-no-null': true,
     'sass/declarations-before-nesting': true,

@@ -277,6 +277,8 @@ describe('sass/operator-no-unspaced, each expression', () => {
     ['a division in a mixin argument', 'a\n  +m(1/2)\n', ['2:7-8 /']],
     ['a division of a product', 'a\n  grid-area: 1*2/3\n', ['2:17-18 /', '2:15-16 *']],
     ['a division of a function of a module', 'a\n  top: math.max(1, 2)/2\n', ['2:22-23 /']],
+    ['a division of a variable with a number', '$b: 1px\na\n  top: $b/2\n', ['3:10-11 /']],
+    ['a division of max() with one unit', 'a\n  top: max($a, 3px)/2\n', ['2:20-21 /']],
     ['a sum of names', 'a\n  top: a+b\n', ['2:9-10 +']],
     ['a division in a variable', '$a: 1/2\n', ['1:6-7 /']],
     ['a division in a return', '@function f()\n  @return 1/2\n', ['2:12-13 /']],
@@ -451,6 +453,12 @@ describe('sass/operator-no-unspaced, each expression', () => {
     ['a ratio in @media', '@media (min-aspect-ratio: 16/9)\n  a\n    top: 0\n'],
     ['a ratio in @supports', '@supports (aspect-ratio: 16/9)\n  a\n    top: 0\n'],
     ['a range in @media', '@media (width>=600px)\n  a\n    top: 0\n'],
+    ['a slash of numbers in an interpolation in calc()', 'a\n  top: calc(#{1px/2})\n'],
+    ['a slash in a CSS function in calc()', 'a\n  top: calc(var(--a, 1px/2))\n'],
+    ['a slash in a function with an interpolated name', 'a\n  top: b-#{$a}(1/2)\n'],
+    ['a slash of max() with two units', 'a\n  font: max(1px, 1vw)/2 serif\n'],
+    ['a slash of a variable that holds text', '$b: auto\na\n  top: $b/2\n'],
+    ['a slash of a kept calculation', '$b: calc(1px + 1%)\na\n  font: $b/2 serif\n'],
     ['type()', 'a\n  width: attr(data-w type(<length>))\n'],
     ['a string with a brace', 'a\n  content: "}+a"\n'],
     ['a comment beside a spaced operator', 'a\n  top: $a /* +1 */ + /* - */ $b\n'],
@@ -474,9 +482,7 @@ describe('sass/operator-no-unspaced, each expression', () => {
   );
 
   it.each(
-    'calc min max clamp hypot sqrt sin cos tan asin acos atan atan2 pow log exp sign mod rem'.split(
-      ' ',
-    ),
+    'calc clamp hypot sqrt sin cos tan asin acos atan atan2 pow log exp sign mod rem'.split(' '),
   )('keeps a slash beside %s() in a value alone', async (name) => {
     for (const written of [name, name.toUpperCase()]) {
       expect(await reports(`a\n  font: ${written}(1px)/2\n`)).toEqual([]);

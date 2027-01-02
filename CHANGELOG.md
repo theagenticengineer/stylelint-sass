@@ -51,6 +51,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `sass/function-unquote-no-unquoted-strings-inside` reports `unquote()` around a string without
   quotes. Sass returns both strings as they are. Both read `string.quote()`, an alias, and a
   variable of the file. `recommended` turns both on ([#204]).
+- `sass/no-slash-division` reports `/` as a division that Sass 1 runs, such as `$gap / 2` and
+  `$half: 1px / 2`. Dart Sass 2 writes the slash to the CSS, as `7px / 2`, with no error and no
+  warning. `math.div()` or `calc()` divides, and `#{$a}/#{$b}` separates two values. The slash of
+  `font: 12px/1.5`, `calc()` and `rgb(0 0 0 / 50%)` stays accepted. `recommended` turns it on
+  ([#160]).
 - `sass/function-color-channel` reports the functions of `sass:color` that read one channel, such as
   `color.red()`, `color.hue()` and `color.alpha()`. Dart Sass 2 stops at them with an error, and
   warns on `color.alpha()` and `color.opacity()`. The message names the call of `color.channel()`
@@ -103,6 +108,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `darken()`, `lighten()`, `desaturate()`, `opacify()`, `fade-in()`, `transparentize()` and
     `fade-out()` give way to `color.scale()` or `color.adjust()`.
   - `feature-exists()` has no replacement, and `meta.feature-exists()` gets a report too ([#161]).
+- `sass/operator-no-unspaced` reports a slash beside `min()` and `max()` when Sass divides there,
+  such as `max($gap, 3px)/2`. It accepts a slash that Sass writes to the CSS inside an
+  interpolation or a CSS function of `calc()`, such as `calc(#{1px/2})`. It also accepts a slash
+  beside a variable of the file that holds text, a list or a calculation that Sass keeps, such as
+  `font: $size/1.5` with `$size: clamp(1rem, 2vw, 3rem)` ([#160]).
 - `sass/no-global-function-names` reports more calls: `keywords()`, `get-mixin()`, `get-module()`,
   `load()`, `module-functions()`, `module-mixins()`, `module-variables()`, a name with `_` such as
   `map_get()`, and `saturate()`, `invert()`, `grayscale()`, `alpha()` and `opacity()` on a color.
@@ -344,6 +354,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#139]: https://github.com/theagenticengineer/stylelint-sass/issues/139
 [#146]: https://github.com/theagenticengineer/stylelint-sass/issues/146
 [#158]: https://github.com/theagenticengineer/stylelint-sass/issues/158
+[#160]: https://github.com/theagenticengineer/stylelint-sass/issues/160
 [#161]: https://github.com/theagenticengineer/stylelint-sass/issues/161
 [#166]: https://github.com/theagenticengineer/stylelint-sass/issues/166
 [#175]: https://github.com/theagenticengineer/stylelint-sass/issues/175
