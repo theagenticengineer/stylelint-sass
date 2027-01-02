@@ -28,7 +28,7 @@ import { CHANNEL_CALLS } from '../../utils/color-channels.js';
 import { isVariable, walkExpressions } from '../../utils/expressions.js';
 import { interpolationEnd } from '../../utils/interpolation.js';
 import { canHaveUnit, takesSass } from '../../utils/operators.js';
-import { nodeText, rangeInNode, withoutCommentText } from '../../utils/source.js';
+import { nodeText, rangeInNode, startOffset, withoutCommentText } from '../../utils/source.js';
 import { unitReader, type UnitReader } from '../../utils/units.js';
 import { assignmentsOf } from '../../utils/variable-values.js';
 
@@ -188,7 +188,7 @@ function isColor(expression: AnyExpression | undefined, readCall: ReadCall, plac
 function isInSupports(expression: AnyExpression, place: Node): boolean {
   if ((place as AtRule).name !== 'supports') return false;
   const text = withoutCommentText(nodeText(place));
-  const index = expression.source!.start!.offset - place.source!.start!.offset;
+  const index = expression.source!.start!.offset - startOffset(place);
   let end = 0;
   for (let start = text.indexOf('#{'); start !== -1 && start < index; ) {
     end = interpolationEnd(text, start);
@@ -291,7 +291,7 @@ const ruleFunction: stylelint.Rule = (primary, secondaryOptions) => {
         const call = readCall(expression);
         const message = call && messageFor(call, node);
         if (!message) return;
-        const index = expression.source!.start!.offset - node.source!.start!.offset;
+        const index = expression.source!.start!.offset - startOffset(node);
         utils.report({
           message,
           node,

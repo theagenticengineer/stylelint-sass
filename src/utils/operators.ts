@@ -20,7 +20,7 @@ import {
   loadedModules,
   type LoadedModules,
 } from './modules.js';
-import { nodeText, withoutCommentText } from './source.js';
+import { nodeText, startOffset, withoutCommentText } from './source.js';
 import type { UnitReader } from './units.js';
 import { assignmentsOf } from './variable-values.js';
 
@@ -68,7 +68,7 @@ export function operatorPlace(
   const leftEnd = left.source?.end?.offset;
   const rightStart = right.source?.start?.offset;
   if (leftEnd === undefined || rightStart === undefined) return null;
-  const from = statement.source?.start?.offset ?? 0;
+  const from = startOffset(statement);
   const between = withoutCommentText(nodeText(statement).slice(leftEnd - from, rightStart - from));
   const index = leftEnd - from + between.indexOf(operator);
   return { index, endIndex: index + operator.length };
@@ -589,7 +589,7 @@ export function walkOperators(root: Root, callback: (operator: WrittenOperator) 
       if (!SYMBOLS.has(operation.operator) || isSeparator(operation)) return;
       const place = operatorPlace(node, operation);
       if (!place) return;
-      const from = node.source!.start!.offset;
+      const from = startOffset(node);
       const text = nodeText(node);
       callback({
         ...place,

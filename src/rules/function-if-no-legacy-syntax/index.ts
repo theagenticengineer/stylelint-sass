@@ -15,7 +15,7 @@
  */
 import stylelint from 'stylelint';
 import { walkExpressions } from '../../utils/expressions.js';
-import { nodeText, rangeInNode } from '../../utils/source.js';
+import { nodeText, rangeInNode, startOffset } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -67,7 +67,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
         // the syntax of CSS as a call too, and its arguments have no source.
         const { source } = expression.arguments;
         if (!source) return;
-        const endIndex = source.start!.offset - node.source!.start!.offset;
+        const endIndex = source.start!.offset - startOffset(node);
         const [name] = NAME.exec(nodeText(node).slice(0, endIndex)) ?? ['if'];
         utils.report({
           message: messages.rejected,

@@ -11,9 +11,13 @@
  * callback too, as a node outside the tree, in source order. A group with a command gives its place
  * to one node for each line, as in SCSS. `walkComments()`, `nodes`, `next()` and `prev()` never show
  * these nodes, so the rules that check comments and empty lines read the same tree as before.
+ *
+ * In a `<style>` block the comments go in the tree, because postcss-html never calls the `walk` of
+ * the root.
  */
-import type { Comment, ChildNode as PostcssNode } from 'postcss';
+import type { Comment, Container, ChildNode as PostcssNode } from 'postcss';
 import { sass, type Root } from 'sass-parser';
+import { clauseRange } from './clauses.js';
 import { commentRanges, nodeText } from './source.js';
 
 /**
@@ -189,6 +193,55 @@ function findComments(root: Root): FoundComments {
     comments.push(...nodes);
   }
   return { comments, replaced };
+}
+
+/**
+ * Puts the disable comments of a `<style>` block in the tree, each after the statement or in the
+ * block that it follows, as SCSS has them. postcss-html walks from the file to the statements of
+ * the block and leaves out the `walk` of its root, so {@link showDisableComments} has no effect
+ * there.
+ *
+ * @param root - The root of the sass-parser tree of the block
+ * @returns The same root
+ *
+ * @example
+ * ```ts
+ * // color: #ggg // stylelint-disable-line color-no-invalid-hex
+ * insertDisableComments(root).nodes.map((node) => node.type); // ['decl', 'comment']
+ * ```
+ */
+export function insertDisableComments(root: Root): Root {
+  const { comments, replaced } = findComments(root);
+  if (comments.length === 0) return root;
+  const statements: PostcssNode[] = [];
+  root.walk((node) => void statements.push(node as unknown as PostcssNode));
+  // An `@else` has the place of its `@if`. The range of its header is read here, because the rules
+  // read it later and a comment between the two would end the chain.
+  const starts = statements.map((node) => {
+    const { start } = placeOf(node);
+    if (node.type !== 'atrule' || node.name !== 'else') return start;
+    return start + clauseRange(node as never).index;
+  });
+  let above: PostcssNode | undefined;
+  let next = 0;
+  for (const comment of comments) {
+    const { offset } = comment.source!.start!;
+    // Stylelint finds a comment that shares its line with code by the text before it.
+    comment.raws.before = /\s*$/.exec(root.source!.input.css.slice(0, offset))![0];
+    while (next < starts.length && starts[next]! <= offset) {
+      above = statements[next++];
+    }
+    if (!above) {
+      (root as unknown as Container).prepend(comment);
+    } else if ('nodes' in above && above.nodes?.length) {
+      above.prepend(comment);
+    } else {
+      above.after(comment);
+    }
+    above = comment;
+  }
+  for (const node of replaced) (node as Comment).remove();
+  return root;
 }
 
 /**

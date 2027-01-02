@@ -5,7 +5,7 @@
  * stays inside the value, spacing disappears, and a trailing `//` comment has no node. These
  * helpers read the text of a node as the author wrote it.
  */
-import type { AtRule, Declaration, Node, Root, Rule } from 'postcss';
+import type { AtRule, Declaration, Node, Root, Rule, Source } from 'postcss';
 import { interpolationEnd } from './interpolation.js';
 
 /**
@@ -17,6 +17,36 @@ import { interpolationEnd } from './interpolation.js';
  */
 function markShift(node: Node): number {
   return node.source?.input.hasBOM && 'sassType' in node ? 1 : 0;
+}
+
+/**
+ * Finds where the text of a `<style>` block starts in a file. postcss-html adds that place to the
+ * offsets of each statement, and the input of the block holds the text of the block alone.
+ *
+ * @param node - A statement of a stylesheet
+ * @returns The offset of the block, and 0 for a statement of a file with one stylesheet
+ */
+function blockShift(node: Node): number {
+  const root = node.root();
+  return root.type === 'root' ? (root.source?.start?.offset ?? 0) : 0;
+}
+
+/**
+ * Returns the offset of a statement on the scale of its expressions. sass-parser counts both from
+ * the start of the stylesheet. In a `<style>` block, postcss-html moves the statements and leaves
+ * the expressions.
+ *
+ * @param statement - A statement of the sass-parser tree
+ * @returns The offset to subtract from the offset of an expression, for an index inside
+ * {@link nodeText}
+ *
+ * @example
+ * ```ts
+ * const index = expression.source!.start!.offset - startOffset(decl);
+ * ```
+ */
+export function startOffset(statement: Node): number {
+  return (statement.source?.start?.offset ?? 0) - blockShift(statement);
 }
 
 /**
@@ -35,7 +65,7 @@ function markShift(node: Node): number {
 export function nodeText(node: Node): string {
   const { source } = node;
   if (!source?.start || !source.end) return '';
-  const shift = markShift(node);
+  const shift = markShift(node) + blockShift(node);
   return source.input.css.slice(source.start.offset - shift, source.end.offset - shift);
 }
 
@@ -340,7 +370,8 @@ export function headerText(atRule: AtRule, from = 0): string {
 }
 
 /**
- * Tells whether a stylesheet is plain CSS, which Sass does not read: a `.css` file.
+ * Tells whether a stylesheet is plain CSS, which Sass does not read: a `.css` file, or a `<style>`
+ * block of CSS.
  *
  * @param root - The root of a stylesheet
  * @returns `true` for CSS, `false` for Sass and for a file with no name
@@ -351,7 +382,9 @@ export function headerText(atRule: AtRule, from = 0): string {
  * ```
  */
 export function isPlainCss(root: Root): boolean {
-  return /\.css$/i.test(root.source?.input.file ?? '');
+  // postcss-html names the language of a `<style>` block, whatever the name of the file.
+  const { input, lang } = (root.source ?? {}) as Partial<Source> & { lang?: string };
+  return lang ? /^css$/i.test(lang) : /\.css$/i.test(input?.file ?? '');
 }
 
 /**

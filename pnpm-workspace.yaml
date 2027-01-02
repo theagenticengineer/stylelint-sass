@@ -18,3 +18,9 @@ overrides:
   # renders it. katex 0.18 brings commander 15, which needs Node.js 22.12 or later, and the katex
   # command line alone loads it. Remove when micromark-extension-math accepts katex 0.18.2 or later.
   'micromark-extension-math>katex': '^0.18.2'
+
+  # postcss-html 1.8.1 brings htmlparser2 8, which asks for domutils ^3.0.1, with open advisories
+  # fixed in domutils 4.1.0. postcss-html 2 needs Node.js 22.12, and its htmlparser2 9 asks for
+  # domutils 3 too. domutils 4 is an ES module, which Node.js 20.19 and later can load with
+  # require(). Remove when htmlparser2 in the tree of postcss-html accepts domutils 4.1.0 or later.
+  'htmlparser2>domutils': '^4.1.0'

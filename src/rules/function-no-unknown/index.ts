@@ -25,7 +25,7 @@ import {
 } from '../../utils/modules.js';
 import { matchesOption } from '../../utils/patterns.js';
 import { rawText } from '../../utils/raw-text.js';
-import { nodeText, rangeInNode } from '../../utils/source.js';
+import { nodeText, rangeInNode, startOffset } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -105,11 +105,11 @@ interface Call {
 function callsOf(root: Root): Call[] {
   const calls: Call[] = [];
   root.walk((node) => {
-    const start = node.source?.start?.offset;
-    if (start === undefined || node.type === 'comment') return;
+    if (!node.source?.start || node.type === 'comment') return;
     // A condition of `@supports` asks for a value that a browser may not know.
     if (node.type === 'atrule' && /^(?:supports|import)$/i.test(node.name)) return;
     const text = nodeText(node);
+    const start = startOffset(node);
     walkExpressions(node, (expression) => {
       const { source, sassType } = expression;
       if (!source?.start || !source.end) return;

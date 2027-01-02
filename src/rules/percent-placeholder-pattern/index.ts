@@ -20,7 +20,7 @@ import {
   toRegExp,
   unescapeIdentifier,
 } from '../../utils/patterns.js';
-import { rangeInNode } from '../../utils/source.js';
+import { rangeInNode, startOffset } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -92,7 +92,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
     if (!pattern) return;
 
     root.walkRules((rule) => {
-      const from = rule.source!.start!.offset;
+      const from = startOffset(rule);
       for (const placeholder of placeholdersOf(rule)) {
         const written = String(placeholder.placeholder);
         // An interpolated name is only known once Sass runs.

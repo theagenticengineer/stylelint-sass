@@ -16,7 +16,7 @@ import type { Node } from 'postcss';
 import type { ForwardRule, UseRule } from 'sass-parser';
 import stylelint from 'stylelint';
 import { configurationReader } from '../../utils/loads.js';
-import { nodeText, rangeInNode } from '../../utils/source.js';
+import { nodeText, rangeInNode, startOffset } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -76,13 +76,13 @@ const ruleFunction: stylelint.Rule = (primary) => {
     root.walk((node) => {
       const { configuration } = node as object as Partial<UseRule | ForwardRule>;
       for (const { source } of configuration?.variables() ?? []) {
-        const index = source!.start!.offset - node.source!.start!.offset;
+        const index = source!.start!.offset - startOffset(node);
         check(node, index, /^\$[^\s:/]+/.exec(nodeText(node).slice(index))![0]);
       }
       for (const { key } of readConfiguration(node)) {
         const name = key.sassType === 'string' ? key.text.asPlain : null;
         if (name === null) continue;
-        const from = node.source!.start!.offset;
+        const from = startOffset(node);
         const index = key.source!.start!.offset - from;
         check(node, index, nodeText(node).slice(index, key.source!.end!.offset - from), name);
       }

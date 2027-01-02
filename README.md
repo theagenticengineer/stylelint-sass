@@ -222,6 +222,44 @@ export default {
   [docs/parity.md](docs/parity.md) names the counterpart of each rule, and the rules that have none
   yet.
 
+### Vue and HTML files
+
+[postcss-html](https://github.com/ota-meshi/postcss-html) reads the `<style>` blocks of a `.vue` or
+`.html` file. It reads `<style lang="scss">` with postcss-scss, and skips that block without a
+message when postcss-scss is missing:
+
+```bash
+npm install --save-dev postcss@latest postcss-html postcss-scss
+```
+
+Add one more override to your config. It is the same in each setup above:
+
+```js
+// stylelint.config.js
+import sass from '@theagenticengineer/stylelint-sass/syntax';
+import postcssHtml from 'postcss-html';
+
+export default {
+  // ... your config
+  overrides: [
+    // ... your other overrides
+    {
+      files: ['**/*.vue', '**/*.html'],
+      customSyntax: postcssHtml({ sass }),
+      extends: ['@theagenticengineer/stylelint-sass/recommended'],
+      computeEditInfo: false,
+    },
+  ],
+};
+```
+
+- postcss-html 2 needs Node.js 22.12 or later. On Node.js 20, install `postcss-html@1`.
+- The override reaches each `<style>` block of the file. A CSS or SCSS block also loses its edits and
+  the core rules that `recommended` turns off.
+- The `null` lines in `rules` of your `.sass` override belong in this override too.
+- Keep the SCSS configs out of this override. They stop the run on a file with a `<style lang="sass">`
+  block.
+
 ## Rules
 
 <!-- markdownlint-disable MD013 -->
@@ -403,6 +441,15 @@ text:
   - In a run that mixes `.css` and `.sass` files, the `.css` files are fixed on disk, then the
     run stops and prints no report. Keep `.sass` files out of a `--fix` run:
     `stylelint --fix "src/**/*.css"`, then `stylelint "src/**/*.sass"`.
+  - A file with a `<style lang="sass">` block stops a `--fix` run in the same way.
+- `<style lang="sass">` needs one copy of PostCSS for Stylelint and postcss-html. With two copies, the
+  run stops with `Cannot read properties of undefined`.
+  - `npm ls postcss`, `pnpm why postcss` or `yarn why postcss` shows the copy of each package.
+    sass-parser can have a copy of its own.
+  - The install line of [Vue and HTML files](#vue-and-html-files) gives one copy. With Yarn 1 and an
+    older lock file, run `yarn upgrade stylelint postcss postcss-html` too.
+- A `<style lang="sass">` block that is indented as a whole gives a syntax error, as in Dart Sass.
+  Prettier writes this form with `vueIndentScriptAndStyle: true`.
 - `recommended` offers no edit on `.sass`. It sets `disableFix: true` on each fixable rule, so
   every report stays, and no report carries an edit for an editor (`computeEditInfo`).
   - A fixable rule that you turn on outside `recommended` can stop the run in an editor, which sets
