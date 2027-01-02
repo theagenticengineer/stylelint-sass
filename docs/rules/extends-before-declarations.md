@@ -34,6 +34,9 @@ This ordering is especially helpful in larger codebases where a rule block may e
 placeholders and declare many properties. A consistent structure makes it easier to scan for
 inherited styles without reading the entire block.
 
+A variable is no declaration, because it writes no CSS. So `$gap: 1px` and `config.$gap: 1px` can
+stand above an `@extend`.
+
 ## Configuration
 
 ```json
@@ -68,6 +71,14 @@ inherited styles without reading the entire block.
 ```
 
 ## GOOD
+
+```sass
+// A variable above @extend
+.alert
+  $gap: 8px
+  @extend %message-base
+  padding: $gap
+```
 
 ```sass
 // @extend before all declarations

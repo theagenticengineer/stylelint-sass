@@ -35,6 +35,9 @@ come last:
 Some mixins like responsive wrappers (`+respond-to`) use `@content` and naturally belong near the
 declarations they affect. Use the `ignore` option to exempt these from the ordering requirement.
 
+A variable is no declaration, because it writes no CSS. So `$gap: 1px` and `config.$gap: 1px` can
+stand above an include, which often reads them.
+
 ## Configuration
 
 ```json
@@ -90,6 +93,14 @@ mixins that wrap `@content` and belong near the declarations they affect.
 ```
 
 ## GOOD
+
+```sass
+// A variable above the mixin that reads it
+.card
+  $gap: 8px
+  +shadow($gap)
+  padding: $gap
+```
 
 ```sass
 // Mixins before declarations

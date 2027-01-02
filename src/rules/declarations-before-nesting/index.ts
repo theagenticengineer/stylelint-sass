@@ -67,7 +67,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
 
         if (kind === 'nested-rule') {
           seenNestedRule = true;
-        } else if (kind === 'declaration' && seenNestedRule) {
+        } else if ((kind === 'declaration' || kind === 'variable') && seenNestedRule) {
           utils.report({
             message: messages.rejected,
             node: child,
