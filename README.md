@@ -128,6 +128,42 @@ export default config;
 npx stylelint "src/**/*.sass"
 ```
 
+### Beside another config
+
+A project that extends another config, such as `stylelint-config-standard`, gives its `.sass` files
+an override of their own:
+
+```js
+// stylelint.config.js
+export default {
+  extends: ['stylelint-config-standard'],
+  overrides: [
+    {
+      files: ['**/*.sass'],
+      customSyntax: '@theagenticengineer/stylelint-sass/syntax',
+      extends: ['@theagenticengineer/stylelint-sass/recommended'],
+      computeEditInfo: false,
+      rules: {
+        'declaration-no-important': null,
+        'sass/declaration-no-important': true,
+      },
+    },
+  ],
+};
+```
+
+- The override comes after the other config, so `recommended` turns off the core rules that
+  [Recommended config](#recommended-config) lists. The `.css` files keep each rule of the other
+  config.
+- `computeEditInfo: false` matters in an editor. The Stylelint extension of VS Code asks for the edit
+  of each report, and the run then stops on most `.sass` files with an error, such as
+  `stylelint-sass cannot write the indented syntax`. With this line each report stays, and has no edit.
+- `rules` of the override holds your own choices for `.sass` files. The `rules` at the root of the
+  config reach the `.sass` files too, and win over `recommended`.
+  - A `sass/*` rule belongs in the override. At the root, it gives `Unknown rule` on each `.css` file.
+  - A core rule that `recommended` turns off needs `null` in the override when the root turns it on.
+    With `'declaration-no-important': true` at the root and no `null`, the run stops on `.sass`.
+
 ## Rules
 
 <!-- markdownlint-disable MD013 -->
@@ -209,8 +245,8 @@ has a default, at that default, and these core Stylelint rules:
 - `shorthand-property-no-redundant-values`
 
 It turns off each core rule that a `sass/*` rule takes the place of, because the core rule
-reports valid Sass or throws on a `.sass` file. So list `recommended` after a config that turns
-one of them on:
+reports valid Sass or throws on a `.sass` file. So a config that turns one of them on comes before
+`recommended`, as in [Beside another config](#beside-another-config):
 
 - `function-no-unknown`, which reports each `@function` of the stylesheet
 - `property-no-unknown`
@@ -222,13 +258,22 @@ one of them on:
 
 `sass/selector-no-invalid` runs that core rule. On an older Stylelint it reports nothing.
 
+It also turns off three core rules that `stylelint-config-standard` turns on, because each one stops
+the run with an error on a valid `.sass` file:
+
+- `annotation-no-unknown`
+- `keyframe-declaration-no-important`
+- `comment-whitespace-inside`
+
 `sass/declaration-block-no-duplicate-properties` runs with
 `ignore: ["consecutive-duplicates-with-different-syntaxes"]`, as `stylelint-config-recommended`
 sets its core rule: `width: 100px` before `width: fit-content` is a fallback, and it passes.
 
 A rule with the default `off` is opt-in: `sass/declaration-no-important`,
 `sass/declaration-block-no-redundant-longhand-properties` and `sass/function-no-list-slash`. Turn each
-one on in `rules`. The last one is for a project that compiles with Dart Sass 2 alone.
+one on in `rules`, or in `rules` of the `.sass` override
+[beside another config](#beside-another-config). The last one is for a project that compiles with
+Dart Sass 2 alone.
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.
@@ -259,14 +304,19 @@ text:
   `sass/declaration-block-no-redundant-longhand-properties` run their core rules on the CSS
   view, and `sass/declaration-no-important` reads `!important` from the source text.
   `recommended` turns the first one on, and turns the three core rules off.
+- `annotation-no-unknown` and `keyframe-declaration-no-important` read `Declaration.important` too,
+  and throw `Not yet implemented`. `recommended` turns both off. Sass itself stops at an unknown
+  annotation, such as `!importnt`, except in raw text such as a custom property.
+  `sass/declaration-no-important` reports `!important` in a keyframe, as in any other declaration.
+- `comment-whitespace-inside` throws `Invalid comment` on a `//` comment. `recommended` turns it off,
+  so no rule checks the spaces inside `/* */` on `.sass`.
 - `selector-no-invalid` reads a selector as CSS, so it reports a placeholder in a selector list
   (`.a, %card`) and a numeric suffix of the parent selector (`&-1`). `sass/selector-no-invalid`
   runs the core rule on the selectors as CSS, where `%card` is `.card`. `recommended` turns it
   on, and turns the core rule off.
 - `function-no-unknown` reports user-defined Sass functions, such as `double()` from
   `@function double`, because CSS does not define them; it skips namespaced calls such as
-  `math.div()`. `recommended` turns it off, so list `recommended` after
-  `stylelint-config-standard` in `extends`.
+  `math.div()`. `recommended` turns it off.
 - `value-no-invalid` cannot parse a `$variable` inside a plain function call or a space-separated
   list: it reports `double($gap)`, `rgba($c, 0.5)` and `1px solid $c`. `recommended` leaves it
   off.
@@ -276,6 +326,8 @@ text:
 - `at-rule-no-vendor-prefix` reports `@-moz-document`, which browsers read only in their own style
   sheets. Dart Sass 2 writes the at-rule to the CSS with no warning, and the core rule also reports
   `@-moz-document url-prefix()`, a common way to reach Firefox alone. `recommended` leaves it off.
+- `stylelint-config-standard` 41.1 turns on the three rules above that `recommended` leaves off. When
+  one of them reports valid Sass, set it to `null` in `rules` of the `.sass` override.
 - sass-parser leaves `@charset` out of the AST, because Sass writes the charset itself, so
   `at-charset-rule-no-invalid` never reports in `.sass`.
 - `relative-selector-nesting-notation` with `"implicit"` reports the same selectors as
@@ -295,8 +347,11 @@ text:
     `stylelint --fix "src/**/*.css"`, then `stylelint "src/**/*.sass"`.
 - `recommended` offers no edit on `.sass`. It sets `disableFix: true` on each fixable rule, so
   every report stays, and no report carries an edit for an editor (`computeEditInfo`).
-  - A fixable rule that you turn on outside `recommended` needs the same setting, because its
-    edit is SCSS: `"some-fixable-rule": [true, { "disableFix": true }]`.
+  - A fixable rule that you turn on outside `recommended` can stop the run in an editor, which sets
+    `computeEditInfo: true`. Give the rule the same setting:
+    `"some-fixable-rule": [true, { "disableFix": true }]`. Or set `computeEditInfo: false` in an
+    override for `.sass` files, as in [Beside another config](#beside-another-config). At the root of
+    the config, the option of the editor wins over it.
   - Stylelint as a PostCSS plugin with `fix: true` loses the reports of a fixable rule that has
     no `disableFix: true`: the rule changes the tree in place of the report, and the changed tree
     is never written.

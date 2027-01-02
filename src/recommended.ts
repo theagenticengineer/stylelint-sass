@@ -80,6 +80,12 @@ export default {
     'declaration-no-important': null,
     'declaration-block-no-redundant-longhand-properties': null,
     ...replacedNewerCoreRules,
+    // Off: each of these core rules stops the run on valid `.sass`, and stylelint-config-standard
+    // turns it on. The first two read `Declaration.important`, which sass-parser has yet to build.
+    // The last one throws on a `//` comment.
+    'annotation-no-unknown': null,
+    'keyframe-declaration-no-important': null,
+    'comment-whitespace-inside': null,
 
     // Removed in Stylelint 16, with the other formatting rules. Prettier formats SCSS and Less,
     // and has no parser for the indented syntax, so no tool takes their place on `.sass`:
