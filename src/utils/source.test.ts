@@ -11,6 +11,7 @@ import {
   nodeText,
   rangeInNode,
   selectorText,
+  sourcePlace,
 } from './source.js';
 
 /** The parser that `stylelint-config-recommended-scss` depends on. */
@@ -55,6 +56,19 @@ describe('nodeText', () => {
     const child = rule.first!;
     child.remove();
     expect(nodeText(child)).toBe('top: 2px');
+  });
+});
+
+describe('sourcePlace', () => {
+  it.each([
+    ['PostCSS', postcss.parse],
+    ['postcss-scss', postcssScss.parse],
+  ])('ends an at-rule with no end at the end of the text in %s', (_name, parse) => {
+    const code = '.a { top: 0 }\n@import';
+    const [rule, atRule] = parse(code).nodes;
+    expect(atRule!.source!.end).toBeUndefined();
+    expect(sourcePlace(rule!)).toEqual({ start: 0, end: 13 });
+    expect(sourcePlace(atRule!)).toEqual({ start: 14, end: code.length });
   });
 });
 

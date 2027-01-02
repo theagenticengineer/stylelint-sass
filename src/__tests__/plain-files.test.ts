@@ -3,9 +3,9 @@ import { createRequire } from 'node:module';
 import { scss } from 'sass-parser';
 import stylelint from 'stylelint';
 import plugin from '../index.js';
-import recommended from '../recommended.js';
 // Lets the nodes of sass-parser keep their classes in the PostCSS copy of Stylelint.
 import '../syntax.js';
+import { ruleOption } from './rule-option.js';
 
 /**
  * A run can hold `.css` and `.scss` files beside `.sass` files, and one rule that throws stops the
@@ -73,6 +73,16 @@ const SCSS: [name: string, code: string][] = [
   ],
 ];
 
+/**
+ * Files that stop in the middle of a statement. PostCSS and postcss-scss read them, and give the
+ * last at-rule no end.
+ */
+const CUT: [name: string, code: string][] = [
+  ['an at-rule', '.a { top: 0 }\n/* stylelint-disable-line */\n@import'],
+  ['a second load', '@import "a";\n/* b */\n@import\n'],
+  ['an at-rule of Sass', '@include'],
+];
+
 /** The parser of `stylelint-config-recommended-scss`. Its tree has PostCSS nodes alone. */
 const postcssScss = createRequire(createRequire(import.meta.url).resolve('stylelint-scss'))(
   'postcss-scss',
@@ -86,8 +96,8 @@ const sassParserScss = {
 } as stylelint.CustomSyntax;
 
 /**
- * Lints a stylesheet with one rule of the plugin. `recommended` gives the option, and `true` turns
- * on a rule that it leaves out.
+ * Lints a stylesheet with one rule of the plugin. `recommended` or the page of the rule gives the
+ * option.
  *
  * @param ruleName - The full name, with `sass/`
  * @param code - The text to lint
@@ -100,7 +110,7 @@ async function problems(ruleName: string, code: string, customSyntax?: stylelint
     config: {
       ...(customSyntax ? { customSyntax } : {}),
       plugins: ['./src/index.ts'],
-      rules: { [ruleName]: recommended.rules[ruleName as keyof typeof recommended.rules] ?? true },
+      rules: { [ruleName]: ruleOption(ruleName) },
     },
   });
   const { invalidOptionWarnings, parseErrors, warnings } = results[0]!;
@@ -121,6 +131,11 @@ describe.each(plugin.map(({ ruleName }) => ruleName))('%s on a file of another s
   });
 
   it.each(SCSS)('reads %s of postcss-scss', async (_name, code) => {
+    expect(await problems(rule, code, postcssScss)).toEqual([]);
+  });
+
+  it.each(CUT)('reads a file that ends with %s', async (_name, code) => {
+    expect(await problems(rule, code)).toEqual([]);
     expect(await problems(rule, code, postcssScss)).toEqual([]);
   });
 });

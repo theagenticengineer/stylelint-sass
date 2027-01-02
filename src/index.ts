@@ -35,11 +35,14 @@ import propertyNoUnknown from './rules/property-no-unknown/index.js';
 import declarationPropertyValueNoUnknown from './rules/declaration-property-value-no-unknown/index.js';
 import declarationNestedPropertiesNoDividedGroups from './rules/declaration-nested-properties-no-divided-groups/index.js';
 import declarationBlockNoDuplicateProperties from './rules/declaration-block-no-duplicate-properties/index.js';
+import commentNoLoud from './rules/comment-no-loud/index.js';
 import declarationNoImportant from './rules/declaration-no-important/index.js';
 import selectorNoInvalid from './rules/selector-no-invalid/index.js';
 import declarationBlockNoRedundantLonghandProperties from './rules/declaration-block-no-redundant-longhand-properties/index.js';
 import functionNoMissingInterpolationInCustomProperty from './rules/function-no-missing-interpolation-in-custom-property/index.js';
 import dollarVariableNoMissingInterpolation from './rules/dollar-variable-no-missing-interpolation/index.js';
+import doubleSlashCommentInline from './rules/double-slash-comment-inline/index.js';
+import doubleSlashCommentWhitespaceInside from './rules/double-slash-comment-whitespace-inside/index.js';
 import functionNoUnknown from './rules/function-no-unknown/index.js';
 import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-underscore/index.js';
 import loadPartialExtension from './rules/load-partial-extension/index.js';
@@ -117,6 +120,9 @@ const rules: stylelint.Plugin[] = [
   keyframeDeclarationNoImportant,
   functionColorNoCssFilter,
   noUnusedPrivateMembers,
+  commentNoLoud,
+  doubleSlashCommentInline,
+  doubleSlashCommentWhitespaceInside,
 ];
 
 export default rules.map(withoutEdits);

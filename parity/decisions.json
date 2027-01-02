@@ -363,18 +363,21 @@
       "scss_on_sass": "reports"
     },
     "comment-no-loud": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow `/*`-comments.",
-      "reason": "recommended reports nothing on a \"/*\" comment; the wiki deferred sass/comment-no-loud to v0.2 and 0.2.0 ships without it.",
-      "issue": 173,
+      "by": "sass/comment-no-loud",
+      "reason": "Reports the same comments, and also one inside a value or a selector, which has no node. The option `ignore: [\"preserved-comments\"]` accepts a licence with `/*!`. On .sass the counterpart reports each `//` comment too.",
       "proof": [
         {
           "file": "comment-no-loud.sass",
-          "lines": []
+          "lines": [1]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 8
+      "rank": 8,
+      "options": {
+        "sass/comment-no-loud": [true]
+      }
     },
     "declaration-nested-properties": {
       "state": "missing",
@@ -615,32 +618,38 @@
       "rank": 35
     },
     "double-slash-comment-inline": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require or disallow `//`-comments to be inline comments.",
-      "reason": "A trailing \"//\" comment compiles in .sass and recommended reports nothing.",
-      "issue": 173,
+      "by": "sass/double-slash-comment-inline",
+      "reason": "Reports the same comments with both options. It reads `//` in a custom property and in `url-prefix()` as text, as Sass does, and the report stands at the comment. The place of the counterpart moves two characters for each `//` before it.",
       "proof": [
         {
           "file": "double-slash-comment-inline.sass",
-          "lines": []
+          "lines": [3]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 42
+      "rank": 42,
+      "options": {
+        "sass/double-slash-comment-inline": ["never"]
+      }
     },
     "double-slash-comment-whitespace-inside": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require or disallow whitespace after the `//` in `//`-comments",
-      "reason": "recommended reports nothing on \"//comment\".",
-      "issue": 173,
+      "by": "sass/double-slash-comment-whitespace-inside",
+      "reason": "Reports each `//` line of a group, and a comment after code. The counterpart is silent on .sass.",
       "proof": [
         {
           "file": "double-slash-comment-whitespace-inside.sass",
-          "lines": []
+          "lines": [1]
         }
       ],
       "scss_on_sass": "silent",
-      "rank": 27
+      "rank": 27,
+      "options": {
+        "sass/double-slash-comment-whitespace-inside": ["always"]
+      }
     },
     "function-calculation-no-interpolation": {
       "state": "missing",

@@ -315,6 +315,9 @@ export default {
 | [`sass/function-if-no-legacy-syntax`](docs/rules/function-if-no-legacy-syntax.md)                                                 | `true`       | Modern Sass    |
 | [`sass/function-color-no-css-filter`](docs/rules/function-color-no-css-filter.md)                                                 | `true`       | Modern Sass    |
 | [`sass/no-unused-private-members`](docs/rules/no-unused-private-members.md)                                                       | `true`       | Module System  |
+| [`sass/comment-no-loud`](docs/rules/comment-no-loud.md)                                                                           | off          | Best Practices |
+| [`sass/double-slash-comment-inline`](docs/rules/double-slash-comment-inline.md)                                                   | off          | Best Practices |
+| [`sass/double-slash-comment-whitespace-inside`](docs/rules/double-slash-comment-whitespace-inside.md)                             | off          | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -407,11 +410,15 @@ A name in the argument of a function still gets a report, such as `Foo` in `map-
 `ignore: ["consecutive-duplicates-with-different-syntaxes"]`, as `stylelint-config-recommended`
 sets its core rule: `width: 100px` before `width: fit-content` is a fallback, and it passes.
 
-A rule with the default `off` is opt-in: `sass/declaration-no-important`,
-`sass/declaration-block-no-redundant-longhand-properties` and `sass/function-no-list-slash`. Turn each
-one on in `rules`, or in `rules` of the `.sass` override
-[beside another config](#beside-another-config). The last one is for a project that compiles with
-Dart Sass 2 alone.
+A rule with the default `off` is opt-in. Turn it on in `rules`, or in `rules` of the `.sass` override
+[beside another config](#beside-another-config):
+
+- `sass/declaration-no-important`
+- `sass/declaration-block-no-redundant-longhand-properties`
+- `sass/function-no-list-slash`, for a project that compiles with Dart Sass 2 alone
+- `sass/comment-no-loud`
+- `sass/double-slash-comment-inline`
+- `sass/double-slash-comment-whitespace-inside`
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.

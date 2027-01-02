@@ -4,6 +4,7 @@ import customSyntax from '../syntax.js';
 import plugin from '../index.js';
 import recommended from '../recommended.js';
 import { compile, sass1, sass2 } from './dart-sass.js';
+import { ruleOption } from './rule-option.js';
 
 /** How the plugin meets one deprecation that Dart Sass 2 ended. */
 type Coverage = { rule: string } | { parser: string } | { noRule: string } | { outOfScope: string };
@@ -197,8 +198,8 @@ describe('the deprecations that Dart Sass 2 keeps', () => {
     const optIn = plugin
       .map(({ ruleName }) => ruleName)
       .filter((name) => !(name in recommended.rules));
-    expect(await reported(Object.fromEntries(optIn.map((name) => [name, true])))).toEqual(
-      'optIn' in coverage ? [coverage.optIn] : [],
-    );
+    expect(
+      await reported(Object.fromEntries(optIn.map((name) => [name, ruleOption(name)]))),
+    ).toEqual('optIn' in coverage ? [coverage.optIn] : []);
   });
 });
