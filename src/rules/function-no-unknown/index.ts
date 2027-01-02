@@ -11,12 +11,17 @@
  *   width: clac(1px)
  * ```
  */
-import type { AtRule, ChildNode, Declaration, Result, Root } from 'postcss';
+import type { ChildNode, Declaration, Result, Root } from 'postcss';
 import stylelint from 'stylelint';
 import { RECENT_CSS_FUNCTIONS } from '../../utils/css-functions.js';
 import { runCoreRule } from '../../utils/css-view.js';
 import { walkExpressions } from '../../utils/expressions.js';
-import { isGlobalFunction, loadedModules, sassName } from '../../utils/modules.js';
+import {
+  hasForeignMembers,
+  isGlobalFunction,
+  loadedModules,
+  sassName,
+} from '../../utils/modules.js';
 import { matchesOption } from '../../utils/patterns.js';
 import { rawText } from '../../utils/raw-text.js';
 import { nodeText, rangeInNode } from '../../utils/source.js';
@@ -126,24 +131,6 @@ function callsOf(root: Root): Call[] {
 }
 
 /**
- * Tells whether a file loads members with no namespace from a file that the rule cannot read.
- *
- * @param root - The root of the sass-parser tree
- * @param unnamespaced - The modules that `as *` loads
- * @returns `true` for `as *` on a module of a project, and for `@import` of a Sass file
- */
-function hasForeignMembers(root: Root, unnamespaced: readonly string[]): boolean {
-  if (unnamespaced.some((url) => !url.startsWith('sass:'))) return true;
-  let found = false;
-  root.walkAtRules('import', (atRule) => {
-    const { imports } = atRule as AtRule & { imports?: { nodes: { sassType: string }[] } };
-    // `@import "a.css"` and `@import url(a)` are CSS.
-    if (imports?.nodes.some(({ sassType }) => sassType === 'dynamic-import')) found = true;
-  });
-  return found;
-}
-
-/**
  * Asks the core rule which names are unknown to CSS.
  *
  * @param names - The names of the calls
@@ -194,7 +181,7 @@ const ruleFunction: stylelint.Rule = (primary, secondaryOptions) => {
     if (!validOptions) return;
 
     const modules = loadedModules(root);
-    if (hasForeignMembers(root, modules.unnamespaced)) return;
+    if (hasForeignMembers(root, modules)) return;
 
     const functions = new Set<string>();
     root.walkAtRules('function', ({ params }) => {

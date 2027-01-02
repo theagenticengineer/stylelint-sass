@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 21, "core": 2, "partial": 9, "missing": 37, "excluded": 4 },
+    "stylelint_scss": { "covered": 24, "core": 2, "partial": 6, "missing": 37, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -192,20 +192,19 @@
       "name": "at-if-no-null",
       "purpose": "Disallow `null` in `@if` statements.",
       "scss_config": "recommended",
-      "state": "partial",
+      "state": "covered",
       "by": "sass/at-if-no-null",
-      "reason": "Reports \"== null\", \"!= null\" and \"null != $a\" after @if, and misses the same test after @else if.",
+      "reason": "Reports \"== null\", \"!= null\" and \"null != $a\" in each condition of @if and @else if, and names the clause. The counterpart accepts \"$a != null and $a > 1\", which \"$a and $a > 1\" replaces.",
       "issue": null,
       "proof": [
         {
           "file": "parity/cases/at-if-no-null.sass",
-          "reported": ["3:sass/at-if-no-null", "5:sass/at-if-no-null"]
+          "reported": ["3:sass/at-if-no-null", "5:sass/at-if-no-null", "9:sass/at-if-no-null"]
         },
-        { "file": "parity/cases/x-at-if-no-null.sass", "reported": ["8:sass/at-if-no-null"] }
-      ],
-      "gaps": [
-        { "file": "x-at-if-no-null.sass", "lines": [5] },
-        { "file": "at-if-no-null.sass", "lines": [9] }
+        {
+          "file": "parity/cases/x-at-if-no-null.sass",
+          "reported": ["5:sass/at-if-no-null", "8:sass/at-if-no-null"]
+        }
       ],
       "stylelint_scss_rule_on_sass": "reports"
     },
@@ -497,9 +496,9 @@
       "name": "dimension-no-non-numeric-values",
       "purpose": "Disallow non-numeric values when interpolating a value with a unit.",
       "scss_config": null,
-      "state": "partial",
+      "state": "covered",
       "by": "sass/dimension-no-non-numeric-values",
-      "reason": "Reports declaration values and @return, and misses @include, @if, @each and @debug params.",
+      "reason": "Reports an interpolation with a unit in each value, argument and condition, and also `$n + \"px\"`, which the counterpart accepts. The message of @debug, @warn and @error is text, so it gets no report, and the counterpart reports it. Both accept a string in quotes, a longer name and a custom property.",
       "issue": null,
       "proof": [
         {
@@ -508,15 +507,22 @@
             "3:sass/dimension-no-non-numeric-values",
             "4:sass/dimension-no-non-numeric-values",
             "5:sass/dimension-no-non-numeric-values",
-            "7:sass/dimension-no-non-numeric-values"
+            "7:sass/dimension-no-non-numeric-values",
+            "9:sass/dimension-no-non-numeric-values",
+            "10:sass/dimension-no-non-numeric-values"
           ]
         },
         {
           "file": "parity/cases/x-dimension-no-non-numeric-values.sass",
-          "reported": ["2:sass/dimension-no-non-numeric-values", "12:sass/no-debug"]
+          "reported": [
+            "2:sass/dimension-no-non-numeric-values",
+            "6:sass/dimension-no-non-numeric-values",
+            "7:sass/dimension-no-non-numeric-values",
+            "9:sass/dimension-no-non-numeric-values",
+            "12:sass/no-debug"
+          ]
         }
       ],
-      "gaps": [{ "file": "x-dimension-no-non-numeric-values.sass", "lines": [6, 7, 9, 12] }],
       "stylelint_scss_rule_on_sass": "crashes"
     },
     {
@@ -1130,9 +1136,9 @@
       "name": "operator-no-unspaced",
       "purpose": "Disallow unspaced operators in Sass operations.",
       "scss_config": "recommended",
-      "state": "partial",
+      "state": "covered",
       "by": "sass/operator-no-unspaced",
-      "reason": "Reports variable initialisers, values, @include args and @if tests, and misses operators inside #{} interpolation.",
+      "reason": "Reports each operator of a Sass expression, also inside #{}, and names its place. Accepts a slash that Sass writes to the CSS, such as \"12px/1.5\" and \"rgb(0 0 0/50%)\".",
       "issue": null,
       "proof": [
         {
@@ -1149,17 +1155,22 @@
           "file": "parity/cases/x-operator-no-unspaced.sass",
           "reported": [
             "3:sass/dimension-no-non-numeric-values",
+            "3:sass/operator-no-unspaced",
             "4:sass/mixins-before-declarations",
             "4:sass/operator-no-unspaced",
+            "5:sass/operator-no-unspaced",
             "6:sass/operator-no-unspaced"
           ]
         },
         {
           "file": "parity/cases/x-operator-no-unspaced-interpolation.sass",
-          "reported": ["3:sass/dimension-no-non-numeric-values"]
+          "reported": [
+            "3:sass/dimension-no-non-numeric-values",
+            "3:sass/operator-no-unspaced",
+            "4:sass/operator-no-unspaced"
+          ]
         }
       ],
-      "gaps": [{ "file": "x-operator-no-unspaced-interpolation.sass", "lines": [3, 4] }],
       "stylelint_scss_rule_on_sass": "crashes"
     },
     {
@@ -1266,7 +1277,7 @@
       "scss_config": null,
       "state": "covered",
       "by": "sass/selector-no-redundant-nesting-selector",
-      "reason": "Reports \"& .b\", \"& > .c\", bare \"&\", \"& + .b\", \"& ~ .c\" and \"& d\".",
+      "reason": "Reports \"& .b\", \"& > .c\", \"& + .b\", \"& ~ .c\" and \"& d\". Accepts \"&\" beside a second \"&\", as in \"& .b:not(&--c)\", and \"&\" alone.",
       "issue": null,
       "proof": [
         {
@@ -1275,6 +1286,14 @@
             "2:sass/selector-no-redundant-nesting-selector",
             "4:sass/selector-no-redundant-nesting-selector",
             "6:no-duplicate-selectors"
+          ]
+        },
+        {
+          "file": "parity/cases/x-selector-no-redundant-nesting-selector.sass",
+          "reported": [
+            "2:sass/selector-no-union-class-name",
+            "4:no-descending-specificity",
+            "4:sass/selector-no-redundant-nesting-selector"
           ]
         }
       ],

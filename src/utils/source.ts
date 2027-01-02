@@ -202,6 +202,21 @@ export function commentRanges(text: string): [number, number][] {
   return ranges;
 }
 
+/**
+ * Replaces each comment of a text by spaces, so every index stays the same.
+ *
+ * @param text - A source text
+ * @returns The text with a run of spaces in place of each comment
+ *
+ * @example
+ * ```ts
+ * withoutCommentText('$a /* + *\/ + 1'); // '$a         + 1'
+ * ```
+ */
+export function withoutCommentText(text: string): string {
+  return withoutComments(text, 0, { whole: true });
+}
+
 /** A block comment, or white space, between the name of a declaration and its colon. */
 const BEFORE_COLON = /^(?:\s|\/\*[\s\S]*?\*\/)*:[^\S\n]*/;
 
@@ -282,6 +297,7 @@ export function importantMark(decl: Declaration): { index: number; endIndex: num
  * gives `box`.
  *
  * @param atRule - An at-rule of the sass-parser tree
+ * @param from - The index of the name in the text of the node, for an `@else`
  * @returns The first line, or an empty string when the node has no source
  *
  * @example
@@ -289,8 +305,8 @@ export function importantMark(decl: Declaration): { index: number; endIndex: num
  * headerText(atRule); // '=size ($w)'
  * ```
  */
-export function headerText(atRule: AtRule): string {
-  return withoutComments(nodeText(atRule), 0).trimEnd();
+export function headerText(atRule: AtRule, from = 0): string {
+  return withoutComments(nodeText(atRule), from).trimEnd();
 }
 
 /**

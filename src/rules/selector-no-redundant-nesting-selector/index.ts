@@ -18,7 +18,9 @@
  *     color: red
  * ```
  */
+import type { ChildNode, Document, Rule } from 'postcss';
 import stylelint from 'stylelint';
+import { rawText } from '../../utils/raw-text.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -67,27 +69,57 @@ const messages = utils.ruleMessages(ruleName, {
 const REDUNDANT_NESTING_RE = /^&\s+/;
 
 /**
- * Check whether a single selector part has a redundant leading `&`.
+ * Check whether a single selector has a redundant leading `&`.
  *
- * @param selector - A single (non-comma-separated) selector string, trimmed
+ * Sass adds the parent alone to a selector with no `&`. With a second `&`, as in
+ * `& .b:not(&--c)`, the first one is needed.
+ *
+ * @param selector - A single selector of a list, trimmed
  * @returns `true` when the selector starts with a redundant `&`
  */
 function isRedundant(selector: string): boolean {
-  return REDUNDANT_NESTING_RE.test(selector);
+  return REDUNDANT_NESTING_RE.test(selector) && !rawText(selector).includes('&', 1);
 }
+
+/**
+ * Split a selector list at its commas. A comma inside `( )`, `[ ]`, a string or an interpolation
+ * stays in its selector.
+ *
+ * @param list - The selector of a rule
+ * @returns The selectors, with the spaces around them
+ */
+function selectorsOf(list: string): string[] {
+  const code = rawText(list);
+  const selectors: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < code.length; i++) {
+    if (code[i] === '(') depth++;
+    else if (code[i] === ')') depth--;
+    else if (code[i] === ',' && depth === 0) {
+      selectors.push(list.slice(start, i));
+      start = i + 1;
+    }
+  }
+  return [...selectors, list.slice(start)];
+}
+
+/** The query of an `@at-root` that keeps the rules around it, such as `(without: media)`. */
+const KEEPS_RULES = /^\((?:without:(?!.*\b(?:all|rule)\b)|with:.*\b(?:all|rule)\b)/i;
 
 /**
  * Check whether a rule sits inside another style rule, through any at-rules in between.
  *
  * @param rule - The rule to check
- * @returns `true` when an ancestor is a style rule
+ * @returns `true` when an ancestor is a style rule that Sass adds to the selector
  */
-function hasParentRule(rule: { parent?: { type: string; parent?: unknown } }): boolean {
-  let ancestor = rule.parent;
+function hasParentRule(rule: Rule): boolean {
+  let ancestor = rule.parent as ChildNode | Document | undefined;
   while (ancestor) {
     if (ancestor.type === 'rule') return true;
-    if (ancestor.type === 'atrule' && (ancestor as { name?: string }).name === 'mixin') {
-      return false;
+    if (ancestor.type === 'atrule') {
+      if (ancestor.name === 'mixin') return false;
+      if (ancestor.name === 'at-root' && !KEEPS_RULES.test(ancestor.params)) return false;
     }
     ancestor = ancestor.parent as typeof ancestor;
   }
@@ -109,13 +141,11 @@ const ruleFunction: stylelint.Rule = (primary) => {
 
     root.walkRules((rule) => {
       // Without a parent rule, `&` is the scoping root (Dart Sass 1.99) or, in a `@mixin`, the
-      // rule that includes it, so `& .x` differs from `.x` and stays.
+      // rule that includes it, so `& .x` differs from `.x` and stays. In `@at-root`, Sass adds no
+      // parent to `.x`.
       if (!hasParentRule(rule)) return;
 
-      const selector = rule.selector;
-
-      // Split comma-separated selector list and check each part
-      const parts = selector.split(',');
+      const parts = selectorsOf(rule.selector);
 
       for (const part of parts) {
         const trimmed = part.trim();

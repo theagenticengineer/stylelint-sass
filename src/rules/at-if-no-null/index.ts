@@ -1,7 +1,7 @@
 /**
  * Rule: `sass/at-if-no-null`
  *
- * Disallow explicit `null` comparisons in `@if` conditions.
+ * Disallow explicit `null` comparisons in the conditions of `@if` and `@else if`.
  * Sass truthiness checks already handle `null` implicitly, so
  * `@if $x != null` can be replaced with `@if $x` and
  * `@if $x == null` can be replaced with `@if not $x`.
@@ -17,7 +17,12 @@
  *   color: red
  * ```
  */
+import type { AnyExpression } from 'sass-parser';
 import stylelint from 'stylelint';
+import { clauseRange } from '../../utils/clauses.js';
+import { walkExpressions } from '../../utils/expressions.js';
+import { isOperation } from '../../utils/operators.js';
+import { rangeInNode } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -41,18 +46,25 @@ const messages = utils.ruleMessages(ruleName, {
 });
 
 /**
- * Pattern that matches explicit null comparisons in `@if` conditions.
+ * Tells whether an expression compares a value with `null`.
  *
- * Matches both `$var == null`, `$var != null` and reversed forms
- * like `null == $var`, `null != $var`.
+ * @param expression - An expression of the sass-parser tree
+ * @returns `true` for `$x == null`, `$x != null`, and the same with `null` first
  */
-const nullComparisonPattern = /\bnull\b\s*(?:==|!=)|(?:==|!=)\s*\bnull\b/;
+function isNullComparison(expression: AnyExpression): boolean {
+  if (!isOperation(expression)) return false;
+  const { left, operator, right } = expression;
+  return (
+    (operator === '==' || operator === '!=') &&
+    (left.sassType === 'null' || right.sassType === 'null')
+  );
+}
 
 /**
  * Stylelint rule function for `sass/at-if-no-null`.
  *
  * @param primary - The primary option (boolean `true` to enable)
- * @returns A PostCSS plugin callback that walks `@if` at-rules
+ * @returns A PostCSS plugin callback that walks the clauses of each `@if` chain
  */
 const ruleFunction: stylelint.Rule = (primary) => {
   return (root, result) => {
@@ -61,15 +73,20 @@ const ruleFunction: stylelint.Rule = (primary) => {
     });
     if (!validOptions) return;
 
-    root.walkAtRules('if', (node) => {
-      if (nullComparisonPattern.test(node.params)) {
-        utils.report({
-          message: messages.rejected,
-          node,
-          result,
-          ruleName,
-        });
-      }
+    root.walkAtRules(/^(?:if|else)$/, (node) => {
+      let found = false;
+      walkExpressions(node, (expression) => {
+        found ||= isNullComparison(expression);
+      });
+      if (!found) return;
+      const { index, endIndex } = clauseRange(node);
+      utils.report({
+        message: messages.rejected,
+        node,
+        ...rangeInNode(node, index, endIndex),
+        result,
+        ruleName,
+      });
     });
   };
 };

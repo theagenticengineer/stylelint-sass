@@ -1,8 +1,8 @@
 # sass/at-if-no-null
 
-Disallow explicit `null` comparisons in `@if` conditions. Sass truthiness checks already handle
-`null` implicitly, so `@if $x != null` can be replaced with `@if $x` and `@if $x == null` can be
-replaced with `@if not $x`.
+Disallow explicit `null` comparisons in `@if` and `@else if` conditions. Sass truthiness checks
+already handle `null` implicitly, so `@if $x != null` can be replaced with `@if $x` and
+`@if $x == null` can be replaced with `@if not $x`.
 
 **Default**: `true`
 **Fixable**: No
@@ -39,6 +39,14 @@ special handling, when Sass already treats it identically to `false` in conditio
 }
 ```
 
+## What the rule reads
+
+- The condition of each `@if` and each `@else if`. The report names the clause.
+- `==` and `!=` with `null` on either side, also in parentheses, beside `and` or `or`, and in the
+  arguments of a call.
+
+A name such as `null-x` and a string such as `"== null"` give no report.
+
 ## BAD
 
 ```sass
@@ -72,6 +80,14 @@ special handling, when Sass already treats it identically to `false` in conditio
 // reversed operand order is equally unnecessary
 @if null != $x
   display: block
+```
+
+```sass
+// the same comparison after @else if
+@if $x == 0
+  top: 0
+@else if $x != null
+  top: $x
 ```
 
 ## GOOD

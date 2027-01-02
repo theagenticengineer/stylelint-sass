@@ -43,6 +43,11 @@ The rule checks only rules inside another style rule, through any `@media`, `@su
 - at the root, and in root-level `@media`, `@supports` or `@include` blocks, Dart Sass 1.99 and
   later emit `&` as-is, where CSS reads it as the scoping root
 - in a `@mixin`, `&` is the rule that includes the mixin, known only at the `@include`
+- in `@at-root`, Sass adds no parent to the selector, so `& .child` and `.child` differ. A query that
+  keeps the rules, such as `(without: media)`, changes nothing here
+
+Sass adds the parent to a selector with no `&` alone. So a selector with a second `&` keeps the first
+one: `& .item:not(&--open)` and `& + &`.
 
 ## Configuration
 
@@ -117,6 +122,13 @@ The rule checks only rules inside another style rule, through any `@media`, `@su
 .card
   &.is-active
     border-color: blue
+```
+
+```sass
+// & needed, because the selector holds a second one
+.menu
+  & .item:not(&--open)
+    display: none
 ```
 
 ```sass

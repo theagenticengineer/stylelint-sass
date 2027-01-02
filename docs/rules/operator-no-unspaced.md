@@ -37,6 +37,49 @@ subtraction. Consistent spacing around operators prevents confusion and makes th
 }
 ```
 
+## What the rule reads
+
+- The value of each property and variable, each condition, and each default of a mixin or a
+  function.
+- The arguments of each mixin and of each function: `calc(100%/3)`, `min($a+1px, 2px)`, `f($n+1)`.
+- The Sass expressions inside `#{}`: in a value, a string, a selector, a property name, a custom
+  property and an at-rule.
+- The values of `@media` and `@supports`.
+
+The report names the operator, so in a value on several lines it names the line of the operator.
+
+## What the rule skips
+
+A slash that Sass writes to the CSS separates two values:
+
+- Two numbers in a CSS value: `font: 12px/1.5 serif`, `grid-area: 1/3`, and
+  `@media (min-aspect-ratio: 16/9)`.
+- Two numbers in a list, also in a variable, an argument or a `@return`:
+  `$font: 14px/1.5 Arial, serif`, `rgb(0 0 0/50%)`, `inset(0 round 10px/20px)`.
+- Two numbers in an argument of a CSS function: `var(--ratio, 16/9)`, `rotate(1turn/3)`.
+- A name, an interpolation, a color, a list or a CSS function such as `var()` on one side:
+  `font: #{$size}/#{$height} serif`, `grid-row: auto/span 2`, `[a] 1fr/[b] 1fr`.
+
+A slash that divides gets a report:
+
+- A variable on one side, or another operation: `$a/2`, `1/2 + $a`.
+- Two numbers alone in a variable, a map, parentheses, a default, a `@return`, or an argument of a
+  mixin or a Sass function: `$half: 1px/2`, `(1/2)`, `percentage(1/3)`.
+- A call of an `@function` of the file on one side, also when CSS has a function of that name:
+  `rem(24)/2`.
+- Each slash in `calc()` and the other math functions, `#{$a}/2` included.
+
+Known limits:
+
+- An operator beside the `if()` function, `if($a, 1, 2)+1`, gets no report.
+- The result of a math function decides some slashes, and the rule reads the text alone. It accepts
+  `min(7px, 9px)/2` in a CSS value, and reports `$x: calc(100% - 1px)/2`.
+- A function of a file that `@import` or `as *` loads counts as a CSS function, so
+  `half(1px/2)` gets no report.
+- In a file with `@import` or `as *`, `rem()`, `mod()`, `pow()`, `sqrt()` and the other math
+  functions count as helpers of the project, so `rem(24)/2` gets a report. `calc()`, `min()`,
+  `max()` and `clamp()` stay CSS there.
+
 ## BAD
 
 ```sass
@@ -88,6 +131,12 @@ subtraction. Consistent spacing around operators prevents confusion and makes th
   margin: $a +$b
 ```
 
+```sass
+// Unspaced operator inside an interpolation
+.box
+  width: calc(100% - #{$a+$b})
+```
+
 ## GOOD
 
 ```sass
@@ -120,6 +169,13 @@ subtraction. Consistent spacing around operators prevents confusion and makes th
 // Spaced comparison
 @if $size > 10
   font-size: 14px
+```
+
+```sass
+// Slashes that CSS reads
+.title
+  font: 12px/1.5 serif
+  grid-area: 1/3
 ```
 
 ```sass

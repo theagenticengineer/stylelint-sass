@@ -170,3 +170,50 @@ describe('sass/selector-no-redundant-nesting-selector', () => {
     expect(selectors).not.toContainEqual(expect.stringMatching(/^&\s/));
   });
 });
+
+describe('sass/selector-no-redundant-nesting-selector, a second &', () => {
+  it.each([
+    ['& inside a pseudo-class', '.a\n  & .b:not(&--c)\n    top: 0\n'],
+    ['& in a later part', '.a\n  & + &\n    top: 0\n'],
+    ['& in a list inside a pseudo-class', '.a\n  .b:is(.c, & .d)\n    top: 0\n'],
+    ['& in @at-root', '.a\n  @at-root\n    & .b\n      top: 0\n'],
+    [
+      '& in @at-root that leaves the rule',
+      '.a\n  @at-root (without: media rule)\n    & .b\n      top: 0\n',
+    ],
+    ['& in @at-root with no rule', '.a\n  @at-root (with: media)\n    & .b\n      top: 0\n'],
+    [
+      '& in @at-root with no rule at all',
+      '.a\n  @at-root (without: all)\n    & .b\n      top: 0\n',
+    ],
+    ['& in a mixin of a rule', '.a\n  =m\n    & .b\n      top: 0\n'],
+    ['& after a comma in a string', '.a\n  .b[data-x="a, & .c"]\n    top: 0\n'],
+    ['& in the selector of @at-root', '.a\n  @at-root & .b\n    top: 0\n'],
+  ])('accepts %s', async (_name, code) => {
+    expect((await lint(code)).warnings).toEqual([]);
+  });
+
+  it.each([
+    ['a pseudo-class', '.a\n  & .b:not(.c)\n    top: 0\n'],
+    ['& in another selector of the list', '.a\n  & .b, &:hover\n    top: 0\n'],
+    ['& in a string', '.a\n  & [data-x="&"]\n    top: 0\n'],
+    ['& in an interpolation', '.a\n  & .b-#{&}\n    top: 0\n'],
+    ['a rule inside a rule of @at-root', '.a\n  @at-root\n    .b\n      & .c\n        top: 0\n'],
+    [
+      '& in @at-root that keeps the rule',
+      '.a\n  @at-root (without: media)\n    & .b\n      top: 0\n',
+    ],
+    ['& in @at-root with the rule', '.a\n  @at-root (with: rule)\n    & .b\n      top: 0\n'],
+    ['& in @at-root with all rules', '.a\n  @at-root (with: all)\n    & .b\n      top: 0\n'],
+    ['& in @at-root with spaces', '.a\n  @at-root ( with : rule)\n    & .b\n      top: 0\n'],
+    [
+      '& in @at-root without, with spaces',
+      '.a\n  @at-root ( without : media)\n    & .b\n      top: 0\n',
+    ],
+    ['& in @at-root in capitals', '.a\n  @at-root (WITH: RULE)\n    & .b\n      top: 0\n'],
+    ['& after an escaped comma', '.a\n  .b\\,, & .c\n    top: 0\n'],
+    ['a selector after a pseudo-class with a list', '.a\n  .b:is(.c, .d), & .e\n    top: 0\n'],
+  ])('reports %s', async (_name, code) => {
+    expect((await lint(code)).warnings).toHaveLength(1);
+  });
+});

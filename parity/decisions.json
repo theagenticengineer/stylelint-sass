@@ -149,28 +149,18 @@
       ]
     },
     "at-if-no-null": {
-      "state": "partial",
+      "state": "covered",
       "purpose": "Disallow `null` in `@if` statements.",
       "by": "sass/at-if-no-null",
-      "reason": "Reports \"== null\", \"!= null\" and \"null != $a\" after @if, and misses the same test after @else if.",
+      "reason": "Reports \"== null\", \"!= null\" and \"null != $a\" in each condition of @if and @else if, and names the clause. The counterpart accepts \"$a != null and $a > 1\", which \"$a and $a > 1\" replaces.",
       "proof": [
         {
           "file": "at-if-no-null.sass",
-          "lines": [3, 5]
+          "lines": [3, 5, 9]
         },
         {
           "file": "x-at-if-no-null.sass",
-          "lines": [8]
-        }
-      ],
-      "gaps": [
-        {
-          "file": "x-at-if-no-null.sass",
-          "lines": [5]
-        },
-        {
-          "file": "at-if-no-null.sass",
-          "lines": [9]
+          "lines": [5, 8]
         }
       ],
       "scss_on_sass": "reports"
@@ -435,24 +425,18 @@
       "scss_on_sass": "crashes"
     },
     "dimension-no-non-numeric-values": {
-      "state": "partial",
+      "state": "covered",
       "purpose": "Disallow non-numeric values when interpolating a value with a unit.",
       "by": "sass/dimension-no-non-numeric-values",
-      "reason": "Reports declaration values and @return, and misses @include, @if, @each and @debug params.",
+      "reason": "Reports an interpolation with a unit in each value, argument and condition, and also `$n + \"px\"`, which the counterpart accepts. The message of @debug, @warn and @error is text, so it gets no report, and the counterpart reports it. Both accept a string in quotes, a longer name and a custom property.",
       "proof": [
         {
           "file": "dimension-no-non-numeric-values.sass",
-          "lines": [3, 4, 5, 7]
+          "lines": [3, 4, 5, 7, 9, 10]
         },
         {
           "file": "x-dimension-no-non-numeric-values.sass",
-          "lines": [2]
-        }
-      ],
-      "gaps": [
-        {
-          "file": "x-dimension-no-non-numeric-values.sass",
-          "lines": [6, 7, 9, 12]
+          "lines": [2, 6, 7, 9]
         }
       ],
       "scss_on_sass": "crashes"
@@ -997,10 +981,10 @@
       "rank": 23
     },
     "operator-no-unspaced": {
-      "state": "partial",
+      "state": "covered",
       "purpose": "Disallow unspaced operators in Sass operations.",
       "by": "sass/operator-no-unspaced",
-      "reason": "Reports variable initialisers, values, @include args and @if tests, and misses operators inside #{} interpolation.",
+      "reason": "Reports each operator of a Sass expression, also inside #{}, and names its place. Accepts a slash that Sass writes to the CSS, such as \"12px/1.5\" and \"rgb(0 0 0/50%)\".",
       "proof": [
         {
           "file": "operator-no-unspaced.sass",
@@ -1008,10 +992,8 @@
         },
         {
           "file": "x-operator-no-unspaced.sass",
-          "lines": [4, 6]
-        }
-      ],
-      "gaps": [
+          "lines": [3, 4, 5, 6]
+        },
         {
           "file": "x-operator-no-unspaced-interpolation.sass",
           "lines": [3, 4]
@@ -1123,11 +1105,15 @@
       "state": "covered",
       "purpose": "Disallow redundant nesting selectors (`&`).",
       "by": "sass/selector-no-redundant-nesting-selector",
-      "reason": "Reports \"& .b\", \"& > .c\", bare \"&\", \"& + .b\", \"& ~ .c\" and \"& d\".",
+      "reason": "Reports \"& .b\", \"& > .c\", \"& + .b\", \"& ~ .c\" and \"& d\". Accepts \"&\" beside a second \"&\", as in \"& .b:not(&--c)\", and \"&\" alone.",
       "proof": [
         {
           "file": "selector-no-redundant-nesting-selector.sass",
           "lines": [2, 4]
+        },
+        {
+          "file": "x-selector-no-redundant-nesting-selector.sass",
+          "lines": [4]
         }
       ],
       "scss_on_sass": "reports"

@@ -62,9 +62,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `shorthand-property-no-redundant-values`, `selector-no-deprecated`,
   `sass/operator-no-unspaced` and `sass/selector-no-redundant-nesting-selector`. Every report
   stays, and no report carries an edit, because the edit of a `.sass` node is SCSS ([#146]).
+- `sass/at-if-no-null` reads `@else if` too, and names the clause ([#200]).
+- `sass/dimension-no-non-numeric-values` reads each Sass expression: `@include`, `@if`, `@each` and
+  the defaults of a mixin. It knows each CSS unit, such as `fr` and `dvh`. The report names the
+  dimension, so in a value on several lines it moves to the line of the dimension, and a value with
+  two dimensions gets two reports ([#200]).
+- `sass/operator-no-unspaced` reads the arguments of each function, such as `calc(100%/3)` and
+  `f($n+1)`, the operators inside `#{}`, in `@media`, in `@supports` and in each Sass at-rule. Code
+  that passed can get new reports. The report names the operator, so in a value on several lines it
+  moves to the line of the operator ([#200]).
 
 ### Fixed
 
+- `sass/operator-no-unspaced` accepts a slash that Sass writes to the CSS, such as `12px/1.5` in
+  `font`, `1/3` in `grid-area`, `#{$a}/#{$b}`, and `$font: 14px/1.5 Arial, serif` ([#200]).
+- `sass/dimension-no-non-numeric-values` accepts a string in quotes, `"#{$n}px"`, a longer name,
+  `slide-#{$n}s`, the text of `url()`, the value of a custom property, and a sum of texts such as
+  `"fade-" + "in"` ([#200]).
+- `sass/at-if-no-null` accepts a name such as `null-x` and a string such as `"== null"` ([#200]).
+- `sass/selector-no-redundant-nesting-selector` accepts `&` beside a second `&`, such as
+  `& .b:not(&--c)`, and `&` in `@at-root`. Sass needs both ([#200]).
 - A percentage selector, such as `0%`, `50%, to` or `#{$step}%`, no longer stops the parser.
   sass-parser rejects it in `@keyframes`, in a mixin and in the content block of a mixin, so such a
   file got one `CssSyntaxError` and no other report. A percentage inside a style rule stays a syntax
@@ -289,3 +306,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#193]: https://github.com/theagenticengineer/stylelint-sass/issues/193
 [#195]: https://github.com/theagenticengineer/stylelint-sass/issues/195
 [#197]: https://github.com/theagenticengineer/stylelint-sass/issues/197
+[#200]: https://github.com/theagenticengineer/stylelint-sass/issues/200
