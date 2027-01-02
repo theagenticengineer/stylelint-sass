@@ -144,6 +144,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     with `"always"`.
   - `sass/dollar-variable-colon-newline-after` asks for a line break before a value on several
     lines, and accepts a map beside its colon.
+- Five opt-in rules for parentheses ([#283]):
+  - `sass/at-mixin-parentheses-space-before` reports `=size ($width)` with `"never"`, and asks for
+    the space with `"always"`.
+  - `sass/at-function-parentheses-space-before` does the same for `@function double ($n)`.
+  - `sass/at-else-if-parentheses-space-before` asks for `@else if ($wide)` with `"always"`, and for
+    `@else if($wide)` with `"never"`.
+  - `sass/at-mixin-argumentless-call-parentheses` reports `+box()` with `"never"`, and asks for it
+    with `"always"`.
+  - `sass/at-rule-conditional-no-parentheses` reports `@if ($wide == true)`, and accepts the
+    parentheses that a condition needs.
 
 ### Changed
 
@@ -592,3 +602,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#279]: https://github.com/theagenticengineer/stylelint-sass/issues/279
 [#281]: https://github.com/theagenticengineer/stylelint-sass/issues/281
 [#282]: https://github.com/theagenticengineer/stylelint-sass/issues/282
+[#283]: https://github.com/theagenticengineer/stylelint-sass/issues/283

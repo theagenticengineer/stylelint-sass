@@ -2,8 +2,12 @@ import recommended from '../recommended.js';
 
 /** The option that the examples of a page show, for an opt-in rule that has no `true`. */
 const SHOWN: Record<string, string | [string[]]> = {
+  'sass/at-else-if-parentheses-space-before': 'always',
   'sass/at-function-named-arguments': 'never',
+  'sass/at-function-parentheses-space-before': 'never',
+  'sass/at-mixin-argumentless-call-parentheses': 'never',
   'sass/at-mixin-named-arguments': 'always',
+  'sass/at-mixin-parentheses-space-before': 'never',
   'sass/declaration-nested-properties': 'never',
   'sass/dollar-variable-colon-newline-after': 'always-multi-line',
   'sass/dollar-variable-colon-space-after': 'always',

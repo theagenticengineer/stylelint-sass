@@ -33,6 +33,7 @@ $columns: 12
 $count: 3
 $d: 4px
 $dark: true
+$flat: false
 $gap: 8px
 $gray: #888
 $gutter: 16px
@@ -56,6 +57,7 @@ $side: top
 $sidebar-width: 200px
 $sidebar: 200px
 $size: 12px
+$small: true
 $spacing-value: 2
 $spacing: 8px
 $t: dark
@@ -64,6 +66,7 @@ $total-width: 100px
 $total: 100px
 $val: 5
 $variable: 1px
+$wide: true
 $width: 100px
 $x: 4
 $y: 2
@@ -347,6 +350,11 @@ describe('the rule pages', () => {
 
   // A repair of this page must not end in a report of another rule.
   const repaired = new Set([
+    'sass/at-else-if-parentheses-space-before',
+    'sass/at-function-parentheses-space-before',
+    'sass/at-mixin-argumentless-call-parentheses',
+    'sass/at-mixin-parentheses-space-before',
+    'sass/at-rule-conditional-no-parentheses',
     'sass/declaration-nested-properties',
     'sass/dollar-variable-colon-newline-after',
     'sass/dollar-variable-colon-space-after',

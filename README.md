@@ -338,6 +338,11 @@ export default {
 | [`sass/dollar-variable-colon-space-after`](docs/rules/dollar-variable-colon-space-after.md)                                       | off          | Best Practices |
 | [`sass/dollar-variable-colon-space-before`](docs/rules/dollar-variable-colon-space-before.md)                                     | off          | Best Practices |
 | [`sass/dollar-variable-colon-newline-after`](docs/rules/dollar-variable-colon-newline-after.md)                                   | off          | Best Practices |
+| [`sass/at-mixin-parentheses-space-before`](docs/rules/at-mixin-parentheses-space-before.md)                                       | off          | Best Practices |
+| [`sass/at-function-parentheses-space-before`](docs/rules/at-function-parentheses-space-before.md)                                 | off          | Best Practices |
+| [`sass/at-else-if-parentheses-space-before`](docs/rules/at-else-if-parentheses-space-before.md)                                   | off          | Best Practices |
+| [`sass/at-mixin-argumentless-call-parentheses`](docs/rules/at-mixin-argumentless-call-parentheses.md)                             | off          | Best Practices |
+| [`sass/at-rule-conditional-no-parentheses`](docs/rules/at-rule-conditional-no-parentheses.md)                                     | off          | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -458,6 +463,11 @@ A rule with the default `off` is opt-in. Turn it on in `rules`, or in `rules` of
 - `sass/dollar-variable-colon-space-after`
 - `sass/dollar-variable-colon-space-before`
 - `sass/dollar-variable-colon-newline-after`
+- `sass/at-mixin-parentheses-space-before`
+- `sass/at-function-parentheses-space-before`
+- `sass/at-else-if-parentheses-space-before`
+- `sass/at-mixin-argumentless-call-parentheses`
+- `sass/at-rule-conditional-no-parentheses`
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.

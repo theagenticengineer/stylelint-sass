@@ -9,16 +9,20 @@ import { writtenName } from './variable-values.js';
 /** A line break of Sass. */
 const LINE_BREAK = /[\n\r\f]/;
 
-/** The text around the colon of a variable. */
-export interface VariableColon {
-  /** The index of the colon inside `nodeText`. */
+/** A character of a statement, with the white space before it. */
+export interface CharacterPlace {
+  /** The index of the character inside the text. */
   index: number;
-  /** The white space that touches the colon from the left. */
+  /** The white space that touches the character from the left. */
   before: string;
+  /** `true` when a `//` comment stands before the character, on the line above. */
+  followsLineComment: boolean;
+}
+
+/** The text around the colon of a variable. */
+export interface VariableColon extends CharacterPlace {
   /** The white space that touches the colon from the right. */
   after: string;
-  /** `true` when a `//` comment stands before the colon, and the line break ends that comment. */
-  followsLineComment: boolean;
   /**
    * The white space between the colon and the value. Each comment is a run of spaces, without the
    * line breaks of a block comment.
@@ -26,6 +30,38 @@ export interface VariableColon {
   gap: string;
   /** The value with its flags. Each comment is a run of spaces too. */
   value: string;
+}
+
+/**
+ * Finds a character after white space and comments alone.
+ *
+ * @param text - A source text
+ * @param from - The index to start at, after a name
+ * @param character - What to find, such as `:`
+ * @returns The place, or `null` when other text comes first
+ *
+ * @example
+ * ```ts
+ * characterAfter('@mixin size  ($w)', 11, '('); // { index: 13, before: '  ', ... }
+ * ```
+ */
+export function characterAfter(
+  text: string,
+  from: number,
+  character: string,
+): CharacterPlace | null {
+  const code = withoutCommentText(text);
+  const index = from + /^\s*/.exec(code.slice(from))![0].length;
+  if (code[index] !== character) return null;
+  const head = text.slice(from, index);
+  const before = head.slice(head.trimEnd().length);
+  return {
+    index,
+    before,
+    followsLineComment: commentRanges(text.slice(0, index)).some(
+      ([start, end]) => text.startsWith('//', start) && end >= index - before.length,
+    ),
+  };
 }
 
 /**
@@ -42,24 +78,18 @@ export interface VariableColon {
  */
 export function variableColon(decl: Declaration): VariableColon | null {
   const text = nodeText(decl);
+  const colon = characterAfter(text, writtenName(decl).length, ':');
+  if (!colon) return null;
+  const { index } = colon;
   const code = withoutCommentText(text);
-  const nameEnd = writtenName(decl).length;
-  const index = nameEnd + /^\s*/.exec(code.slice(nameEnd))![0].length;
-  if (code[index] !== ':') return null;
 
   const rest = code.slice(index + 1).replace(/;$/, '');
   const value = rest.trim();
   if (!value) return null;
 
-  const head = text.slice(nameEnd, index);
-  const before = head.slice(head.trimEnd().length);
   return {
-    index,
-    before,
+    ...colon,
     after: /^\s*/.exec(text.slice(index + 1))![0],
-    followsLineComment: commentRanges(text.slice(0, index)).some(
-      ([start, end]) => text.startsWith('//', start) && end >= nameEnd + head.trimEnd().length,
-    ),
     gap: rest.slice(0, rest.indexOf(value)),
     value,
   };
