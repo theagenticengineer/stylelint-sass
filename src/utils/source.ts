@@ -394,7 +394,7 @@ export function importantMark(decl: Declaration): { index: number; endIndex: num
  * @param node - A rule or an at-rule
  * @returns The text, or the whole text of a node with no statement
  */
-function textBeforeChildren(node: Rule | AtRule): string {
+export function textBeforeChildren(node: Rule | AtRule): string {
   const first = node.nodes?.[0]?.source?.start;
   const text = nodeText(node);
   return first && text ? text.slice(0, first.offset - node.source!.start!.offset) : text;

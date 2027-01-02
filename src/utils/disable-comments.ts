@@ -24,7 +24,7 @@ import { commentRanges, markShift, nodeText } from './source.js';
  * One of the four commands at the start of a comment. Stylelint reads the prefix, which a
  * configuration can change. The name of a selector, such as `.btn-disable`, is no command.
  */
-const COMMAND = /^[^\s.#%&]\S*-(?:disable(?:-next-line|-line)?|enable)(?!\S)/;
+export const COMMAND = /^[^\s.#%&]\S*-(?:disable(?:-next-line|-line)?|enable)(?!\S)/;
 
 /** The callback of `walk`. */
 type Visitor = (node: PostcssNode, index: number) => false | void;
