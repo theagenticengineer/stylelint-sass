@@ -228,6 +228,10 @@ describe('sass/no-slash-division', () => {
     'calc(#{$a} * 2)',
     'calc(1px * (var(--b)))',
     'max(1px, calc(1px + 1%))',
+    'calc(1rem + 1vw / (2 * 3))',
+    'calc(1rem + 1vw / (2 + 3))',
+    'calc(1rem + 1vw / (2.5 * 3))',
+    'calc(1rem + 1vw / (4 / 2))',
   ])('accepts a slash beside a variable of the file that holds %s', async (value) => {
     for (const slash of ['$c/1.5 serif', '$c / $a', '$a/$c']) {
       const code = `${START}$c: ${value}\n.a\n  font: ${slash}\n`;
@@ -242,6 +246,8 @@ describe('sass/no-slash-division', () => {
     'max(1px, 2cm)',
     'calc(1rem / 1rem * 1vw)',
     'calc(1px * pi)',
+    'calc(2 * 1vw)',
+    'calc(sign(1vw) * 1rem)',
     'max(sign(1vw), 2)',
     'max(-$a, 3px)',
     'min($a, 9px)',
@@ -252,6 +258,26 @@ describe('sass/no-slash-division', () => {
     expect(await reports(code)).toEqual(['6:12-13']);
     expect(sassWarnings(code)).toBe(1);
   });
+
+  it('rejects a slash beside a product of two units, which Sass divides', async () => {
+    const code = '$c: 1rem * 2vw\n.a\n  width: $c/1vw\n';
+    expect(await reports(code)).toEqual(['3:12-13']);
+    expect(compile(sass1, code).css).toContain('width: 2rem;');
+    expect(sassWarnings(code)).toBe(1);
+  });
+
+  it.each(['rgb(0, 0, 0, $a)', 'rgb(0 0 0 / calc($a))', 'oklch(50% 0.1 20 / calc($a))'])(
+    'accepts the alpha channel of %s, which both versions of Dart Sass read',
+    async (color) => {
+      const code = `$a: 0.5\n.a\n  color: ${color}\n`;
+      expect(await reports(code)).toEqual([]);
+      for (const sass of [sass1, sass2]) {
+        const { css, error, texts } = compile(sass, code);
+        expect({ error, texts }).toEqual({ error: undefined, texts: [] });
+        expect(css).toMatch(/[,/] 0\.5\);/);
+      }
+    },
+  );
 
   it('rejects a slash beside a variable when the file does not know its value', async () => {
     expect(await reports('$c: auto !default\n.a\n  top: $c/2\n')).toEqual(['3:10-11']);

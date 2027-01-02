@@ -47,7 +47,8 @@ $theme: light
 - A local variable beside a `!global` one is another variable, and passes.
 - In `@if`, `@else`, `@each`, `@for` and `@while` at the root, Sass writes a variable that the root
   declares before, with and without `!global`. The rule reports the second write in one such block,
-  also when the root declares no such variable.
+  also when the root declares no such variable. A `!global` write alone is then an error in Dart
+  Sass 2, and gives the warning `new-global` in Dart Sass 1.
 - `!default !global` in a block passes after another write, because it keeps the value of the root
   variable. A `!global` write after it is a duplicate.
 - `nestedScopes: true` reports a `!global` write of a variable that the root declares.

@@ -227,6 +227,15 @@ describe('sass/no-global-function-names', () => {
     expect((await lint(module)).warnings).toEqual([]);
   });
 
+  it('reads color.hwb() as a color, and no other name that holds the name of one', async () => {
+    const code = (value: string) => `@use "sass:color"\na\n  top: opacity(${value})\n`;
+    expect((await lint(code('color.hwb(1 2% 3%)'))).warnings).toHaveLength(1);
+    expect(compile(sass1, code('color.hwb(1 2% 3%)')).ids).toContain('global-builtin');
+    for (const value of ['f-rgb(1)', 'rgb-of(1)']) {
+      expect((await lint(code(value))).warnings, value).toEqual([]);
+    }
+  });
+
   it('refuses another option', async () => {
     const rules = { 'sass/no-global-function-names': ['never'] };
     const { results } = await stylelint.lint({

@@ -44,6 +44,13 @@ Each call of these functions in a Sass expression: as `color.red()`, under an al
   replacement.
 - A function of the file or of a project module that has one of these names.
 
+## Known limit
+
+After `@use "sass:color" as *`, the filters `alpha(opacity=50)` and `opacity(50%)` call the
+functions of the module. Dart Sass 1 writes the filter with a warning, and Dart Sass 2 stops with an
+error. The rule reports the call, and `color.channel()` does not fit there. Load the module with a
+namespace, `@use "sass:color"`, and the filter is plain CSS.
+
 ## BAD
 
 ```sass

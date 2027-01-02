@@ -27,7 +27,9 @@ const MODULE_FUNCTIONS: ReadonlyMap<string, ReadonlySet<string>> = new Map(
 );
 
 /**
- * The Sass functions that need no module, without the names that CSS defines too. CSS reads
+ * The Sass functions that need no module, without the names that CSS defines too. Dart Sass 1 has them
+ * all. Dart Sass 2 removed `feature-exists()` and the functions for one channel of a color, such as
+ * `darken()`, and `sass/no-global-function-names` reports a call of them. CSS reads
  * `abs`, `alpha`, `grayscale`, `hsl`, `if`, `invert`, `max`, `min`, `opacity`, `random`, `rgb`,
  * `round` and `saturate`.
  */

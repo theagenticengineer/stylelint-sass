@@ -8,7 +8,7 @@
  * ```sass
  * // BAD — triggers the rule (camelCase)
  * @function toRem($px)
- *   @return $px / 16 * 1rem
+ *   @return $px * 0.0625rem
  * ```
  */
 import stylelint from 'stylelint';

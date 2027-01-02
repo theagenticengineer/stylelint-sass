@@ -7,15 +7,11 @@ Disallow duplicate `@use`, `@forward`, or `@import` statements that load the sam
 
 ## Why?
 
-Sass's `@use` and `@forward` rules load modules into the current file. Loading the same module
-twice serves no purpose — the second load is silently ignored by Sass, but it clutters the file
-and can confuse readers about where members come from:
+`@use` and `@forward` load a module once, so a second load adds nothing. Sass treats it in three ways:
 
-```sass
-@use "variables"
-@use "mixins"
-@use "variables"   // duplicate — silently ignored
-```
+- `@use "variables"` twice is an error: "There's already a module with namespace "variables"".
+- `@use "colors" as c` and `@use "colors" as clr` give one module two names, with no warning.
+- `@forward "colors"` twice has no effect, with no warning.
 
 For `@import` (the legacy loading mechanism), duplicate loads are even more harmful: Sass
 re-evaluates the file each time, potentially causing duplicate CSS output and unexpected side
@@ -115,9 +111,9 @@ different purposes (consuming vs re-exporting).
 ```
 
 ```sass
-// Same filename in different directories — distinct modules
+// Same filename in different directories: two modules, and each needs its own namespace
 @use "base/reset"
-@use "utils/reset"
+@use "utils/reset" as utils-reset
 ```
 
 ```sass
@@ -129,11 +125,6 @@ different purposes (consuming vs re-exporting).
 ```
 
 ```sass
-// @use with with() configuration
-// NOTE: even if a bare @use of the same module exists in another
-// file, a with() clause makes the load unique to this entry point.
-// However, two @use of the same module in the SAME file — one bare
-// and one with with() — is still flagged because Sass itself errors
-// on that.
+// @use with a configuration. A second @use of the module in this file is reported.
 @use "config" with ($primary: #036, $border-radius: 4px)
 ```

@@ -2,7 +2,7 @@
  * Tells a plain CSS value from a value that Sass evaluates.
  *
  * A core Stylelint rule checks a value against the CSS grammar. A Sass expression, such as
- * `$gap * 2` or `darken(red, 10%)`, compiles to valid CSS and breaks that grammar, so a rule
+ * `$gap * 2` or `math.div(9px, 3)`, compiles to valid CSS and breaks that grammar, so a rule
  * that runs a core rule on the CSS view leaves such a value alone.
  */
 
@@ -15,8 +15,9 @@ const MATH_FUNCTIONS: ReadonlySet<string> = new Set(
 );
 
 /**
- * CSS functions. A call of any other name is a Sass function: a built-in one, such as
- * `darken()`, or one that the stylesheet defines.
+ * CSS functions. A call of any other name counts as a Sass function: a built-in one, such as
+ * `map-get()`, or one that the stylesheet defines. Dart Sass 2 writes `darken()` to the CSS as text,
+ * and `sass/no-global-function-names` reports it.
  */
 const CSS_FUNCTIONS: ReadonlySet<string> = new Set([
   ...MATH_FUNCTIONS,
@@ -104,8 +105,8 @@ function readArguments(value: string, open: number): { text: string; commas: num
  *
  * Outside a CSS math function:
  *
- * - `/` is a division when one side is a call of a math function: `min(10px, 5px)/2`. Between
- *   two plain values it is the CSS slash: `12px/1.5`, `1 / 2`.
+ * - `/` is no CSS slash when one side is a call of a math function: `min(10px, 5px)/2`. Dart Sass 1
+ *   divides there. Between two plain values it is the CSS slash: `12px/1.5`, `1 / 2`.
  * - `+` and `-` before a space, a function or another sign are Sass signs: `- 2px`,
  *   `+calc(2px)`, `-+2px`. A sign that touches a number is part of the number: `-2px`.
  *
@@ -250,9 +251,9 @@ export function hasSassExpression(value: string, functions?: ReadonlySet<string>
 
 /**
  * Color functions that Sass evaluates in the legacy form, with commas. Sass takes a color and
- * an alpha (`rgba(red, 0.5)`), repairs channels (`hsl(120, 50, 50)` gives `hsl(120, 50%, 50%)`),
- * and stops with an error on a call that it cannot read. So such a call is a color in the CSS,
- * and {@link plainColorCalls} writes it as one.
+ * an alpha (`rgba(red, 0.5)`), repairs channels (Dart Sass 1 reads `hsl(120, 50, 50)` as
+ * `hsl(120, 50%, 50%)`), and stops with an error on a call that it cannot read. So such a call is a
+ * color in the CSS, and {@link plainColorCalls} writes it as one.
  *
  * The pattern is the start of such a call: the name with no word character before it, and `(`.
  * Sass knows the lower-case names alone, and writes `RGBA(#fff, .5)` as it is.

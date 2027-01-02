@@ -19,7 +19,7 @@ reports valid code too:
 
 - A nested property parent, such as `font:`, has an empty value.
 - sass-parser turns a named color into hex before the rule reads it.
-- A Sass expression, such as `1px + 2px` or `darken(red, 10%)`, is no CSS value.
+- A Sass expression, such as `1px + 2px` or `math.div(100%, 3)`, is no CSS value.
 
 This rule runs the same core rule on a CSS view of the file. Each declaration of the view carries
 its full name and its value as written. The rule reports at the value, and names the full
@@ -73,16 +73,19 @@ of this rule. Stylelint 18 removed them from the core rule.
 A value that Sass evaluates:
 
 - A variable or interpolation: `$gap`, `calc(100% - #{$gap})`.
-- A Sass function: `darken(red, 10%)`, `math.div(100%, 3)`, `double($gap)`. Each name that CSS
-  lacks counts as one. [`sass/function-no-unknown`](function-no-unknown.md) reports a misspelled
-  name, such as `clac(1px)`.
+- A function that CSS lacks: `math.div(100%, 3)`, `map-get($map, key)`, `double($gap)`.
+  - [`sass/function-no-unknown`](function-no-unknown.md) reports a misspelled name, such as
+    `clac(1px)`.
+  - [`sass/no-global-function-names`](no-global-function-names.md) reports a global Sass function,
+    also `darken(red, 10%)`, which Dart Sass 2 writes to the CSS as text.
 - A Sass call of a CSS filter name on a color: `invert(red)`, `grayscale(#369)`.
 - An operator outside a CSS math function: `1px + 2px`, `10px * 2`.
 - Parentheses outside a function: `(1px + 2px)`.
 - A subtraction with no spaces: `10px-2px`, `20-5`, `calc(10px)-2px`. An identifier such as
   `red-blue` is one word, and it is checked.
-- A division with a math function on one side: `min(10px, 5px)/2`. A slash between two plain
-  values is the CSS slash, and it is checked: `font: 12px/1.5 serif`.
+- A slash with a math function on one side: `min(10px, 5px)/2`. Dart Sass 1 divides there, and Dart
+  Sass 2 writes `5px / 2`. [`sass/no-slash-division`](no-slash-division.md) reports it. A slash
+  between two plain values is the CSS slash, and it is checked: `font: 12px/1.5 serif`.
 - A sign before a space, a function or another sign: `- 2px`, `+calc(2px)`, `-+2px`. A sign
   that touches a number is part of the number, and it is checked: `-2px`.
 
@@ -90,8 +93,9 @@ A value with one such part is skipped whole: in `1px soild $color`, `soild` pass
 
 ### Legacy color calls
 
-Sass evaluates a color call with commas: `rgba(red, 0.5)`, `hsl(120, 50, 50)`, `rgb(10%, 20, 30)`.
-It writes a valid color, or it stops with an error. So the rule reads a color in place of the
+Sass evaluates a color call with commas: `rgba(red, 0.5)`, `hsl(120, 50%, 50%)`,
+`rgb(10%, 20, 30)`. It writes a valid color, or it stops with an error: Dart Sass 2 stops at
+`hsl(120, 50, 50)`, and Dart Sass 1 adds the `%`. So the rule reads a color in place of the
 call, and checks each other part of the value:
 
 - `border: 1px solid rgba(red, 0.5)` passes.
@@ -183,10 +187,13 @@ the core name `declaration-property-value-no-unknown` has no effect on this rule
 ```
 
 ```sass
+@use "sass:color"
+@use "sass:math"
+
 .card
   // Sass evaluates each of these values
   width: $gap * 2
   height: math.div(100%, 3)
-  color: darken(red, 10%)
+  color: color.adjust(red, $lightness: -10%)
   border: 1px solid rgba($color, 0.5)
 ```

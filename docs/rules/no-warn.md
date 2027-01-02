@@ -50,10 +50,12 @@ This rule flags every `@warn` so that deprecation enforcement moves to the linte
 ```
 
 ```sass
+@use "sass:math"
+
 @function to-rem($px)
   // deprecation warnings belong in documentation, not build output
-  @warn "to-rem() is deprecated, use math.div()"
-  @return $px / 16 * 1rem
+  @warn "to-rem() is deprecated, use rem()"
+  @return math.div($px, 16) * 1rem
 ```
 
 ## GOOD
@@ -65,7 +67,9 @@ This rule flags every `@warn` so that deprecation enforcement moves to the linte
 ```
 
 ```sass
+@use "sass:math"
+
 @function to-rem($px)
   // no runtime warning — deprecation documented in CHANGELOG
-  @return $px / 16 * 1rem
+  @return math.div($px, 16) * 1rem
 ```

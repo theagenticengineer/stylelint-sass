@@ -1,8 +1,7 @@
 # sass/operator-no-unspaced
 
 Require spaces around math and comparison operators (`+`, `-`, `*`, `/`, `%`, `==`, `!=`, `<`,
-`>`, `<=`, `>=`). Unspaced operators hurt readability and can be ambiguous (e.g., `$a-$b` could be
-a subtraction or a variable name).
+`>`, `<=`, `>=`).
 
 **Default**: `true`
 **Fixable**: Yes (insert spaces around operators), and off on `.sass`
@@ -15,19 +14,17 @@ report stays, and it carries no edit. sass-parser writes a fixed node as SCSS, a
 
 ## Why?
 
-Unspaced operators make expressions harder to read at a glance and introduce ambiguity. Sass allows
-hyphens in identifiers, so `$total-$padding` is parsed as a single variable name rather than a
-subtraction. Consistent spacing around operators prevents confusion and makes the intent explicit:
+Spaces show at a glance which part of a value is an operation. They also change what Sass reads,
+because a hyphen can be a part of a name or of a unit:
 
-```sass
-// Ambiguous — is this subtraction or a variable name?
-.box
-  width: $total-$padding
+| Sass                | What Sass reads                                                            |
+| ------------------- | -------------------------------------------------------------------------- |
+| `$total - $padding` | A subtraction.                                                             |
+| `$total-$padding`   | The variable `$total-`, then `$padding`. Sass stops: "Undefined variable". |
+| `10px-$padding`     | The number `10px-`, then `$padding`. The CSS holds `10px- 8px`.            |
+| `$total -$padding`  | A subtraction with a warning in Dart Sass 1, and an error in Dart Sass 2.  |
 
-// Clear — obviously subtraction
-.box
-  width: $total - $padding
-```
+The rule reports an operator that Sass reads, so the second and the third form get no report.
 
 ## Configuration
 
@@ -41,7 +38,7 @@ subtraction. Consistent spacing around operators prevents confusion and makes th
 
 - The value of each property and variable, each condition, and each default of a mixin or a
   function.
-- The arguments of each mixin and of each function: `calc(100%/3)`, `min($a+1px, 2px)`, `f($n+1)`.
+- The arguments of each mixin and of each function: `calc(100%/3)`, `min($a*2, 2px)`, `f($n+1)`.
 - The Sass expressions inside `#{}`: in a value, a string, a selector, a property name, a custom
   property and an at-rule.
 - The values of `@media` and `@supports`.
@@ -62,8 +59,9 @@ A slash that Sass writes to the CSS separates two values:
 - A variable of the file that holds text, a list or a calculation that Sass keeps in each of its
   assignments: `font: $size/1.5` with `$size: clamp(1rem, 2vw, 3rem)`.
 
-A slash that divides gets a report. [`sass/no-slash-division`](no-slash-division.md) reports it too,
-also with spaces:
+A slash that Dart Sass 1 divides gets a report. Dart Sass 2 writes it to the CSS, or stops where a
+function asks for a number, as in `percentage(1/3)`.
+[`sass/no-slash-division`](no-slash-division.md) reports it too, also with spaces:
 
 - A variable on one side, or another operation: `$a/2`, `1/2 + $a`.
 - Two numbers alone in a variable, a map, parentheses, a default, a `@return`, or an argument of a
@@ -94,7 +92,7 @@ Known limits:
 ```sass
 // Unspaced subtraction
 .box
-  width: $total-$padding
+  width: ($total)-$padding
 ```
 
 ```sass
@@ -118,18 +116,20 @@ Known limits:
 
 ```sass
 // Unspaced comparison
-@if $size>10
-  font-size: 14px
+.box
+  @if $size>10
+    font-size: 14px
 ```
 
 ```sass
 // Unspaced equality
-@if $theme=="dark"
-  background: #111
+.box
+  @if $theme=="dark"
+    background: #111
 ```
 
 ```sass
-// Partially spaced
+// Partially spaced: a warning in Dart Sass 1, and an error in Dart Sass 2
 .box
   margin: $a +$b
 ```
@@ -170,8 +170,9 @@ Known limits:
 
 ```sass
 // Spaced comparison
-@if $size > 10
-  font-size: 14px
+.box
+  @if $size > 10px
+    font-size: 14px
 ```
 
 ```sass

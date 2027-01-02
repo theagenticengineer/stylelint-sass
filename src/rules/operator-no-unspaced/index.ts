@@ -2,8 +2,8 @@
  * Rule: `sass/operator-no-unspaced`
  *
  * Require spaces around math and comparison operators (`+`, `-`, `*`, `/`,
- * `%`, `==`, `!=`, `<`, `>`, `<=`, `>=`). Unspaced operators hurt
- * readability and can be ambiguous.
+ * `%`, `==`, `!=`, `<`, `>`, `<=`, `>=`). A hyphen with no space
+ * can be a part of a name or of a unit.
  *
  * @example
  * ```sass

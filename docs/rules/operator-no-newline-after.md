@@ -30,7 +30,7 @@ The report names the operator and its line.
 
 ## What the rule skips
 
-- A slash that Sass writes to the CSS: `grid-area: 1 /`, with `3` on the next line. The page of
+- A slash that Sass writes to the CSS: `rgb(0 0 0 /`, with `50%)` on the next line. The page of
   [`sass/operator-no-unspaced`](operator-no-unspaced.md) lists these slashes and their limits.
 - `and`, `or` and `not`. A long condition can take several lines.
 - The text of a custom property outside `#{ }`, which reaches the CSS as you write it.

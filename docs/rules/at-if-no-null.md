@@ -1,35 +1,36 @@
 # sass/at-if-no-null
 
-Disallow explicit `null` comparisons in `@if` and `@else if` conditions. Sass truthiness checks
-already handle `null` implicitly, so `@if $x != null` can be replaced with `@if $x` and
-`@if $x == null` can be replaced with `@if not $x`.
+Disallow explicit `null` comparisons in `@if` and `@else if` conditions. A condition in Sass is false
+for `null`, so `@if $x` takes the place of `@if $x != null`, and `@if not $x` takes the place of
+`@if $x == null`.
 
 **Default**: `true`
 **Fixable**: No
 
 ## Why?
 
-In Sass, `null` is a falsy value — it behaves like `false` in boolean contexts. This means explicit
-comparisons against `null` are always redundant:
+Two values are false in a condition of Sass: `null` and `false`. Every other value is true, also `0`,
+`""` and an empty list. So the short form reads the same for each variable that never holds `false`:
 
-- `@if $x != null` is equivalent to `@if $x`, because `$x` is already truthy when it holds any
-  non-null, non-false value.
-- `@if $x == null` is equivalent to `@if not $x`, because `not $x` evaluates to `true` when `$x` is
-  `null` (or `false`).
+| `$x`             | `@if $x != null` | `@if $x` | `@if $x == null` | `@if not $x` |
+| ---------------- | ---------------- | -------- | ---------------- | ------------ |
+| `null`           | false            | false    | true             | true         |
+| `4px`, `0`, `""` | true             | true     | false            | false        |
+| `false`          | true             | false    | false            | true         |
+
+The last row is the exception. For a variable that can hold `false` and `null` with two meanings,
+compare it with `false`: `@if $x == false`. The rule accepts that.
 
 ```sass
-// Verbose — the != null check adds nothing
-@if $color != null
-  background: $color
+.card
+  // The comparison adds nothing: $color is a color or null
+  @if $color != null
+    background: $color
 
-// Idiomatic — relies on Sass truthiness
-@if $color
-  background: $color
+  // The same condition
+  @if $color
+    background: $color
 ```
-
-Removing explicit `null` comparisons makes conditions shorter, more readable, and consistent with
-Sass's own truthiness model. It also avoids a common pitfall where developers assume `null` needs
-special handling, when Sass already treats it identically to `false` in conditionals.
 
 ## Configuration
 
@@ -51,8 +52,9 @@ A name such as `null-x` and a string such as `"== null"` give no report.
 
 ```sass
 // unnecessary != null check; use @if $x instead
-@if $x != null
-  color: red
+.card
+  @if $x != null
+    color: red
 ```
 
 ```sass
@@ -63,67 +65,78 @@ A name such as `null-x` and a string such as `"== null"` give no report.
 
 ```sass
 // verbose null guard on a realistic variable
-@if $color != null
-  background-color: $color
-@else
-  background-color: transparent
+.card
+  @if $color != null
+    background-color: $color
+  @else
+    background-color: transparent
 ```
 
 ```sass
 // verbose null guard on a map variable
-@if $map != null
-  $value: map-get($map, key)
-  font-size: $value
+@use "sass:map"
+
+.card
+  @if $map != null
+    font-size: map.get($map, key)
 ```
 
 ```sass
 // reversed operand order is equally unnecessary
-@if null != $x
-  display: block
+.card
+  @if null != $x
+    display: block
 ```
 
 ```sass
 // the same comparison after @else if
-@if $x == 0
-  top: 0
-@else if $x != null
-  top: $x
+.card
+  @if $x == 0
+    top: 0
+  @else if $x != null
+    top: $x
 ```
 
 ## GOOD
 
 ```sass
-// truthiness check — already false when $x is null
-@if $x
-  color: red
+// false when $x is null or false
+.card
+  @if $x
+    color: red
 ```
 
 ```sass
-// falsy check — covers null without explicit comparison
+// true when $x is null or false
 @if not $x
   @warn "x is not set"
 ```
 
 ```sass
-// explicit false check is a different intent, not flagged
+// a comparison with false is accepted
 @if $x == false
   @error "x was explicitly set to false"
 ```
 
 ```sass
-// numeric comparison, not a null check
-@if $x > 0
-  margin-top: $x
+// a comparison of numbers
+.card
+  @if $x > 0
+    margin-top: $x
 ```
 
 ```sass
-// boolean combination using truthiness
-@if $x and $y
-  border: 1px solid $x
+// two conditions
+.card
+  @if $x and $y
+    border: $x solid $y
 ```
 
 ```sass
-// type check — not a null comparison
-@if type-of($x) == "number"
-  font-size: $x * 1px
+// a check of the type
+@use "sass:meta"
+
+.card
+  @if meta.type-of($x) == "number"
+    font-size: $x * 1px
 ```

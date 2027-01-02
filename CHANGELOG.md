@@ -57,9 +57,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `font: 12px/1.5`, `calc()` and `rgb(0 0 0 / 50%)` stays accepted. `recommended` turns it on
   ([#160]).
 - `sass/function-color-channel` reports the functions of `sass:color` that read one channel, such as
-  `color.red()`, `color.hue()` and `color.alpha()`. Dart Sass 2 stops at them with an error, and
-  warns on `color.alpha()` and `color.opacity()`. The message names the call of `color.channel()`
-  that replaces each one. `recommended` turns it on ([#161]).
+  `color.red()`, `color.hue()` and `color.alpha()`. Dart Sass 2 stops with an error at eight of the
+  ten, and warns on the other two, `color.alpha()` and `color.opacity()`. The message names the call
+  of `color.channel()` that replaces each one. `recommended` turns it on ([#161]).
 
 ### Changed
 
@@ -119,6 +119,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The CSS functions of the same names stay accepted. It also reads `#{}` in a selector and in a
   property name. The report names the function, so in a value on several lines it moves to the line
   of the call ([#161]).
+- `sass/no-global-function-names` reads `color.hwb()` as a color, so `opacity(color.hwb(1 2% 3%))`
+  gets a report, and `invert()` and `grayscale()` of such a color too. Sass runs its own function
+  there, and warns ([#212]).
 
 ### Fixed
 
@@ -184,7 +187,7 @@ Aligns the plugin with stylelint 17.8 through 18.0, sass-parser 0.5 and Dart Sas
 ### Added
 
 - `sass/selector-no-adjacent-compounds`: disallow compound selectors written without whitespace,
-  such as `[class]a`, which Dart Sass 1.100 deprecates and Dart Sass 2 rejects. It is in
+  such as `[class]a`, which Dart Sass 1.100 deprecates and Dart Sass 2.3 rejects. It is in
   `recommended` ([#125]).
 - `recommended` turns on `selector-no-deprecated` ([#99]), `selector-no-invalid` on
   stylelint 17.10 and later ([#102]) and `value-no-invalid` on stylelint 18 ([#108]). Core
@@ -386,3 +389,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#203]: https://github.com/theagenticengineer/stylelint-sass/issues/203
 [#204]: https://github.com/theagenticengineer/stylelint-sass/issues/204
 [#209]: https://github.com/theagenticengineer/stylelint-sass/issues/209
+[#212]: https://github.com/theagenticengineer/stylelint-sass/issues/212

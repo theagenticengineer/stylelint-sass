@@ -9,10 +9,18 @@ Disallow constructing dimension values by concatenating a number with a unit str
 
 Sass supports two common (but dangerous) shortcuts for attaching a unit to a number:
 
-1. **String concatenation**: `$n + "px"` produces an unquoted string, not a true dimension. It
-   _looks_ like `10px` but Sass treats it as a string. Subsequent math (`$result / 2`) will fail at
-   compile time.
-2. **Interpolation + unit suffix**: `#{$n}px` also produces an unquoted string for the same reason.
+1. **String concatenation**: `$n + "px"` gives the quoted string `"10px"`, which the browser drops.
+   `$n + px` gives the same text with no quotes.
+2. **Interpolation and a unit**: `#{$n}px` gives the text `10px` with no quotes. `#{$n}%` is another
+   case: Sass reads `%` as an operator. It writes `10 %` at the end of a file and inside a call
+   such as `calc(100% - #{$n}%)`, and the browser drops it. It stops with an error when another
+   statement follows.
+
+The text looks like a dimension, and Sass counts it as a string:
+
+- `$result * 2` stops with "Undefined operation".
+- `$result + 1` gives `10px1`, and `$result / 2` gives `10px/2` in Dart Sass 1 and
+  `10px / 2` in Dart Sass 2.
 
 The safe alternative is **multiplication by a unit literal**: `$n * 1px`. This produces a genuine
 Sass number with a unit, fully compatible with arithmetic, comparisons, and `math.*` functions.
@@ -87,6 +95,8 @@ counts, such as `px`, `%`, `fr`, `dvh` and `cqw`.
 
 ```sass
 // Inside a function return
+@use "sass:math"
+
 @function to-rem($px)
   @return math.div($px, 16) + "rem"
 ```
@@ -99,8 +109,9 @@ counts, such as `px`, `%`, `fr`, `dvh` and `cqw`.
 
 ```sass
 // The condition of @if
-@if $width == #{$n}px
-  top: 0
+.box
+  @if $width == #{$n}px
+    top: 0
 ```
 
 ## GOOD
@@ -113,6 +124,8 @@ counts, such as `px`, `%`, `fr`, `dvh` and `cqw`.
 
 ```sass
 // Division then multiply by unit
+@use "sass:math"
+
 .text
   font-size: math.div($base-size, 16) * 1rem
 ```

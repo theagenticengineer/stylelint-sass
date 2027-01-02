@@ -2,8 +2,8 @@
  * Rule: `sass/selector-no-adjacent-compounds`
  *
  * Disallow two compound selectors written next to each other without whitespace or a
- * combinator, such as `[class]a`. CSS never allowed it, Dart Sass 1.100 deprecates it, and
- * Dart Sass 2.0 makes it an error.
+ * combinator, such as `[class]a`. CSS never allowed it, and it is deprecated since
+ * Dart Sass 1.100 and an error since 2.3.
  *
  * @example
  * ```sass
@@ -40,7 +40,7 @@ const messages = utils.ruleMessages(ruleName, {
 });
 
 /**
- * A character that starts a type selector or its namespace prefix (`|`). Dart Sass 1.108
+ * A character that starts a type selector or its namespace prefix (`|`). Dart Sass
  * accepts a universal selector right after a compound, such as `[x]*`, so `*` is left out.
  */
 const TYPE_START = /[a-zA-Z_\-\\|]|[^\p{ASCII}]/u;

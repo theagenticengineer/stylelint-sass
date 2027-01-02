@@ -7,7 +7,8 @@ Disallow invalid selectors.
 
 ## Why?
 
-A browser drops a rule whose selector is invalid CSS. Sass compiles such a selector as it is, so
+A browser drops a rule whose selector is invalid CSS. Sass stops at some of these selectors, such as
+`:nth-child(2n+)`. It writes the others to the CSS as they are, such as `.card::before span`, so
 the fault reaches the browser with no warning.
 
 The core rule `selector-no-invalid` reads a selector as CSS. On a `.sass` file it reports valid

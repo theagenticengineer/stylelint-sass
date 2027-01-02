@@ -28,17 +28,24 @@ The `as *` modifier removes the namespace entirely, dumping all members into the
   color: $primary
 ```
 
-This recreates the exact problem that `@import` had: when multiple modules are loaded with `as *`,
-any of them could define `$primary`, and name collisions are silent. The whole point of the Sass
-module system is to eliminate this ambiguity.
+This brings back a problem of `@import`: the reader cannot tell which file defines `$primary`. A new
+name in a loaded module can also change the file that loads it:
 
-Using `as *` with built-in modules is equally problematic — `@use "sass:math" as *` floods the
-scope with dozens of functions (`ceil`, `floor`, `div`, `round`, ...) that shadow any local
-definitions with the same names.
+- Two modules with `as *` define `$primary`. Sass stops at the first use: "This variable is available
+  from multiple global modules".
+- The file writes `$primary: red` at its root too. The write changes the variable of the module, for
+  each file that loads it. Inside a rule or an `@if` the same line makes a local variable, and the
+  module keeps its value. `$pi: 3` below `@use "sass:math" as *` stops Sass: "Cannot modify
+  built-in variable".
+- The file defines a function or a mixin with the name of a member. The file calls its own one, and
+  the module goes on with the other.
+
+`@use "sass:math" as *` brings in `ceil()`, `floor()`, `div()`, `round()` and each other function of
+the module in the same way.
 
 This rule enforces that every `@use` keeps a namespace, whether the default one or an explicit
-short alias via `as <name>`. Note that `@forward ... as *` is intentionally allowed — re-exporting
-all members from a forwarded module is a legitimate pattern for barrel files.
+short alias via `as <name>`. It reads `@use` alone. `@forward` passes members on to other files and
+brings no name into this one, so `@forward "tokens" as token-*` is accepted.
 
 ## Configuration
 
@@ -101,8 +108,8 @@ all members from a forwarded module is a legitimate pattern for barrel files.
 ```
 
 ```sass
-// @forward with as * IS allowed (re-exporting is different)
-@forward "tokens" as *
+// @forward with a prefix
+@forward "tokens" as token-*
 ```
 
 ```sass
