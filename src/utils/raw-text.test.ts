@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Declaration, Root } from 'postcss';
 import customSyntax from '../syntax.js';
-import { customPropertyText, rawText } from './raw-text.js';
+import { rawText, rawValueText } from './raw-text.js';
 
 describe('rawText', () => {
   it.each([
@@ -19,10 +19,10 @@ describe('rawText', () => {
   });
 });
 
-describe('customPropertyText', () => {
+describe('rawValueText', () => {
   const read = (code: string) => {
     const root = customSyntax.parse!(code) as unknown as Root;
-    return customPropertyText((root.first as unknown as Root).first as Declaration);
+    return rawValueText((root.first as unknown as Root).first as Declaration);
   };
 
   it.each([

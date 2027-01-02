@@ -16,9 +16,10 @@
  */
 import type { AtRule, Declaration, Node } from 'postcss';
 import stylelint from 'stylelint';
+import { isCssFunction } from '../../utils/css-functions.js';
 import { isVariable, walkExpressions } from '../../utils/expressions.js';
 import { loadedModules } from '../../utils/modules.js';
-import { customPropertyText, rawText } from '../../utils/raw-text.js';
+import { rawText, rawValueText } from '../../utils/raw-text.js';
 import { headerText, nodeText, rangeInNode } from '../../utils/source.js';
 import { holdsQuotedString } from '../../utils/variable-values.js';
 
@@ -224,9 +225,9 @@ const ruleFunction: stylelint.Rule = (primary) => {
     };
 
     root.walkDecls((decl) => {
-      const custom = customPropertyText(decl);
-      if (custom !== null) {
-        report(decl, decl.prop, variablesOf(custom, namespaces));
+      const raw = rawValueText(decl);
+      if (raw !== null) {
+        report(decl, decl.prop, variablesOf(raw, namespaces));
         return;
       }
       const name = fullName(decl);
@@ -234,7 +235,7 @@ const ruleFunction: stylelint.Rule = (primary) => {
     });
 
     root.walkAtRules((atRule) => {
-      if (RAW_AT_RULE.test(atRule.name)) {
+      if (RAW_AT_RULE.test(atRule.name) || isCssFunction(atRule)) {
         report(atRule, `@${atRule.name}`, variablesOf(rawText(headerText(atRule)), namespaces));
       } else if (atRule.name.toLowerCase() === 'supports') {
         report(atRule, '@supports', supportsVariables(atRule, namespaces));

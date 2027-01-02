@@ -1,8 +1,9 @@
 /**
- * Text that Sass writes to the CSS as it is, outside `#{}`: the value of a custom property and
- * the name after `@keyframes`.
+ * Text that Sass writes to the CSS as it is, outside `#{}`: the value of a custom property, the name
+ * after `@keyframes`, and the `result` and the header of a function of CSS.
  */
 import type { Declaration } from 'postcss';
+import { inCssFunction } from './css-functions.js';
 import { interpolationEnd } from './interpolation.js';
 import { commentRanges, nodeText } from './source.js';
 
@@ -50,9 +51,9 @@ export function rawText(text: string): string {
 }
 
 /**
- * Reads the value of a custom property with {@link rawText}. Sass reads a property as a custom
- * property when its name starts with `--` in the source, so `--#{$name}` is one and `#{$name}`
- * is none.
+ * Reads the value of a custom property, or the `result` of a function of CSS, with
+ * {@link rawText}. Sass decides by the name in the source, so it writes the value of `--#{$name}` as
+ * text, and it evaluates the value of `#{$name}`.
  *
  * @param decl - A declaration of the sass-parser tree
  * @returns The hidden text of the declaration, with spaces in place of the name and the colon,
@@ -61,11 +62,12 @@ export function rawText(text: string): string {
  * @example
  * ```ts
  * // --gap: $a
- * customPropertyText(decl); // '       $a'
+ * rawValueText(decl); // '       $a'
  * ```
  */
-export function customPropertyText(decl: Declaration): string | null {
-  if (!decl.prop.startsWith('--')) return null;
+export function rawValueText(decl: Declaration): string | null {
+  const isRaw = decl.prop.startsWith('--') || (/^result$/i.test(decl.prop) && inCssFunction(decl));
+  if (!isRaw) return null;
   const raw = rawText(nodeText(decl));
   const value = raw.indexOf(':') + 1;
   return ' '.repeat(value) + raw.slice(value);

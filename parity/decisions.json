@@ -547,7 +547,7 @@
       "state": "covered",
       "purpose": "Disallow Sass variables that are used without interpolation with CSS features that require interpolation.",
       "by": "sass/dollar-variable-no-missing-interpolation",
-      "reason": "Reports each variable outside interpolation in a custom property, `@keyframes` and `@counter-style`, and a quoted string in a property that takes a name and in `@supports`.",
+      "reason": "Reports each variable outside interpolation in a custom property, a function of CSS, `@keyframes` and `@counter-style`, and a quoted string in a property that takes a name and in `@supports`.",
       "proof": [
         {
           "file": "dollar-variable-no-missing-interpolation.sass",
@@ -556,6 +556,10 @@
         {
           "file": "x-dollar-variable-no-missing-interpolation.sass",
           "lines": [3, 7, 9, 11]
+        },
+        {
+          "file": "x-dollar-variable-no-missing-interpolation-css-function.sass",
+          "lines": [2, 4]
         }
       ],
       "scss_on_sass": "reports",
@@ -705,7 +709,7 @@
       "state": "covered",
       "purpose": "Disallow Sass function calls without interpolation in CSS custom property values.",
       "by": "sass/function-no-missing-interpolation-in-custom-property",
-      "reason": "Reports each call of a loaded module, of a Sass built-in and of a `@function` of the file outside interpolation.",
+      "reason": "Reports each call of a loaded module, of a Sass built-in and of a `@function` of the file outside interpolation, in a function of CSS too.",
       "proof": [
         {
           "file": "function-no-missing-interpolation-in-custom-property.sass",
@@ -714,6 +718,10 @@
         {
           "file": "x-function-no-missing-interpolation-in-custom-property.sass",
           "lines": [5, 6, 8]
+        },
+        {
+          "file": "x-function-no-missing-interpolation-in-custom-property-css-function.sass",
+          "lines": [2, 3]
         }
       ],
       "scss_on_sass": "crashes",

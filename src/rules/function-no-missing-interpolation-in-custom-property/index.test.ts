@@ -1,7 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { scss } from 'sass-parser';
+import { describe, it, expect } from 'vitest';
 import stylelint from 'stylelint';
 import customSyntax from '../../syntax.js';
+import { compile, sass1, sass2 } from '../../__tests__/dart-sass.js';
 
 const RULE = 'sass/function-no-missing-interpolation-in-custom-property';
 const config = { customSyntax, plugins: ['./src/index.ts'], rules: { [RULE]: true } };
@@ -9,11 +12,12 @@ const config = { customSyntax, plugins: ['./src/index.ts'], rules: { [RULE]: tru
 /**
  * Lists the reports as `line:column-endColumn name | property`.
  *
- * @param code - The `.sass` source
+ * @param code - The text of the file
+ * @param syntax - The parser
  * @returns One line per report
  */
-async function reports(code: string): Promise<string[]> {
-  const { results } = await stylelint.lint({ code, config });
+async function reports(code: string, syntax = customSyntax): Promise<string[]> {
+  const { results } = await stylelint.lint({ code, config: { ...config, customSyntax: syntax } });
   return results[0]!.warnings.map(({ line, column, endColumn, text }) => {
     const [, name, property] =
       /^Expected function "(.+)" to be interpolated when using it with (.+) \(/.exec(text) ?? [];
@@ -54,6 +58,11 @@ describe(RULE, () => {
     ['no space after the colon', '.a\n  --x:ceil(1.2)\n', ['2:7-11 ceil | --x']],
     ['a value on two lines', '.a\n  --x: (a,\n    ceil(1.2))\n', ['3:5-9 ceil | --x']],
     ['a mixin', '=m\n  --x: ceil(1.2)\n', ['2:8-12 ceil | --x']],
+    [
+      'a namespace with two hyphens',
+      '@use "sass:math" as --m\n.a\n  --x: --m.div(4px, 2) --div(4px, 2)\n',
+      ['3:8-15 --m.div | --x'],
+    ],
     ['a byte order mark', '\uFEFF.a\n  --x: ceil(1.2)\n', ['2:8-12 ceil | --x']],
     [
       'a percentage selector above',
@@ -109,5 +118,107 @@ describe(RULE, () => {
       config: { ...config, rules: { [RULE]: 'always' } },
     });
     expect(results[0]!.invalidOptionWarnings).toHaveLength(1);
+  });
+});
+
+/** The parser that `stylelint-config-recommended-scss` depends on. */
+const postcssScss = createRequire(createRequire(import.meta.url).resolve('stylelint-scss'))(
+  'postcss-scss',
+) as stylelint.CustomSyntax;
+
+/** Reads SCSS with the nodes of sass-parser. */
+const sassParserScss = {
+  parse: (css: string | { toString(): string }, options?: object) =>
+    scss.parse(css.toString(), options),
+  stringify: scss.stringify.bind(scss),
+} as stylelint.CustomSyntax;
+
+describe(`${RULE} in a function of CSS`, () => {
+  /** The start of each stylesheet, in both syntaxes. */
+  const HEAD = {
+    indented: '@use "sass:math"\n@function gap($n)\n  @return $n\n',
+    scss: '@use "sass:math";\n@function gap($n) {\n  @return $n; }\n',
+  };
+
+  /**
+   * Compiles a source with both versions of Dart Sass.
+   *
+   * @param code - The stylesheet
+   * @param syntax - The syntax of the source
+   * @returns The CSS on one line, which is the same on both versions
+   */
+  const css = (code: string, syntax: 'indented' | 'scss'): string => {
+    const [first, second] = [sass1, sass2].map((sass) => compile(sass, code, undefined, syntax));
+    expect(first).toEqual({ css: first!.css, ids: [], texts: [] });
+    expect(second).toEqual(first);
+    return first!.css.replace(/\s+/g, ' ');
+  };
+
+  it.each([
+    [
+      'result',
+      '@function --f()\n  result: math.div(4px, 2)\n',
+      '@function --f() {\n  result: math.div(4px, 2); }',
+      'result: math.div(4px, 2)',
+      '5:11-19 math.div | result',
+    ],
+    [
+      '@media',
+      '@function --f()\n  @media print\n    result: calc(gap(2px) + 1px)\n',
+      '@function --f() {\n  @media print {\n    result: calc(gap(2px) + 1px); } }',
+      'calc(gap(2px) + 1px)',
+      '6:18-21 gap | result',
+    ],
+    [
+      'a default of a parameter',
+      '@function --f(--a: gap(1px))\n  result: 1px\n',
+      '@function --f(--a: gap(1px)) { result: 1px; }',
+      '--a: gap(1px)',
+      '4:20-23 gap | @function',
+    ],
+  ])('reports a call in %s', async (_name, indented, braces, text, expected) => {
+    expect(css(HEAD.indented + indented, 'indented')).toContain(text);
+    expect(css(HEAD.scss + braces, 'scss')).toContain(text);
+    expect(await reports(HEAD.indented + indented)).toEqual([expected]);
+    expect(await reports(HEAD.scss + braces, postcssScss)).toEqual([expected]);
+    expect(await reports(HEAD.scss + braces, sassParserScss)).toEqual([expected]);
+  });
+
+  it.each([
+    [
+      'an interpolated call',
+      '@function --f(--a: #{gap(1px)})\n  result: #{math.div(4px, 2)}\n',
+      '--a: 1px) { result: 2px',
+    ],
+    ['another property', '@function --f()\n  width: gap(1px)\n', 'width: 1px'],
+    [
+      'result as a nested property',
+      '@function --f()\n  font:\n    result: gap(1px)\n',
+      'font-result: 1px',
+    ],
+    ['a local variable', '@function --f()\n  $a: gap(1px)\n  result: #{$a}\n', 'result: 1px'],
+    ['result in a rule', '.a\n  result: gap(1px)\n', 'result: 1px'],
+    [
+      'CSS functions',
+      '@function --f(--a type(<length>): min(1px, 2px))\n  result: --g(var(--a))\n',
+      'result: --g(var(--a))',
+    ],
+  ])('accepts %s', async (_name, code, text) => {
+    expect(css(HEAD.indented + code, 'indented')).toContain(text);
+    expect(await reports(HEAD.indented + code)).toEqual([]);
+  });
+
+  it('tells a function of Sass with hyphens from the function of CSS with its name', async () => {
+    const code =
+      '@function __f()\n  @return 1px\n@function --f()\n  result: 2px\n.a\n  --x: --f() __f()\n';
+    expect(css(code, 'indented')).toContain('--x: --f() __f()');
+    expect(await reports(code)).toEqual(['6:14-17 __f | --x']);
+    const braces =
+      '@function __f() { @return 1px; }\n@function --f() { result: 2px; }\n.a { --x: --f() __f(); }\n';
+    expect(await reports(braces, postcssScss)).toEqual(['3:17-20 __f | --x']);
+  });
+
+  it('accepts a call of an unknown function beside the function of CSS with its name', async () => {
+    expect(await reports('@function --f()\n  result: 2px\n.a\n  --x: __f()\n')).toEqual([]);
   });
 });
