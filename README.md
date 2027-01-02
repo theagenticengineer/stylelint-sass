@@ -314,6 +314,7 @@ export default {
 | [`sass/function-no-list-slash`](docs/rules/function-no-list-slash.md)                                                             | off          | Modern Sass    |
 | [`sass/function-if-no-legacy-syntax`](docs/rules/function-if-no-legacy-syntax.md)                                                 | `true`       | Modern Sass    |
 | [`sass/function-color-no-css-filter`](docs/rules/function-color-no-css-filter.md)                                                 | `true`       | Modern Sass    |
+| [`sass/no-unused-private-members`](docs/rules/no-unused-private-members.md)                                                       | `true`       | Module System  |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -414,6 +415,8 @@ Dart Sass 2 alone.
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.
+`sass/no-unused-private-members` reports a private member that its own file never uses. Files that load
+each other with `@import` share their private members, so set the rule to `null` in such a project.
 
 ## Core rules on `.sass`
 

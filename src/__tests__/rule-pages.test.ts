@@ -339,6 +339,15 @@ describe('the rule pages', () => {
     expect(await reports(example)).toEqual([]);
   });
 
+  // A repair of this page must not end in a report of another rule.
+  const members = examples('GOOD').filter(({ rule }) => rule === 'sass/no-unused-private-members');
+  it.each(members)('$title gets no report of recommended', async ({ code }) => {
+    const { rules } = recommended;
+    const config = { customSyntax, plugins: [...plugin], rules };
+    const { results } = await stylelint.lint({ code, config });
+    expect(results[0]!.warnings).toEqual([]);
+  });
+
   // Stylelint 17.10 brings the core rule that this rule runs.
   const reported = examples('BAD').filter(
     ({ rule }) => rule !== 'sass/selector-no-invalid' || 'selector-no-invalid' in stylelint.rules,

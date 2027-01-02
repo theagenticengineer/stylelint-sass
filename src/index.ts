@@ -59,6 +59,7 @@ import keyframeDeclarationNoImportant from './rules/keyframe-declaration-no-impo
 import functionIfNoLegacySyntax from './rules/function-if-no-legacy-syntax/index.js';
 import functionColorNoCssFilter from './rules/function-color-no-css-filter/index.js';
 import selectorNoBogusCombinators from './rules/selector-no-bogus-combinators/index.js';
+import noUnusedPrivateMembers from './rules/no-unused-private-members/index.js';
 import { withoutEdits } from './utils/editor-edits.js';
 
 const rules: stylelint.Plugin[] = [
@@ -115,6 +116,7 @@ const rules: stylelint.Plugin[] = [
   annotationNoUnknown,
   keyframeDeclarationNoImportant,
   functionColorNoCssFilter,
+  noUnusedPrivateMembers,
 ];
 
 export default rules.map(withoutEdits);

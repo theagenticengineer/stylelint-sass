@@ -96,6 +96,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/annotation-no-unknown` reports an unknown annotation, such as `!importnt`, in a custom property
   and in the `result` of a function of CSS, which Sass writes as text. It also reports an `!important`
   before the end of a value, as in `margin: 1px !important 2px`. `recommended` turns it on ([#238]).
+- `sass/no-unused-private-members` reports a private variable, function, mixin or placeholder that its
+  own file never uses, such as `$-gap` or `=_reset`. `recommended` turns it on. In a project on
+  `@import`, a partial that shares a private member with another file gets a report: set the rule
+  to `null` there ([#262]).
 
 ### Changed
 
@@ -528,3 +532,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#251]: https://github.com/theagenticengineer/stylelint-sass/issues/251
 [#252]: https://github.com/theagenticengineer/stylelint-sass/issues/252
 [#254]: https://github.com/theagenticengineer/stylelint-sass/issues/254
+[#262]: https://github.com/theagenticengineer/stylelint-sass/issues/262
