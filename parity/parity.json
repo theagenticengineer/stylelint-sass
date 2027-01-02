@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 41, "core": 2, "partial": 0, "missing": 26, "excluded": 4 },
+    "stylelint_scss": { "covered": 44, "core": 2, "partial": 0, "missing": 23, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -18,11 +18,17 @@
       "name": "at-each-key-value-single-line",
       "purpose": "Disallow looping over the keys of a map to get each value inside the loop, instead of using `@each $key, $value in $map`.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on an @each over map.keys() followed by map.get().",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/at-each-key-value-single-line.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/at-each-key-value-single-line",
+      "reason": "Reads map.keys() and map.get() with an alias and as *. It is silent where the header gives other CSS, such as a value that is declared around the loop. Report-only.",
+      "issue": null,
+      "options": { "sass/at-each-key-value-single-line": [true] },
+      "proof": [
+        {
+          "file": "parity/cases/at-each-key-value-single-line.sass",
+          "reported": ["3:sass/at-each-key-value-single-line"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 26
     },
@@ -274,11 +280,17 @@
       "name": "at-mixin-no-risky-nesting-selector",
       "purpose": "Disallow risky nesting selectors within a mixin.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \".b &\" nested in a rule inside a mixin.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/at-mixin-no-risky-nesting-selector.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/at-mixin-no-risky-nesting-selector",
+      "reason": "Reads each selector of a list, and the next rule around it through @media and @at-root. It is silent on & in a string or a comment, and on an interpolation that can hold a list. Report-only.",
+      "issue": null,
+      "options": { "sass/at-mixin-no-risky-nesting-selector": [true] },
+      "proof": [
+        {
+          "file": "parity/cases/at-mixin-no-risky-nesting-selector.sass",
+          "reported": ["4:sass/at-mixin-no-risky-nesting-selector"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 13
     },
@@ -314,11 +326,17 @@
       "name": "at-root-no-redundant",
       "purpose": "Disallow redundant `@at-root` rule.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on a top-level @at-root or on \"@at-root .c &\".",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/at-root-no-redundant.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/at-root-no-redundant",
+      "reason": "Reports where the CSS is the same without the at-rule, also for a query such as (without: media). It is silent where an interpolation can hold a list. Report-only.",
+      "issue": null,
+      "options": { "sass/at-root-no-redundant": [true] },
+      "proof": [
+        {
+          "file": "parity/cases/at-root-no-redundant.sass",
+          "reported": ["1:sass/at-root-no-redundant", "4:sass/at-root-no-redundant"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 17
     },

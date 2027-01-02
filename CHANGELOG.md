@@ -111,6 +111,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     checks the class that `&-suffix` builds.
   - `sass/selector-nest-combinators` requires or disallows a nested rule for each step of a selector.
   - `sass/block-no-redundant-nesting` reports a rule whose one statement is another rule.
+- Three opt-in rules for at-rules ([#270]):
+  - `sass/at-root-no-redundant` reports an `@at-root` that changes nothing.
+  - `sass/at-mixin-no-risky-nesting-selector` reports `.dark &` in a nested rule of a mixin.
+  - `sass/at-each-key-value-single-line` asks for `@each $key, $value in $map` where a loop over the
+    keys reads each value.
 
 ### Changed
 
@@ -549,3 +554,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#263]: https://github.com/theagenticengineer/stylelint-sass/issues/263
 [#266]: https://github.com/theagenticengineer/stylelint-sass/issues/266
 [#268]: https://github.com/theagenticengineer/stylelint-sass/issues/268
+[#270]: https://github.com/theagenticengineer/stylelint-sass/issues/270
