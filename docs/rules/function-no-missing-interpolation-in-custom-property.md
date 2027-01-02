@@ -43,7 +43,7 @@ The rule reads each header that Sass writes as text:
   Sass does not know. A name in capital letters, such as `@MEDIA`, is one of them;
 - `layer()` and any other function in an `@import` of CSS, except `url()` and `supports()`;
 - a custom property, `selector()`, `font-tech()` and `font-format()` in `@supports` and in the
-  `supports()` of an `@import`.
+  `supports()` of an `@import`, also inside nested parentheses.
 
 The report covers the name of the outer call. `#{}` around it covers the calls inside it.
 
@@ -69,6 +69,11 @@ the replacement that [`sass/no-global-function-names`](no-global-function-names.
 
 - An at-rule of Sass in capital letters, such as `@Include`, `@DEBUG` or `@IF`. Sass writes it to the
   CSS as text. The repair is its name in small letters.
+- Three forms of `@supports` that Sass writes as text:
+  - a function that it does not know, such as `f(gap(2))`. In `f(--size: gap(2))` the rule reports
+    the call
+  - a custom property with no colon, such as `(--size gap(2))`
+  - a group that starts with a function, such as `(selector(:focus-visible) and (top: gap(2)))`
 - `@media`, a condition on a property in `@supports`, and each at-rule of Sass, such as `@include`.
   Sass evaluates the call there.
 - A string, a comment and a plain CSS function such as `--gap()`.

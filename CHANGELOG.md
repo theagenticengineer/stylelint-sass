@@ -229,6 +229,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as in a project that lists an older `postcss`. The run stopped there with
   `Cannot read properties of undefined`. With two copies, a file with no Sass block can still get a
   false report of two core rules, which the README names ([#246]).
+- `sass/dollar-variable-no-missing-interpolation` and
+  `sass/function-no-missing-interpolation-in-custom-property` find each custom property of `@supports`
+  and of `@import … supports()`. They report `gap(2)` in `(--#{$name}: gap(2))`, `(--é: gap(2))`,
+  `(--a\:b: gap(2))` and `(--b: (c: gap(2)))`. They accept a map in the value of another property,
+  such as `(top: map-get((--b: gap(2)), --b))` ([#252]).
 - An editor that asks for edits, such as the Stylelint extension of VS Code, gets each report on
   `.sass` and on a file with a `<style lang="sass">` block, and no edit. An edit put SCSS into the
   file, such as the braces of `a::before {}`, and the fix of a rule such as `import-notation`
@@ -513,3 +518,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#246]: https://github.com/theagenticengineer/stylelint-sass/issues/246
 [#247]: https://github.com/theagenticengineer/stylelint-sass/issues/247
 [#251]: https://github.com/theagenticengineer/stylelint-sass/issues/251
+[#252]: https://github.com/theagenticengineer/stylelint-sass/issues/252

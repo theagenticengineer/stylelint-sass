@@ -248,6 +248,8 @@ describe(`${RULE} after an at-rule that Sass writes as text`, () => {
     ['import "b.css" supports(--b: gap(2))', false],
     ['import "b.css" foo-(gap(2))', false],
     ['supports SELECTOR(gap(2))', true],
+    ['import "b.css" \\78supports(top: gap(2))', false],
+    ['import "b.css" \\78url(gap(2))', false],
   ];
 
   /**
@@ -456,12 +458,14 @@ describe(`${RULE} after an at-rule that Sass writes as text`, () => {
     expect(await reports(code)).toEqual(['3:20-29 container | @container']);
   });
 
-  it('accepts a function of @supports that Sass does not know', async () => {
-    const code =
-      '@function gap($n)\n  @return $n\n@supports my-selector(gap(2))\n  .b\n    top: 0\n';
-    expect(css(code)).toContain('my-selector(gap(2))');
-    expect(await reports(code)).toEqual([]);
-  });
+  it.each(['my-selector', 'my-font-format'])(
+    'accepts a function of @supports that Sass does not know: %s()',
+    async (name) => {
+      const code = `@function gap($n)\n  @return $n\n@supports ${name}(gap(2))\n  .b\n    top: 0\n`;
+      expect(css(code)).toContain(`${name}(gap(2))`);
+      expect(await reports(code)).toEqual([]);
+    },
+  );
 
   it.each(['return+gap(2)', 'return"a"+gap(2)'])(
     'accepts a call that touches the name in SCSS: @%s',

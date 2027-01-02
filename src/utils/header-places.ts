@@ -3,6 +3,7 @@
  */
 import type { AtRule } from 'postcss';
 import { isCssFunction } from './css-functions.js';
+import { headerText } from './source.js';
 
 /** The at-rules of CSS where Sass evaluates the text. */
 const EVALUATED_IN_CSS = ['import', 'media', 'supports'];
@@ -35,7 +36,7 @@ const SASS_AT_RULES: ReadonlySet<string> = new Set([
 ]);
 
 /** The names before a parenthesis of `@import` where Sass evaluates the text. */
-const EVALUATED_IMPORT_PART = /(?<![\w-])(?:and|supports|url)$/i;
+const EVALUATED_IMPORT_PART = /(?<![\w\u0080-\uFFFF-])(?:and|supports|url)$/i;
 
 /** The `supports()` of `@import`, and `@supports` before its first parenthesis. */
 const SUPPORTS = /(?<![\w-])supports$/i;
@@ -47,11 +48,46 @@ const NAME_END = /[\p{L}\p{N}_-]$/u;
 const RAW_SUPPORTS_FUNCTION = /(?<![\w-])(?:selector|font-tech|font-format)$/i;
 
 /**
+ * The name of a custom property in a condition. An interpolation is a run of one letter, and a
+ * no-break space is a letter too.
+ */
+const CUSTOM_PROPERTY = /^[ \t\n\r\f]*--[\w\u0080-\uFFFF-]*[ \t\n\r\f]*$/;
+
+/** The name of another property in a condition, when the text holds all of it, with no escape. */
+const PROPERTY = /^\s*([\w-]+)\s*$/;
+
+/** An escape of CSS: a character, or its hexadecimal number with one space after it. */
+const ESCAPE = /\\(?:[\da-f]{1,6}\s?|[^])/gi;
+
+/** The length of the longest name before a parenthesis that the patterns look for, and one more. */
+const NAME_LENGTH = 'font-format'.length + 1;
+
+/**
+ * Finds the end of the name in each condition such as `(top: 1px)`: the first `:` outside deeper
+ * parentheses.
+ *
+ * @param text - The text, with strings, comments and interpolations hidden
+ * @returns The index of the `:` by the index of the open parenthesis, for each one that has a name
+ */
+function nameEnds(text: string): ReadonlyMap<number, number> {
+  const ends = new Map<number, number>();
+  const open: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '(') open.push(i);
+    else if (text[i] === ')') open.pop();
+    else if (text[i] === ':' && open.length > 0 && !ends.has(open.at(-1)!)) {
+      ends.set(open.at(-1)!, i);
+    }
+  }
+  return ends;
+}
+
+/**
  * Finds the open parentheses around a place of a text.
  *
  * @param text - The text, with strings, comments and interpolations hidden
  * @param index - The place
- * @returns The index of each open parenthesis, from the inner one to the outer one
+ * @returns The index of each open parenthesis, from the outer one to the inner one
  */
 function openParentheses(text: string, index: number): number[] {
   const found: number[] = [];
@@ -62,7 +98,7 @@ function openParentheses(text: string, index: number): number[] {
       else found.push(i);
     }
   }
-  return found;
+  return found.reverse();
 }
 
 /**
@@ -77,29 +113,38 @@ export type HeaderPlace = 'text' | { property: string } | null;
 /**
  * Finds the place of a part of `@supports`, or of an `@import` of CSS.
  *
- * @param text - The header, with strings, comments and interpolations hidden
+ * @param text - The header, with strings, comments and interpolations hidden, and a letter outside
+ * ASCII for an escape
+ * @param colons - The {@link nameEnds} of the text
  * @param index - The index of the part
  * @param isImport - `true` for `@import`, which evaluates its media queries too
  * @returns What Sass does with the part
  */
-function conditionPlace(text: string, index: number, isImport: boolean): HeaderPlace {
+function conditionPlace(
+  text: string,
+  colons: ReadonlyMap<number, number>,
+  index: number,
+  isImport: boolean,
+): HeaderPlace {
   const parentheses = openParentheses(text, index);
   if (isImport) {
-    const before = text.slice(0, parentheses.at(-1) ?? 0);
-    if (!NAME_END.test(before)) return null;
+    const name = text.slice(0, parentheses[0] ?? 0);
+    if (!NAME_END.test(name)) return null;
     // Sass writes `layer()` and any function that it does not know as text.
-    if (!EVALUATED_IMPORT_PART.test(before)) return 'text';
-    if (!SUPPORTS.test(before)) return null;
+    if (!EVALUATED_IMPORT_PART.test(name)) return 'text';
+    if (!SUPPORTS.test(name)) return null;
   }
-  let inFunction = false;
-  for (const open of parentheses) {
-    const before = text.slice(0, open);
-    if (RAW_SUPPORTS_FUNCTION.test(before)) return 'text';
-    const property = /^\s*([\w-]+)\s*:/.exec(text.slice(open + 1, index))?.[1]?.toLowerCase();
-    if (property?.startsWith('--')) return 'text';
-    if (NAME_END.test(before) && !SUPPORTS.test(before)) inFunction = true;
-    // Sass evaluates the argument of a function.
-    else if (property) return inFunction ? null : { property };
+  const before = (open: number): string => text.slice(Math.max(0, open - NAME_LENGTH), open);
+  const isCall = (open: number): boolean => NAME_END.test(before(open));
+  for (const [depth, open] of parentheses.entries()) {
+    if (RAW_SUPPORTS_FUNCTION.test(before(open))) return 'text';
+    const colon = colons.get(open);
+    if (colon === undefined) continue;
+    const name = text.slice(open + 1, colon);
+    if (CUSTOM_PROPERTY.test(name)) return 'text';
+    // Sass evaluates all of the value, also the argument of a function.
+    const property = PROPERTY.exec(name)?.[1]?.toLowerCase();
+    return property && !parentheses.slice(depth + 1).some(isCall) ? { property } : null;
   }
   return null;
 }
@@ -123,7 +168,16 @@ export function headerPlaces(atRule: AtRule, text: string): (index: number) => H
   // postcss-scss gives `@return$a` the name `return$a`, and `@return+b(1)` the name `return+b`.
   const name = /^[\p{L}\p{N}_#\\-]*/u.exec(atRule.name)![0];
   if (name === 'supports' || name === 'import') {
-    return (index) => conditionPlace(text, index, name === 'import');
+    // An escape is a part of a name, such as `--a\:b`. In a string or an interpolation, a letter in
+    // its place changes nothing. A letter outside ASCII keeps `c\6fntent` away from the names of
+    // the properties, because the escape can give any name.
+    const letters = text.split('');
+    for (const { 0: escape, index } of headerText(atRule).matchAll(ESCAPE)) {
+      letters.fill('\u3400', index, index + escape.length);
+    }
+    const words = letters.join('');
+    const colons = nameEnds(words);
+    return (index) => conditionPlace(words, colons, index, name === 'import');
   }
   const lowerName = name.toLowerCase();
   const isText =
