@@ -69,6 +69,19 @@ const SELECTORS: [name: string, header: string, selector: string][] = [
   ['a tag name', 'a:is(.b\n)', 'a:is(.b)'],
   ['@at-root', '@at-root .a:is(.b\n)', '.a:is(.b)'],
   ['a file with a mark', '\uFEFF.a:is(.b\n)', '.a:is(.b)'],
+  ['a comment below a comma', '.c,\n/* x */ :is(.a\n)', '.c, :is(.a)'],
+  ['a comment with an indent below a comma', '.c,\n  /* x */ :is(.a\n  )', '.c, :is(.a)'],
+  ['a comment below an empty line', '.c,\n\n/* x */ :is(.a\n)', '.c, :is(.a)'],
+  ['a comment below a comma and a comment', '.c, // y\n/* x */ :is(.a\n)', '.c, :is(.a)'],
+  ['a comment below a comma and a block', '.c, /* y */\n/* x */ :is(.a\n)', '.c, :is(.a)'],
+  ['a comment over two lines', '.c,\n/* (\n  y */ :is(.a\n)', '.c, :is(.a)'],
+  ['two comments below a comma', '.c,\n/* x */ /* ( */ :is(.a\n)', '.c, :is(.a)'],
+  ['a silent comment below a comma', '.c,\n  // (\n    :is(.a\n)', '.c, :is(.a)'],
+  ['two silent comments below a comma', '.c,\n// x\n// (\n  :is(.a\n)', '.c, :is(.a)'],
+  ['a tag name of two hyphens below a comma', '.c,\n  --b:is(.a\n)', '.c, --b:is(.a)'],
+  ['a comment below a second comma', '.c,\n.d,\n/* x */ :is(.a\n)', '.c, .d, :is(.a)'],
+  ['a comment after @at-root', '@at-root .c,\n/* x */ :is(.a\n)', '.c, :is(.a)'],
+  ['a comment below a comma and CRLF', '.c,\r\n/* x */ :is(.a\r\n)', '.c, :is(.a)'],
 ];
 
 describe('a selector with a line break inside its parentheses', () => {
@@ -130,6 +143,20 @@ describe('a selector with a line break inside its parentheses', () => {
     ]);
   });
 
+  it('reports a part of the selector after a comment in a list', async () => {
+    const config = { customSyntax, rules: { 'selector-class-pattern': '^a$' } };
+    const code = '.a,\n  /* .x */ :is(.a,\n    .b\n  ),\n  /* ( */ .c\n  top: 0\n';
+    for (const version of [sass1, sass2]) expect(compile(version, code).error).toBeUndefined();
+    expect(await lint(code, config)).toEqual([
+      '3:5-3:7 selector-class-pattern',
+      '5:11-5:13 selector-class-pattern',
+    ]);
+    const disable = '/* stylelint-disable-line */';
+    expect(await lint(code.replace('.b', `.b ${disable}`), config)).toEqual([
+      '5:11-5:13 selector-class-pattern',
+    ]);
+  });
+
   it('reads a disable comment inside and below the selector', async () => {
     const code =
       '.a:is(.b\n)\n  top: 1px+1px // stylelint-disable-line\n  left: 1px+1px\n@debug "a"\n';
@@ -162,11 +189,72 @@ describe('a selector with a line break inside its parentheses', () => {
     ['a url() with a string', '.u\n  background: url("a)(")\n'],
     ['an unquoted url()', '.u\n  background: url(//a.b/c)\n'],
     ['an unquoted url() with an escape', '.u\n  background: url(a\\)//b)\n'],
+    ['a comment in the block of a selector', ".u\n  /* it's (\n     a */\n  top: 0\n"],
+    ['a comma in a comment', ".u // a,\n  // it's (\n    b (\n  top: 0\n"],
+    // Dart Sass reads the next line too, and sass-parser ends the selector here.
+    ['an escaped comma', ".u\\,\n  // it's (\n    b (\n  top: 0\n"],
+    ['an escape after a comma', ".u,\\z\n  // it's (\n    b (\n  top: 0\n"],
+    ['a comma at the end of a variable', "$l: 1px,\n// it's (\n  b (\n"],
+    ['a comma in a value', ".u\n  top: f(a,\n  b)\n  // it's (\n    b (\n"],
     ['a quote in a comment after code', ".u\n  top: 0 // it's (\n"],
   ])('reads the selector after %s', async (_name, before) => {
     const code = `${before}.a:is(.b\n)\n  top: 1px\n@debug "a"\n`;
     const line = code.split('\n').length - 1;
     expect(await lint(code)).toEqual([`${line}:1-${line}:12 sass/no-debug`]);
+  });
+
+  it.each([
+    ['a number', '.u\n  top:1px,\n'],
+    ['a negative number', '.u\n  margin:-1px,\n'],
+    ['a name outside ASCII', '.u\n  é:1px,\n'],
+    ['a space before the colon', '.u\n  top :1px,\n'],
+    ['a variable', '$t: a 1s\n.u\n  transition:$t,\n'],
+    ['a string', '.u\n  font-family:"A","B"\n'],
+    ['a string in a variable', '$f:A,"B C"\n.u\n  top: 0\n'],
+    ['a string after an interpolated name', '$p: font-family\n.u\n  #{$p}: a, "b"\n'],
+    ['a comma after a dot', '.u\n  .top:1px,\n'],
+    ['a comma after a star', '.u\n  *top:1px,\n'],
+    ['a comma after an interpolated name', '.u\n  margin-#{"top"}: 1px,\n'],
+    ['a comma after two interpolations', '.u\n  #{"mar"}gin-#{"#{"top"}"}:1px,\n'],
+    ['a name with an escape', '.u\n  t\\6fp:1px,\n'],
+    ['a comma after a colon', '.u\n  :top:1px,\n'],
+    ['a comma after a hash', '.u\n  #top:1px,\n'],
+    ['a comment after the name', '.u\n  top/* x */:1px,\n'],
+    ['a list of selectors', '.t,\n  /* x */ .u, // y\n.v\n  top: 0\n'],
+  ])('keeps a comment and a custom property after a declaration with %s', (_name, before) => {
+    const value = ' (\n    1,\n    d // e\n  )';
+    const code = `${before}  // it's (\n    b (\n  --c:${value}\n.a:is(.b\n)\n  top: 1px\n`;
+    for (const version of [sass1, sass2]) expect(compile(version, code).error).toBeUndefined();
+    const values: string[] = [];
+    customSyntax.parse(code).walkDecls('--c', (decl) => {
+      values.push(nodeText(decl).slice('--c:'.length));
+    });
+    expect(values).toEqual([value]);
+  });
+
+  it('reads a block comment with no end after a variable of another module', () => {
+    const code = '@use "a"\na.$b:c,\n/* it\'s (\n\n$s: 1px\n.a:is(.b\n)\n  top: 0\n';
+    expect(customSyntax.parse(code).last!.source!.start!.line).toBe(6);
+  });
+
+  it.each([
+    'a:hover',
+    'a:HOVER',
+    'a::before',
+    'a:-moz-any-link',
+    'a:--b',
+    'a:_b',
+    'a:é',
+    '.b',
+    '#c:hover',
+    ':hover',
+    '&-c',
+    '#{$d}',
+  ])('reads a comment after %s and a comma', (selector) => {
+    const code = `$d: d\n.t\n  ${selector},\n  /* x */ :is(.b\n  )\n    top: 0\n`;
+    for (const version of [sass1, sass2]) expect(compile(version, code).error).toBeUndefined();
+    const tree = customSyntax.parse(code).last as unknown as Rule;
+    expect((tree.first as Rule).first!.source!.start!.line).toBe(6);
   });
 
   it('reads the selector after the comments of a file with tabs', async () => {

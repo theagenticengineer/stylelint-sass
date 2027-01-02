@@ -12,6 +12,8 @@ import type { Input, Position } from 'postcss';
 import type { Root } from 'sass-parser';
 import { interpolationEnd } from './interpolation.js';
 import { restoreInput } from './percentage-selectors.js';
+import { hideQuoted, hideRanges } from './raw-text.js';
+import { commentRanges } from './source.js';
 
 /** A character that ends a line in Sass. */
 const LINE_BREAK = /[\n\r\f]/;
@@ -27,6 +29,18 @@ const NO_SELECTOR = /^(?:@(?!at-root\b)|[$\w-]+\s*:\s)/;
  * start of a line, `--a:is(.b)` is a selector.
  */
 const RAW_VALUE = /^[ \t]+(?:--|result\s*:)/i;
+
+/** A name, with its escaped characters hidden. */
+const NAME = '(?:[\\w-]|[^\\0-\\x7F])+';
+
+/**
+ * A variable, or a declaration whose value starts with no letter. Sass reads `top:1px,` as a
+ * declaration and `a:hover,` as a selector. An interpolation is a letter, and a string is a digit.
+ */
+const DECLARATION = new RegExp(
+  `^(?:${NAME}\\.)?\\$|^[*.:#]?${NAME}\\s*:(?!:|--|-?(?:[a-z_]|[^\\0-\\x7F]))`,
+  'i',
+);
 
 /** The place of a Sass exception in its message, such as `- 5:15  root stylesheet`. */
 const ERROR_PLACE = /(\s)(\d+):(\d+)(\s+root stylesheet)/;
@@ -64,17 +78,28 @@ function stringEnd(css: string, start: number): number | null {
   return null;
 }
 
+/** The first lines of a statement. */
+interface Header {
+  /** The index of the line break that ends them. */
+  end: number;
+  /** The line breaks and the `//` comments inside the parentheses. */
+  breaks: Range[];
+  /** The last character past strings, spaces and comments. It is empty for a comment alone. */
+  last: string;
+}
+
 /**
  * Reads the first lines of a statement, up to a line break outside parentheses.
  *
  * @param css - The source text
  * @param start - The index of the statement
- * @returns The index of that line break, with the line breaks and the `//` comments inside the
- * parentheses, or `null` when a parenthesis stays open. A string that stays open ends the header,
- * because Sass stops there
+ * @returns The index of that line break, the line breaks and the `//` comments inside the
+ * parentheses, and the last character, or `null` when a parenthesis stays open. A string that stays
+ * open ends the header, because Sass stops there.
  */
-function readHeader(css: string, start: number): { end: number; breaks: Range[] } | null {
+function readHeader(css: string, start: number): Header | null {
   const breaks: Range[] = [];
+  let last = '';
   let depth = 0;
   let i = start;
   while (i < css.length) {
@@ -83,10 +108,12 @@ function readHeader(css: string, start: number): { end: number; breaks: Range[] 
       if (depth === 0) break;
       breaks.push([i, i + 1]);
       i++;
-    } else if (char === '\\') i += 2;
-    else if (char === '"' || char === "'") {
+    } else if (char === '\\') {
+      last = char;
+      i += 2;
+    } else if (char === '"' || char === "'") {
       const end = stringEnd(css, i);
-      if (end === null) return { end: lineEnd(css, i), breaks };
+      if (end === null) return { end: lineEnd(css, i), breaks, last };
       i = end;
     } else if (css.startsWith('//', i)) {
       const end = lineEnd(css, i);
@@ -98,12 +125,13 @@ function readHeader(css: string, start: number): { end: number; breaks: Range[] 
     } else {
       if (char === '(') depth++;
       else if (char === ')') depth = Math.max(0, depth - 1);
+      if (!/\s/.test(char)) last = char;
       i++;
       RAW_URL.lastIndex = i;
       if (char === '(' && RAW_URL.test(css)) i = RAW_URL.lastIndex;
     }
   }
-  return depth === 0 ? { end: i, breaks } : null;
+  return depth === 0 ? { end: i, breaks, last } : null;
 }
 
 /**
@@ -115,13 +143,15 @@ function readHeader(css: string, start: number): { end: number; breaks: Range[] 
 function findBreaks(css: string): Range[] {
   const found: Range[] = [];
   let commentColumn = Infinity;
+  // After a comma the selector goes on, so a comment that starts the next line is a part of it.
+  let goesOn = false;
   let i = 0;
   while (i < css.length) {
     const start = i + /^[\uFEFF \t]*/.exec(css.slice(i, lineEnd(css, i)))![0].length;
     const isBlank = start === lineEnd(css, start);
     // A deeper line below a comment belongs to the comment.
     if (!isBlank && start - i <= commentColumn) commentColumn = Infinity;
-    if (commentColumn === Infinity && /^\/[/*]/.test(css.slice(start, start + 2))) {
+    if (!goesOn && commentColumn === Infinity && /^\/[/*]/.test(css.slice(start, start + 2))) {
       commentColumn = start - i;
     }
     let end = lineEnd(css, start);
@@ -129,9 +159,14 @@ function findBreaks(css: string): Range[] {
       const header = readHeader(css, start);
       // The parenthesis stays open to the end of the file, so the rest of it has no statement.
       if (!header) break;
-      const isSelector =
-        !NO_SELECTOR.test(css.slice(start, end)) && !RAW_VALUE.test(css.slice(i, end));
+      const isSelector: boolean =
+        goesOn || (!NO_SELECTOR.test(css.slice(start, end)) && !RAW_VALUE.test(css.slice(i, end)));
       if (isSelector) found.push(...header.breaks);
+      const line = css.slice(start, end);
+      goesOn =
+        isSelector &&
+        /^,?$/.test(header.last) &&
+        !DECLARATION.test(hideQuoted(hideRanges(line, commentRanges(line)), '1'));
       end = header.end;
     }
     i = end + 1;
