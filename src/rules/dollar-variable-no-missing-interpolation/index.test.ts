@@ -1,7 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { scss } from 'sass-parser';
+import { describe, it, expect } from 'vitest';
 import stylelint from 'stylelint';
 import customSyntax from '../../syntax.js';
+import { compile, sass1, sass2 } from '../../__tests__/dart-sass.js';
 
 const RULE = 'sass/dollar-variable-no-missing-interpolation';
 const config = { customSyntax, plugins: ['./src/index.ts'], rules: { [RULE]: true } };
@@ -9,11 +12,12 @@ const config = { customSyntax, plugins: ['./src/index.ts'], rules: { [RULE]: tru
 /**
  * Lists the reports as `line:column-endColumn variable | place`.
  *
- * @param code - The `.sass` source
+ * @param code - The text of the file
+ * @param syntax - The parser
  * @returns One line per report
  */
-async function reports(code: string): Promise<string[]> {
-  const { results } = await stylelint.lint({ code, config });
+async function reports(code: string, syntax = customSyntax): Promise<string[]> {
+  const { results } = await stylelint.lint({ code, config: { ...config, customSyntax: syntax } });
   return results[0]!.warnings.map(({ line, column, endColumn, text }) => {
     const [, name, place] =
       /^Expected variable (.+) to be interpolated when using it with (.+) \(/.exec(text) ?? [];
@@ -98,6 +102,16 @@ describe(RULE, () => {
       'a custom property in @supports',
       '@supports (top: 0) and (--x: $a)\n  .a\n    top: 0\n',
       ['1:30-32 $a | @supports'],
+    ],
+    [
+      'a block in a custom property of @supports',
+      '@supports (--x: {$a}) and selector($b)\n  .a\n    top: 0\n',
+      ['1:18-20 $a | @supports', '1:36-38 $b | @supports'],
+    ],
+    [
+      'a part of a @keyframes name after an interpolation on two lines',
+      '@keyframes #{"a" +\n  "b"}-$c\n  to\n    top: 0\n',
+      ['2:8-10 $c | @keyframes'],
     ],
     [
       'selector() in @supports',
@@ -220,5 +234,90 @@ describe(RULE, () => {
       config: { ...config, rules: { [RULE]: 'always' } },
     });
     expect(results[0]!.invalidOptionWarnings).toHaveLength(1);
+  });
+});
+
+/** The parser that `stylelint-config-recommended-scss` depends on. */
+const postcssScss = createRequire(createRequire(import.meta.url).resolve('stylelint-scss'))(
+  'postcss-scss',
+) as stylelint.CustomSyntax;
+
+/** Reads SCSS with the nodes of sass-parser. */
+const sassParserScss = {
+  parse: (css: string | { toString(): string }, options?: object) =>
+    scss.parse(css.toString(), options),
+  stringify: scss.stringify.bind(scss),
+} as stylelint.CustomSyntax;
+
+describe(`${RULE} in SCSS`, () => {
+  /** The variable is a string, so each report names a place where the CSS needs its text. */
+  const SCSS: [name: string, header: string, expected: string[], css: string][] = [
+    ['@keyframes', '@keyframes\n$a { to { top: 0 } }', ['3:1-3 $a | @keyframes'], '$a'],
+    [
+      '@keyframes with a vendor prefix',
+      '@-webkit-keyframes\n  $a { to { top: 0 } }',
+      ['3:3-5 $a | @-webkit-keyframes'],
+      '$a',
+    ],
+    [
+      '@counter-style',
+      '@counter-style\n$a { system: cyclic }',
+      ['3:1-3 $a | @counter-style'],
+      '$a',
+    ],
+    [
+      '@keyframes after a comment',
+      '@keyframes // $b {\n$a { to { top: 0 } }',
+      ['3:1-3 $a | @keyframes'],
+      '$a',
+    ],
+    [
+      '@supports with a selector',
+      '@supports\nselector($a) { b { top: 0 } }',
+      ['3:10-12 $a | @supports'],
+      '$a',
+    ],
+    [
+      '@supports with a block in a custom property',
+      '@supports (--x: {a: $a})\nand selector($a) { b { top: 0 } }',
+      ['2:21-23 $a | @supports', '3:14-16 $a | @supports'],
+      '$a',
+    ],
+    [
+      '@supports with a custom property',
+      '@supports (top: 0)\nand (--x: $a) { b { top: 0 } }',
+      ['3:11-13 $a | @supports'],
+      '$a',
+    ],
+    [
+      '@supports with an at-rule in a custom property',
+      '@supports (--x: {\n  @apply y;\n}) and (--y: $a) { b { top: 0 } }',
+      ['4:14-16 $a | @supports'],
+      '$a',
+    ],
+    ['an interpolated name', '@keyframes\n#{$a} { to { top: 0 } }', [], '@keyframes x'],
+    ['a value in @keyframes', '@keyframes b { to { content: $a } }', [], 'content: "x"'],
+    ['a value in @counter-style', '@counter-style b { suffix: $a }', [], 'suffix: "x"'],
+    ['a variable in @keyframes', '@keyframes b { $c: 1px; to { top: $c } }', [], 'top: 1px'],
+    ['a value in @supports', '@supports (top: 0) { b { top: selector($a) } }', [], 'selector("x")'],
+    [
+      'a custom property in @keyframes',
+      '@keyframes b { to { --x: $a } }',
+      ['2:26-28 $a | --x'],
+      '--x: $a',
+    ],
+  ];
+
+  it.each(SCSS)('agrees with Dart Sass on %s', (_name, statement, _expected, css) => {
+    for (const sass of [sass1, sass2]) {
+      const compiled = compile(sass, `$a: "x";\n${statement}\n`, undefined, 'scss');
+      expect(compiled).toMatchObject({ texts: [], css: expect.stringContaining(css) });
+    }
+  });
+
+  it.each(SCSS)('reads %s', async (_name, statement, expected) => {
+    const code = `$a: "x";\n${statement}\n`;
+    expect(await reports(code, postcssScss)).toEqual(expected);
+    expect(await reports(code, sassParserScss)).toEqual(expected);
   });
 });

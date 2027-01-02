@@ -108,22 +108,24 @@ export interface DeclarationText {
 
 /** How {@link withoutComments} reads a text. */
 interface ReadOptions {
-  /** `true` when the text ends where the statement ends. */
+  /** `true` when the text ends where the statement ends, `false` when it can hold a block. */
   whole?: boolean;
-  /** `true` when a line that ends with a comma goes on, as in a selector list. */
-  list?: boolean;
   /** Called with the index of the start and the end of each comment. */
   onComment?: (start: number, end: number) => void;
 }
+
+/** The start of the next statement, after a line break: the `@` of an `@else`. */
+const NEXT_AT_RULE = /\s*@/y;
 
 /**
  * Reads source text from an index, and replaces each comment by spaces, so every index stays
  * the same. A string, with its interpolations, and the content of `url()` hide brackets and comment
  * marks. A comment hides brackets too.
  *
- * With `whole` unset, the text ends where the first logical line ends: at a line break outside
- * `( )` and `[ ]`, or at a `//` comment outside them. With `whole` set, the text has its end
- * already, so a line break goes on and a `//` comment ends at its own line break.
+ * With `whole` unset, the text is a header and what follows it up to its first statement. The
+ * header ends at the brace of the block, which stands outside `( )`, `[ ]` and `#{ }`. In the
+ * indented syntax no brace follows, and an empty clause of an `@if` chain ends at the next `@else`,
+ * outside `( )` and `[ ]` too.
  *
  * @param text - The source text of a node
  * @param from - The index to start at
@@ -133,11 +135,9 @@ interface ReadOptions {
 function withoutComments(
   text: string,
   from: number,
-  { whole = false, list = false, onComment }: ReadOptions = {},
+  { whole = false, onComment }: ReadOptions = {},
 ): string {
   let line = '';
-  // In a list, a line that ends with a comma goes on in the next line.
-  const goesOn = (): boolean => whole || (list && line.trimEnd().endsWith(','));
   let depth = 0;
   let rawUrlDepth = -1;
   let quote = '';
@@ -161,8 +161,16 @@ function withoutComments(
       line += char + (text[++i] ?? '');
       continue;
     }
+    if (text.startsWith('#{', i)) {
+      // Its brace opens no block, and inside it a block brace stands in a string alone.
+      line += '#{';
+      i++;
+      continue;
+    }
     if (char === '"' || char === "'") {
       quote = char;
+    } else if (!whole && char === '{' && depth === 0) {
+      return line;
     } else if (char === '(' || char === '[') {
       depth++;
       if (char === '(' && rawUrlDepth === -1 && /url$/i.test(line.slice(-3))) rawUrlDepth = depth;
@@ -170,7 +178,6 @@ function withoutComments(
       if (rawUrlDepth === depth) rawUrlDepth = -1;
       depth = Math.max(0, depth - 1);
     } else if (rawUrlDepth === -1 && char === '/' && text[i + 1] === '/') {
-      if (depth === 0 && !goesOn()) break;
       // The statement goes on after the comment, on the next line.
       const end = text.indexOf('\n', i);
       const stop = end === -1 ? text.length : end;
@@ -185,8 +192,9 @@ function withoutComments(
       line += ' '.repeat(stop - i);
       i = stop - 1;
       continue;
-    } else if (char === '\n' && depth === 0 && !goesOn()) {
-      break;
+    } else if (!whole && char === '\n' && depth === 0) {
+      NEXT_AT_RULE.lastIndex = i;
+      if (NEXT_AT_RULE.test(text)) return line;
     }
     line += char;
   }
@@ -299,15 +307,28 @@ export function importantMark(decl: Declaration): { index: number; endIndex: num
 }
 
 /**
- * Returns the first line of an at-rule as the author wrote it: the name and the parameters,
- * with their spacing and parentheses, and without a trailing comment.
+ * Returns the source text of a rule or an at-rule up to its first statement.
+ *
+ * @param node - A rule or an at-rule
+ * @returns The text, or the whole text of a node with no statement
+ */
+function textBeforeChildren(node: Rule | AtRule): string {
+  const first = node.nodes?.[0]?.source?.start;
+  const text = nodeText(node);
+  return first && text ? text.slice(0, first.offset - node.source!.start!.offset) : text;
+}
+
+/**
+ * Returns the header of an at-rule as the author wrote it: the name and the parameters, with
+ * their spacing and parentheses, and without a trailing comment. In the indented syntax the header
+ * is the first line. In a `.css` or `.scss` file it ends at the block.
  *
  * sass-parser normalises `params`: `@mixin size ($w)` gives `size($w)`, and `@include box()`
  * gives `box`.
  *
  * @param atRule - An at-rule of the sass-parser tree
  * @param from - The index of the name in the text of the node, for an `@else`
- * @returns The first line, or an empty string when the node has no source
+ * @returns The header, or an empty string when the node has no source
  *
  * @example
  * ```ts
@@ -315,26 +336,7 @@ export function importantMark(decl: Declaration): { index: number; endIndex: num
  * ```
  */
 export function headerText(atRule: AtRule, from = 0): string {
-  return withoutComments(nodeText(atRule), from).trimEnd();
-}
-
-/**
- * Finds the brace that opens the block of a rule, in a `.css` or `.scss` file.
- *
- * @param text - The text of a rule up to its first statement, with comments as spaces
- * @returns The index of the brace, or `-1` in the indented syntax, which has none
- */
-function blockStart(text: string): number {
-  let quote = '';
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i]!;
-    if (char === '\\') i++;
-    else if (text.startsWith('#{', i)) i = interpolationEnd(text, i) - 1;
-    else if (quote) quote = char === quote ? '' : quote;
-    else if (char === '"' || char === "'") quote = char;
-    else if (char === '{') return i;
-  }
-  return -1;
+  return withoutComments(textBeforeChildren(atRule), from).trimEnd();
 }
 
 /**
@@ -350,6 +352,22 @@ function blockStart(text: string): number {
  */
 export function isPlainCss(root: Root): boolean {
   return /\.css$/i.test(root.source?.input.file ?? '');
+}
+
+/**
+ * Tells whether a rule is a nested property. postcss-scss reads `*font: { }` and, in an at-rule,
+ * `font: { }` as a rule whose selector ends with the colon.
+ *
+ * @param node - A node of a stylesheet
+ * @returns `true` for a rule that holds the second part of property names
+ *
+ * @example
+ * ```ts
+ * isNestedProperty(rule); // true for '*font: { size: 1px }', false for 'a:hover { top: 0 }'
+ * ```
+ */
+export function isNestedProperty(node: Node): node is Rule {
+  return node.type === 'rule' && (node as Rule).selector.endsWith(':');
 }
 
 /**
@@ -371,12 +389,5 @@ export function isPlainCss(root: Root): boolean {
  * ```
  */
 export function selectorText(rule: Rule | AtRule): string {
-  const text = nodeText(rule);
-  if (!text) return '';
-  const first = rule.nodes?.[0]?.source?.start;
-  const head = first ? text.slice(0, first.offset - rule.source!.start!.offset) : text;
-  const code = withoutComments(head, 0, { whole: true });
-  const end = blockStart(code);
-  if (end !== -1) return code.slice(0, end).trimEnd();
-  return withoutComments(text, 0, { list: true }).trimEnd();
+  return withoutComments(textBeforeChildren(rule), 0).trimEnd();
 }

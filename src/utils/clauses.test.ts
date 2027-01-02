@@ -1,4 +1,5 @@
 import type { AtRule, Root } from 'postcss';
+import { scss } from 'sass-parser';
 import { describe, expect, it } from 'vitest';
 import customSyntax from '../syntax.js';
 import { clauseRange } from './clauses.js';
@@ -7,11 +8,15 @@ import { nodeText } from './source.js';
 /**
  * Cuts the header of each clause of a stylesheet from the source.
  *
- * @param code - A stylesheet of the indented syntax
+ * @param code - A stylesheet
+ * @param syntax - The parser
  * @returns The headers, in source order
  */
-function headers(code: string): string[] {
-  const root = customSyntax.parse!(code) as unknown as Root;
+function headers(
+  code: string,
+  syntax: Pick<typeof scss, 'parse'> | typeof customSyntax = customSyntax,
+): string[] {
+  const root = syntax.parse!(code) as unknown as Root;
   const found: string[] = [];
   root.walkAtRules(/^(?:if|else)$/, (node: AtRule) => {
     const { index, endIndex } = clauseRange(node);
@@ -85,11 +90,59 @@ describe('clauseRange', () => {
       ['@if $a', '@else if $b'],
     ],
     [
+      'a brace below an empty clause',
+      '@if $a\n@else if $b\n  .b\n    --x: {y}\n@else\n  $c: 1\n',
+      ['@if $a', '@else if $b', '@else'],
+    ],
+    [
+      'an empty clause with an interpolation on two lines',
+      '@if #{$a +\n  $b}\n@else\n  .b\n    --x: {y}\n',
+      ['@if #{$a +\n  $b}', '@else'],
+    ],
+    [
       'a condition on two lines',
       '@if ($a or\n  $b)\n  $c: 1\n@else\n  $c: 2\n',
       ['@if ($a or\n  $b)', '@else'],
     ],
   ])('finds %s', (_name, code, expected) => {
     expect(headers(code)).toEqual(expected);
+  });
+
+  it.each([
+    [
+      'one line',
+      '@if $a { b { top: 0 } } @else if $b { $c: 1 } @else { $c: 2 }',
+      ['@if $a', '@else if $b', '@else'],
+    ],
+    [
+      'a line break',
+      '@if $a and\n  $b { $c: 1; }\n@else\n{ $c: 2; }',
+      ['@if $a and\n  $b', '@else'],
+    ],
+    [
+      'an empty clause on two lines',
+      '@if $a and /*\n@else */\n  $b\n{}\n// @else\n@else\n{ $c: 1; }',
+      ['@if $a and /*\n@else */\n  $b', '@else'],
+    ],
+    [
+      '@else in a comment',
+      '@if $a {} /* @else */ @else if $b { $c: 1 } /* @else */ @else {}',
+      ['@if $a', '@else if $b', '@else'],
+    ],
+    ['an empty clause', '@if $a {} @else if $b {} @else {}', ['@if $a', '@else if $b', '@else']],
+  ])('finds each clause of SCSS with %s', (_name, code, expected) => {
+    expect(headers(code, scss)).toEqual(expected);
+  });
+
+  it('reads a chain of 2000 empty clauses once', () => {
+    const count = 2000;
+    const code = `@if $a {}${' @else if $a {}'.repeat(count)}`;
+    const root = scss.parse(code) as unknown as Root;
+    const clauses = root.nodes as AtRule[];
+    const start = performance.now();
+    const last = clauses.map(clauseRange).at(-1)!;
+    expect(performance.now() - start).toBeLessThan(1000);
+    expect(code.slice(last.index, last.endIndex)).toBe('@else if $a');
+    expect(last.endIndex).toBe(code.length - ' {}'.length);
   });
 });

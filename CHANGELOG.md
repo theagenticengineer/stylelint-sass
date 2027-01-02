@@ -159,6 +159,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   custom property ([#161]).
 - `sass/at-function-pattern` accepts a function of CSS, such as `@function --gap()`, with each
   pattern. Its name starts with two hyphens, and Sass writes it to the CSS ([#215]).
+- `sass/selector-no-adjacent-compounds` reads the selector alone in a `.css` or `.scss` file. It
+  accepts a value such as `[full]minmax(0, 1fr)`, gives one report for a nested rule, and reads a
+  selector on two lines. It also reads the lines after a comment in a selector list, reports `*a`,
+  and accepts a string inside an interpolation of an attribute value ([#221]).
+- `sass/dollar-variable-no-missing-interpolation` reads the header alone in SCSS. It accepts a value
+  inside `@keyframes`, `@counter-style` and `@supports` on one line, and reports the name after a
+  line break, as in `@keyframes` above `$name` ([#221]).
+- `sass/at-if-no-null` marks the whole condition in SCSS that sass-parser reads, and leaves the
+  block out of the range. It finds the clause after an empty one on the same line ([#221]).
 - `sass/at-if-no-null` accepts a name such as `null-x` and a string such as `"== null"` ([#200]).
 - `sass/selector-no-redundant-nesting-selector` accepts `&` beside a second `&`, such as
   `& .b:not(&--c)`, and `&` in `@at-root`. Sass needs both ([#200]).
@@ -419,3 +428,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#212]: https://github.com/theagenticengineer/stylelint-sass/issues/212
 [#215]: https://github.com/theagenticengineer/stylelint-sass/issues/215
 [#216]: https://github.com/theagenticengineer/stylelint-sass/issues/216
+[#221]: https://github.com/theagenticengineer/stylelint-sass/issues/221

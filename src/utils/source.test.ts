@@ -184,8 +184,48 @@ describe('headerText', () => {
     ['the = shorthand', '=size ($w)\n  width: $w\n', '=size ($w)'],
     ['an at-rule with no block', '@use "sass:math" as m // note\n', '@use "sass:math" as m'],
     ['an include with empty parentheses', '.a\n  @include box()\n', '@include box()'],
-  ])('returns the first line of %s', (_name, code, header) => {
+    [
+      'an at-rule with braces in parentheses',
+      '@supports (--x: {a: $b})\n  .a\n    top: 0\n',
+      '@supports (--x: {a: $b})',
+    ],
+    [
+      'a name with an interpolation on two lines',
+      '@keyframes #{"a" +\n  "}"}-b\n  to\n    top: 0\n',
+      '@keyframes #{"a" +\n  "}"}-b',
+    ],
+    [
+      'an empty clause above one with a brace',
+      '@if $a == null\n@else\n  .b\n    --x: {y}\n',
+      '@if $a == null',
+    ],
+  ])('returns the header of %s', (_name, code, header) => {
     expect(headerText(firstAtRule(code))).toBe(header);
+  });
+
+  it.each([
+    ['a block on its line', '@media print { .a { top: 0 } }', '@media print'],
+    [
+      'a line break',
+      '@media print\n  and (color) { .a { top: 0 } }',
+      '@media print\n  and (color)',
+    ],
+    ['an empty block', '@media print\n{}', '@media print'],
+    [
+      'a brace in parentheses',
+      '@supports (--x: {a: $b})\n  and (top: 0) { .a { top: 0 } }',
+      '@supports (--x: {a: $b})\n  and (top: 0)',
+    ],
+    [
+      'a brace in url()',
+      '@supports (top: url(a{b)) { .a { top: 0 } }',
+      '@supports (top: url(a{b))',
+    ],
+    ['a map', '@include a((b: "{", c: [d]))\n{ top: 0 }', '@include a((b: "{", c: [d]))'],
+    ['a nested interpolation', '@media #{a#{"{"}} { .a { top: 0 } }', '@media #{a#{"{"}}'],
+    ['a brace in a string', '@include a("{")\n{ top: 0 }', '@include a("{")'],
+  ])('ends at the block of SCSS with %s', (_name, code, header) => {
+    expect(headerText(postcssScss.parse(code).first as AtRule)).toBe(header);
   });
 });
 
@@ -459,5 +499,11 @@ describe('selectorText', () => {
 
   it('reads no brace of the statements in the indented syntax', () => {
     expect(selectors('.a\n  --b: {c: d}\n')).toEqual(['.a']);
+  });
+});
+
+describe('commentRanges', () => {
+  it('reads past an at-rule and a brace of the text', () => {
+    expect(commentRanges('--x: {\n  @a b; } /* c */')).toEqual([[17, 24]]);
   });
 });
