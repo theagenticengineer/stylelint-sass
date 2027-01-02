@@ -1,0 +1,10 @@
+$a: 8px
+@layer $a
+@container (width > $a)
+  .b
+    top: $a
+@import "b.css" layer($a)
+@media (width > $a)
+  .b
+    top: 0
+@layer #{$a}

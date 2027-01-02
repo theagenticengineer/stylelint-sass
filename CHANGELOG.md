@@ -181,6 +181,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   accepts a value such as `[full]minmax(0, 1fr)`, gives one report for a nested rule, and reads a
   selector on two lines. It also reads the lines after a comment in a selector list, reports `*a`,
   and accepts a string inside an interpolation of an attribute value ([#221]).
+- `sass/dollar-variable-no-missing-interpolation` reads each at-rule that Sass writes to the CSS as
+  text, such as `@layer`, `@container`, `@property` and an unknown at-rule. It reports `$small` in
+  `@container (width > $small)`, and in the parts of an `@import` that Sass writes as text, such as
+  `layer()` ([#225]). The message names a variable without the interpolation that touches it, and the
+  rule reads a very long word in less than a second ([#233]).
 - `sass/dollar-variable-no-missing-interpolation` reads the header alone in SCSS. It accepts a value
   inside `@keyframes`, `@counter-style` and `@supports` on one line, and reports the name after a
   line break, as in `@keyframes` above `$name` ([#221]).
@@ -450,5 +455,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#216]: https://github.com/theagenticengineer/stylelint-sass/issues/216
 [#219]: https://github.com/theagenticengineer/stylelint-sass/issues/219
 [#221]: https://github.com/theagenticengineer/stylelint-sass/issues/221
+[#225]: https://github.com/theagenticengineer/stylelint-sass/issues/225
 [#229]: https://github.com/theagenticengineer/stylelint-sass/issues/229
 [#230]: https://github.com/theagenticengineer/stylelint-sass/issues/230
+[#233]: https://github.com/theagenticengineer/stylelint-sass/issues/233

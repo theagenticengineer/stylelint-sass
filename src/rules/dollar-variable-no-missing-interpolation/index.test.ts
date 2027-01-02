@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { scss } from 'sass-parser';
@@ -34,6 +35,21 @@ describe(RULE, () => {
       'a path with a trailing slash',
       '@use "ui/" as my-ui\n.a\n  --x: my-ui.$a\n',
       ['3:8-16 my-ui.$a | --x'],
+    ],
+    [
+      'a namespace with a letter outside ASCII, a digit and a `_`',
+      '@use "b" as é_2\n.a\n  --x: é_2.$a\n',
+      ['3:8-14 é_2.$a | --x'],
+    ],
+    [
+      'a variable before an interpolation',
+      '.a\n  --x: $a#{$b}d $c-#{$b} $#{$b} $-#{$b}\n@layer $a#{$b}\n',
+      ['2:8-10 $a | --x', '2:17-19 $c | --x', '3:8-10 $a | @layer'],
+    ],
+    [
+      'a variable after an interpolation',
+      '.a\n  --x: #{$b}$a\n@layer #{$b}$a#{$b}\n',
+      ['2:13-15 $a | --x', '3:13-15 $a | @layer'],
     ],
     ['an unknown namespace', '.a\n  --x: lib.$a\n', ['2:12-14 $a | --x']],
     ['each variable', '.a\n  --x: $a #{$b} $c\n', ['2:8-10 $a | --x', '2:17-19 $c | --x']],
@@ -503,5 +519,317 @@ describe(`${RULE} in a function of CSS`, () => {
     expect(css(code, 'scss')).toContain('result: 2px');
     expect(await reports(code, postcssScss)).toEqual([]);
     expect(await reports(code, sassParserScss)).toEqual([]);
+  });
+});
+
+describe(`${RULE} after an at-rule that Sass writes as text`, () => {
+  /** Each at-rule without its `@`, and whether a block follows. */
+  const TEXT: [header: string, hasBlock: boolean][] = [
+    ['layer $a', true],
+    ['layer b, $a', false],
+    ['container $a (width > 1px)', true],
+    ['container b (width > $a)', true],
+    ['container style(--b: $a)', true],
+    ['property --$a', true],
+    ['page $a', true],
+    ['page :$a', true],
+    ['font-palette-values $a', true],
+    ['font-feature-values $a', true],
+    ['position-try $a', true],
+    ['view-transition $a', true],
+    ['color-profile $a', true],
+    ['scope ($a) to (.b)', true],
+    ['starting-style $a', true],
+    ['namespace $a "b"', false],
+    ['namespace b url($a)', false],
+    ['custom-media --b $a', false],
+    ['custom-selector :--b $a c', false],
+    ['document url-prefix($a)', true],
+    ['when media($a)', true],
+    ['b-c $a', true],
+    ['apply $a', false],
+    ['#{"layer"} $a', true],
+    ['#{"media"} (width > $a)', true],
+    ['MEDIA (width > $a)', true],
+    ['SUPPORTS (top: $a)', true],
+    ['import "b.css" layer($a)', false],
+    ['import url(b.css) LAYER($a)', false],
+    ['import url(b.css) b-c(d($a))', false],
+    ['import url(b.css) b-supports($a)', false],
+    ['import url(b.css) é($a)', false],
+    ['import url(b.css) supports(--b: $a)', false],
+    ['import url(b.css) SUPPORTS(--b: $a)', false],
+    ['import url(b.css) supports(selector($a))', false],
+    ['import url(b.css) supports((top: 0) and (--b: $a))', false],
+    ['import url(b.css) supports(font-tech($a))', false],
+    ['import url(b.css) layer((width > $a))', false],
+  ];
+
+  /**
+   * Writes a stylesheet with one at-rule, in both syntaxes.
+   *
+   * @param header - The at-rule, without its `@`
+   * @param hasBlock - Whether a block follows
+   * @param value - The value of `$a`
+   * @returns The two sources. The at-rule stands on line 2
+   */
+  const sheets = (header: string, hasBlock: boolean, value = 'x') => ({
+    indented: `$a: ${value}\n@${header}${hasBlock ? '\n  top: 0' : ''}\n`,
+    scss: `$a: ${value};\n@${header}${hasBlock ? ' { top: 0 }' : ';'}\n`,
+  });
+
+  it.each(TEXT)('reports the variable of @%s', async (header, hasBlock) => {
+    const { indented, scss: text } = sheets(header, hasBlock);
+    for (const sass of [sass1, sass2]) {
+      for (const [code, syntax] of [
+        [indented, 'indented'],
+        [text, 'scss'],
+      ] as const) {
+        const { css, texts } = compile(sass, code, undefined, syntax);
+        expect(css).toContain('$a');
+        expect(texts).toEqual([]);
+      }
+    }
+    const column = header.indexOf('$a') + 2;
+    const name = header.startsWith('#') ? header.split(' ')[0]! : /^[\w-]+/.exec(header)![0];
+    const expected = [`2:${column}-${column + 2} $a | @${name}`];
+    expect(await reports(indented)).toEqual(expected);
+    expect(await reports(text, sassParserScss)).toEqual(expected);
+    expect(await reports(text, postcssScss)).toEqual(expected);
+  });
+
+  // The advised form, applied to each header, writes the value of the variable.
+  it.each(TEXT)('writes the value in the repair of @%s', async (header, hasBlock) => {
+    for (const [value, result] of [
+      ['4px', '4px'],
+      ['"x"', 'x'],
+      ['(b, c)', 'b, c'],
+    ] as const) {
+      const { indented } = sheets(header.replace('$a', '#{$a}'), hasBlock, value);
+      expect(await reports(indented)).toEqual([]);
+      for (const sass of [sass1, sass2]) {
+        const { css, error, texts } = compile(sass, indented);
+        expect({ error, texts }).toEqual({ error: undefined, texts: [] });
+        const plain = header.replace('$a', result).replace(/#\{"(.*?)"\}/, '$1');
+        expect(css).toContain(`@${plain}`);
+      }
+    }
+  });
+
+  it('reads @-moz-document, which stops Dart Sass 1 and is text in Dart Sass 2', async () => {
+    const code = (value: string) => `$a: "b"\n@-moz-document url(${value})\n  .c\n    top: 0\n`;
+    expect(compile(sass1, code('$a')).error).toBeDefined();
+    expect(compile(sass2, code('$a')).css).toContain('url($a)');
+    for (const sass of [sass1, sass2]) {
+      expect(compile(sass, code('#{$a}')).css).toContain('@-moz-document url(b)');
+    }
+    const text = '$a: "b";\n@-moz-document url($a) { .c { top: 0 } }\n';
+    expect(await reports(text, postcssScss)).toEqual(['2:20-22 $a | @-moz-document']);
+  });
+
+  it.each([
+    ['@media', '@media (min-width: $a) and (width > ($a + 1px))\n  .b\n    top: 0\n'],
+    ['@import', '@import url($a)\n@import url(b.css) supports(top: $a) (min-width: $a)\n'],
+    ['a function in the query of an @import', '@import url(b.css) (width > calc($a + 1px))\n'],
+    [
+      'AND() and SUPPORTS() of an @import',
+      '@import url(b.css) AND(width > $a)\n@import url(b.css) SUPPORTS(top: $a)\n',
+    ],
+    ['and() in the query of an @import', '@import url(b.css) screen and(width > $a)\n'],
+    [
+      'a function in a condition of an @import',
+      '@import url(b.css) supports(top: calc($a + 1px))\n@import url(c($a))\n',
+    ],
+    [
+      'layer() in a condition, and selector() in url(), of an @import',
+      '@import url(b.css) supports(top: layer($a))\n@import url(selector($a))\n',
+    ],
+    ['a layer beside a query', '@import url(b.css) layer(b) (min-width: $a)\n'],
+    ['an interpolation', '@layer #{$a}\n@container (width > #{$a + 1px})\n  .b\n    top: 0\n'],
+    ['the block of an at-rule', '@layer b\n  .c\n    top: $a\n@page\n  margin: $a\n'],
+    ['a string', '@b "$a"\n'],
+    ['an attribute selector', '@scope ([href$=a])\n  .b\n    top: 0\n'],
+    [
+      'the at-rules of Sass',
+      '@use "sass:math" as m\n@function f($b: $a)\n  @return $b\n=g($b: $a)\n  @content($b)\n' +
+        '.b\n  @include g($a) using ($c)\n    top: f($c)\n@if $a\n  .b\n    top: 0\n' +
+        '@else if $a > 1px\n  .b\n    top: 1px\n@each $i in $a\n  .b\n    top: $i\n' +
+        '@for $i from 1 through 2\n  .b\n    top: $i\n@while not $a\n  .b\n    top: 0\n',
+    ],
+  ])('accepts %s', async (_name, code) => {
+    const sheet = code.startsWith('@use') ? code.replace('\n', '\n$a: 4px\n') : `$a: 4px\n${code}`;
+    for (const sass of [sass1, sass2]) {
+      const { css, error } = compile(sass, sheet);
+      expect(error).toBeUndefined();
+      expect(css.replace('"$a"', '')).not.toMatch(/\$[a-z]/);
+    }
+    expect(await reports(sheet)).toEqual([]);
+  });
+
+  it('reports a quoted string right after supports(', async () => {
+    const code =
+      '$a: "grid"\n@import url(b.css) supports(display: $a)\n@supports(display: $a)\n  .b\n    top: 0\n';
+    for (const sass of [sass1, sass2]) {
+      expect(compile(sass, code).css.match(/display: "grid"/g)).toHaveLength(2);
+    }
+    expect(await reports(code)).toEqual(['2:38-40 $a | @import', '3:20-22 $a | @supports']);
+  });
+
+  it('accepts a quoted string in a function whose name ends in supports', async () => {
+    const code = '$a: "grid"\n@supports (display: b-supports($a))\n  .b\n    top: 0\n';
+    for (const sass of [sass1, sass2])
+      expect(compile(sass, code).css).toContain('b-supports("grid")');
+    expect(await reports(code)).toEqual([]);
+  });
+
+  it('reads a variable before a dot as a variable, also beside a module of its name', async () => {
+    const code = '@use "b" as base\n$base: x\n$name: y\n@layer $base.$name, base.$a\n';
+    for (const sass of [sass1, sass2]) {
+      expect(compile(sass, code).css).toContain('@layer $base.$name, base.$a;');
+    }
+    expect(await reports(code)).toEqual([
+      '4:8-13 $base | @layer',
+      '4:14-19 $name | @layer',
+      '4:21-28 base.$a | @layer',
+    ]);
+  });
+
+  describe('a value with strings, in the repairs of the page', () => {
+    const PAGE = readFileSync(
+      resolve(import.meta.dirname, '../../../docs/rules', `${RULE.slice(5)}.md`),
+      'utf8',
+    );
+    /** The value and the repair of each row: the last code of its two cells. */
+    const ROWS = PAGE.split('| Value ')[1]!
+      .split('\n\n')[0]!
+      .split('\n')
+      .slice(2)
+      .map((row) => row.split('|').map((cell) => /`([^`]*)`\s*$/.exec(cell)?.[1] ?? ''))
+      .map(([, value, repair]) => [value!, repair!] as const);
+
+    /**
+     * Writes a value in a property, and a text in a custom property.
+     *
+     * @param value - The value of the property
+     * @param raw - The text of the custom property
+     * @param variables - The variables of the file, each on its line
+     * @returns The two values in the CSS of each version of Dart Sass
+     */
+    const written = (value: string, raw: string, variables: string): string[][] =>
+      [sass1, sass2].map((sass) => {
+        const code = `@use "sass:meta"\n${variables}\n.b\n  font: ${value}\n  --f: ${raw}\n`;
+        const { css, texts } = compile(sass, code);
+        expect(texts).toEqual([]);
+        return ['font', '--f'].map((name) => new RegExp(`^  ${name}: (.*);$`, 'm').exec(css)![1]!);
+      });
+
+    it('has four rows', () => {
+      expect(ROWS.map(([value]) => value)).toEqual([
+        '"a.org"',
+        '"\\f101"',
+        '"Open Sans", Arial',
+        'bold 1rem $fonts',
+      ]);
+    });
+
+    it.each(ROWS)('writes %s as a property does: %s', (value, repair) => {
+      const name = /\$\w+/.exec(repair)![0];
+      const variables = value.includes('$') ? `${name}: "Open Sans", Arial` : `${name}: ${value}`;
+      for (const [property, raw] of written(value, repair, variables)) expect(raw).toBe(property);
+    });
+
+    it.each([
+      [`'a"b'`, '"#{$a}"', false],
+      [`'a"b'`, '#{meta.inspect($a)}', true],
+      ['"Open Sans", Arial', '"#{$a}"', false],
+      ['"Open Sans" Arial "b, c"', '#{meta.inspect($a)}', true],
+      // The values that `meta.inspect()` writes in another way.
+      ['bold 1rem ("Open Sans", Arial)', '#{meta.inspect($a)}', false],
+      ['"Open Sans", ("Lato", Arial)', '#{meta.inspect($a)}', false],
+      ['"Open Sans", null', '#{meta.inspect($a)}', false],
+      ['("Open Sans",)', '#{meta.inspect($a)}', false],
+    ])('with %s and %s, gives the text of a property: %s', (value, repair, isSame) => {
+      for (const [property, raw] of written('$a', repair, `$a: ${value}`)) {
+        expect(raw === property).toBe(isSame);
+      }
+    });
+
+    it('writes null, parentheses and a comma with meta.inspect()', () => {
+      const raw = (value: string) => written('1px', '#{meta.inspect($a)}', `$a: ${value}`);
+      expect(raw('null').map(([, text]) => text)).toEqual(['null', 'null']);
+      expect(raw('b ("c", d)').map(([, text]) => text)).toEqual(['b ("c", d)', 'b ("c", d)']);
+      expect(raw('("b",)').map(([, text]) => text)).toEqual(['("b",)', '("b",)']);
+    });
+
+    it('writes one backslash of two inside #{}, and both with meta.inspect()', () => {
+      const [quotes, inspect] = ['"#{$a}"', '#{meta.inspect($a)}'].map((repair) =>
+        written('$a', repair, '$a: "\\\\f101"').map(([, text]) => text),
+      );
+      expect(quotes).toEqual(['"\\f101"', '"\\f101"']);
+      expect(inspect).toEqual(['"\\\\f101"', '"\\\\f101"']);
+    });
+  });
+
+  it('accepts a comment, where Sass writes nothing', async () => {
+    expect(await reports('@layer a // $a\n@layer b /* $a */\n')).toEqual([]);
+  });
+
+  it('accepts each at-rule of Sass that postcss-scss reads as one name', async () => {
+    const code =
+      '@function f($a) { @return$a; }\n@mixin m($a) { @content($a); @debug $a; }\n' +
+      '@if $a { b { top: 0 } } @elseif $b { b { top: 0 } } @else if $c { b { top: 0 } }\n';
+    expect(await reports(code, postcssScss)).toEqual([]);
+  });
+
+  it('accepts the messages and the loads of Sass', async () => {
+    const code =
+      '@use "b" with ($c: $a)\n@forward "b" with ($c: $a)\n@debug $a\n@warn $a\n@error $a\n';
+    expect(await reports(code)).toEqual([]);
+  });
+
+  it.each(['@extend .b-$a;', '@at-root .b-$a { top: 0 }'])(
+    'leaves %s to Dart Sass, which stops there',
+    async (statement) => {
+      const code = `$a: x;\n.b { ${statement} }\n`;
+      for (const sass of [sass1, sass2]) {
+        expect(compile(sass, code, undefined, 'scss').error).toBeDefined();
+      }
+      expect(await reports(code, postcssScss)).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['(width > ($a + 1px))', '(width > #{$a + 1px})', '(width > 9px)'],
+    ['(width > math.div($a, 2))', '(width > #{math.div($a, 2)})', '(width > 4px)'],
+    ['(width > -$a)', '(width > #{-$a})', '(width > -8px)'],
+    ['style(--b: $name)', 'style(--b: "#{$name}")', 'style(--b: "x y")'],
+  ])('is repaired around the whole expression in @container %s', async (before, after, css) => {
+    const code = (query: string) =>
+      `@use "sass:math"\n$a: 8px\n$name: "x y"\n@container ${query}\n  .b\n    top: 0\n`;
+    expect(await reports(code(before))).toHaveLength(1);
+    expect(await reports(code(after))).toEqual([]);
+    for (const sass of [sass1, sass2]) {
+      expect(compile(sass, code(after))).toMatchObject({
+        css: expect.stringContaining(`@container ${css} {`),
+        texts: [],
+      });
+    }
+  });
+
+  // `@Include` is text for Sass, and its repair is the name in small letters.
+  it('leaves an at-rule of Sass in capital letters to at-rule-no-unknown', async () => {
+    expect(await reports('@Include b($a)\n@IF $a\n  .b\n    top: 0\n')).toEqual([]);
+  });
+
+  it.each([
+    ['a custom property', (word: string) => `.b\n  --c: ${word} $a\n`],
+    ['@supports', (word: string) => `@supports (--c: ${word} $a)\n  .b\n    top: 0\n`],
+    ['@layer', (word: string) => `@layer ${word}, $a\n`],
+  ])('reads a long word in %s in a short time', async (_name, code) => {
+    for (const word of ['b'.repeat(200_000), '\\5FAE'.repeat(200), '-'.repeat(200_000)]) {
+      const start = performance.now();
+      expect(await reports(code(word))).toHaveLength(1);
+      expect(performance.now() - start).toBeLessThan(5000);
+    }
   });
 });
