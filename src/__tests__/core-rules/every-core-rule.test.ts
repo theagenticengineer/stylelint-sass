@@ -105,7 +105,6 @@ describe('the README setup beside stylelint-config-standard', () => {
         overrides: [
           {
             files: [...(override!.files as string[])],
-            computeEditInfo: override!.computeEditInfo!,
             customSyntax,
             extends: [{ plugins: ['./src/index.ts'], rules: recommended.rules }],
             rules: { ...override!.rules },
@@ -131,7 +130,6 @@ describe('the README setup beside stylelint-config-standard', () => {
           files: ['**/*.sass'],
           customSyntax: `${name}/syntax`,
           extends: [`${name}/recommended`],
-          computeEditInfo: false,
           rules: { 'declaration-no-important': null, 'sass/declaration-no-important': true },
         },
       ],
@@ -156,20 +154,18 @@ describe('the README setup beside stylelint-config-standard', () => {
     expect(await lint(code, { computeEditInfo: true })).toEqual(reports);
   });
 
-  it('gives an edit in an editor with computeEditInfo on', async () => {
+  it('gives no edit in an editor', async () => {
     const editor = { computeEditInfo: true };
-    const code = '.a:before\n  top: 1px\n';
     const report = expect.arrayContaining(['selector-pseudo-element-colon-notation']);
-    expect(await lint(code, editor)).toEqual({ rules: report, edits: 0 });
-    expect(await lint(code, editor, editor)).toEqual({ rules: report, edits: 1 });
+    expect(await lint('.a:before\n  top: 1px\n', editor)).toEqual({ rules: report, edits: 0 });
   });
 
-  it('stops in an editor with computeEditInfo on, on a rule outside recommended', async () => {
+  it('reads the file in an editor with a fixable rule outside recommended', async () => {
     const editor = { computeEditInfo: true };
-    const change = { ...editor, rules: { 'rule-empty-line-before': 'always' } };
-    await expect(lint('.a\n  top: 1px\n.b\n  top: 1px\n', editor, change)).rejects.toThrow(
-      'cannot write the indented syntax',
-    );
+    const change = { rules: { 'rule-empty-line-before': 'always' } };
+    const { rules, edits } = await lint('.a\n  top: 1px\n.b\n  top: 1px\n', editor, change);
+    expect(rules).toContain('rule-empty-line-before');
+    expect(edits).toBe(0);
   });
 
   it('needs null in the override for a core rule that the root turns on', async () => {
