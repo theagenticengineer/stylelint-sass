@@ -33,8 +33,8 @@ Date of the last change: 2026-12-31.
 
 | State    | stylelint-scss rules (73) | Core rules since Stylelint 17.8 (8) |
 | -------- | ------------------------: | ----------------------------------: |
-| covered  |                        15 |                                   0 |
-| core     |                         3 |                                   5 |
+| covered  |                        16 |                                   1 |
+| core     |                         2 |                                   4 |
 | partial  |                         9 |                                   0 |
 | missing  |                        42 |                                   0 |
 | excluded |                         4 |                                   3 |
@@ -116,7 +116,7 @@ or `stylelint-config-standard-scss`.
 | `property-no-unknown`                                  | covered  | `sass/property-no-unknown`                             |             | Reports an unknown property and an unknown child of a nested property by its full name. Interpolated names, custom properties and vendor prefixes pass.                                          |
 | `selector-class-pattern`                               | missing  | #173                                                   |             | recommended reports nothing on ".Bad_Name"; the core rule selector-class-pattern reports it on .sass when configured.                                                                            |
 | `selector-nest-combinators`                            | missing  | #173                                                   |             | recommended reports nothing on ".foo .bar" or ".a > .b".                                                                                                                                         |
-| `selector-no-invalid`                                  | core     | `selector-no-invalid`                                  |             | Core rule in recommended on Stylelint 17.10 or later reports "c::before d", the same line stylelint-scss reports; core also flags the suffix "&-1".                                              |
+| `selector-no-invalid`                                  | covered  | `sass/selector-no-invalid`                             |             | Runs the core rule of Stylelint 17.10 or later on the selectors, and reports "c::before d", the same line stylelint-scss reports. A placeholder in a list and a suffix such as "&-1" pass.       |
 | `selector-no-redundant-nesting-selector`               | covered  | `sass/selector-no-redundant-nesting-selector`          |             | Reports "& .b", "& > .c", bare "&", "& + .b", "& ~ .c" and "& d".                                                                                                                                |
 | `selector-no-union-class-name`                         | covered  | `sass/selector-no-union-class-name`                    |             | Reports "&-b" and "&\_c", also when nested deeper.                                                                                                                                               |
 
@@ -124,16 +124,16 @@ or `stylelint-config-standard-scss`.
 
 Stylelint 17.8 is the oldest supported release. "Tier" tells where a `core` rule is on.
 
-| Rule                                                | Added in | State    | Tier        | Reason                                                                                                                    |
-| --------------------------------------------------- | -------- | -------- | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `at-charset-rule-no-invalid`                        | 18.0.0   | excluded |             | sass-parser leaves @charset out of the tree, because Sass writes the charset itself. The rule receives nothing.           |
-| `declaration-property-custom-property-allowed-list` | 18.0.0   | core     | opt-in      | It reports on .sass. The allowed lists belong to each project.                                                            |
-| `selector-no-invalid`                               | 17.10.0  | core     | recommended | It is on in recommended when the installed Stylelint ships it.                                                            |
-| `selector-no-unmatchable`                           | 17.15.0  | excluded |             | It reads "&" as CSS nesting does and reports valid Sass: "&:hover" under "a::before" compiles to a selector that matches. |
-| `unit-layout-mappings`                              | 17.10.0  | core     | opt-in      | It reports on .sass. Logical or physical units are a choice of each project.                                              |
-| `value-keyword-layout-mappings`                     | 17.10.0  | core     | opt-in      | It reports on .sass. Logical or physical keywords are a choice of each project.                                           |
-| `value-no-invalid`                                  | 18.0.0   | excluded |             | It reports a $variable inside a plain function call, which is valid Sass (issue 166).                                     |
-| `value-type-custom-property-required-list`          | 18.0.0   | core     | opt-in      | It reports on .sass. The value types belong to each project.                                                              |
+| Rule                                                | Added in | State    | Tier        | Reason                                                                                                                                                                                                                |
+| --------------------------------------------------- | -------- | -------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at-charset-rule-no-invalid`                        | 18.0.0   | excluded |             | sass-parser leaves @charset out of the tree, because Sass writes the charset itself. The rule receives nothing.                                                                                                       |
+| `declaration-property-custom-property-allowed-list` | 18.0.0   | core     | opt-in      | It reports on .sass. The allowed lists belong to each project.                                                                                                                                                        |
+| `selector-no-invalid`                               | 17.10.0  | covered  | recommended | The core rule reports a placeholder in a selector list and a numeric suffix of the parent selector, which are valid Sass. The rule of the plugin runs it on the selectors as CSS, and recommended turns that rule on. |
+| `selector-no-unmatchable`                           | 17.15.0  | excluded |             | It reads "&" as CSS nesting does and reports valid Sass: "&:hover" under "a::before" compiles to a selector that matches.                                                                                             |
+| `unit-layout-mappings`                              | 17.10.0  | core     | opt-in      | It reports on .sass. Logical or physical units are a choice of each project.                                                                                                                                          |
+| `value-keyword-layout-mappings`                     | 17.10.0  | core     | opt-in      | It reports on .sass. Logical or physical keywords are a choice of each project.                                                                                                                                       |
+| `value-no-invalid`                                  | 18.0.0   | excluded |             | It reports a $variable inside a plain function call, which is valid Sass (issue 166).                                                                                                                                 |
+| `value-type-custom-property-required-list`          | 18.0.0   | core     | opt-in      | It reports on .sass. The value types belong to each project.                                                                                                                                                          |
 
 ## Rules only in stylelint-sass
 

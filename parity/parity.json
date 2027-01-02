@@ -10,8 +10,8 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 15, "core": 3, "partial": 9, "missing": 42, "excluded": 4 },
-    "core_since_17_8": { "covered": 0, "core": 5, "partial": 0, "missing": 0, "excluded": 3 }
+    "stylelint_scss": { "covered": 16, "core": 2, "partial": 9, "missing": 42, "excluded": 4 },
+    "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
     {
@@ -1110,10 +1110,7 @@
           "file": "parity/cases/percent-placeholder-pattern.sass",
           "reported": ["1:sass/percent-placeholder-pattern"]
         },
-        {
-          "file": "parity/cases/x-percent-placeholder-pattern.sass",
-          "reported": ["1:selector-no-invalid", "3:selector-no-invalid"]
-        }
+        { "file": "parity/cases/x-percent-placeholder-pattern.sass", "reported": [] }
       ],
       "gaps": [{ "file": "x-percent-placeholder-pattern.sass", "lines": [1, 3] }],
       "stylelint_scss_rule_on_sass": "reports"
@@ -1166,12 +1163,19 @@
       "name": "selector-no-invalid",
       "purpose": "Disallow invalid selectors.",
       "scss_config": null,
-      "state": "core",
-      "by": "selector-no-invalid",
-      "reason": "Core rule in recommended on Stylelint 17.10 or later reports \"c::before d\", the same line stylelint-scss reports; core also flags the suffix \"&-1\".",
-      "issue": null,
+      "state": "covered",
+      "by": "sass/selector-no-invalid",
+      "reason": "Runs the core rule of Stylelint 17.10 or later on the selectors, and reports \"c::before d\", the same line stylelint-scss reports. A placeholder in a list and a suffix such as \"&-1\" pass.",
+      "issue": 188,
       "proof": [
-        { "file": "parity/cases/selector-no-invalid.sass", "reported": ["3:selector-no-invalid"] }
+        {
+          "file": "parity/cases/selector-no-invalid.sass",
+          "reported": ["3:sass/selector-no-invalid"]
+        },
+        {
+          "file": "parity/cases/x-selector-no-invalid.sass",
+          "reported": ["3:sass/selector-no-invalid", "6:sass/selector-no-union-class-name"]
+        }
       ],
       "stylelint_scss_rule_on_sass": "reports"
     },
@@ -1404,15 +1408,15 @@
       "name": "selector-no-invalid",
       "added_in": "17.10.0",
       "purpose": "Disallow invalid selectors.",
-      "state": "core",
-      "by": "selector-no-invalid",
+      "state": "covered",
+      "by": "sass/selector-no-invalid",
       "tier": "recommended",
-      "reason": "It is on in recommended when the installed Stylelint ships it.",
+      "reason": "The core rule reports a placeholder in a selector list and a numeric suffix of the parent selector, which are valid Sass. The rule of the plugin runs it on the selectors as CSS, and recommended turns that rule on.",
       "issue": null,
       "proof": [
         {
           "file": "parity/cases/core-selector-no-invalid.sass",
-          "reported": ["1:selector-no-invalid"]
+          "reported": ["1:sass/selector-no-invalid"]
         }
       ]
     },

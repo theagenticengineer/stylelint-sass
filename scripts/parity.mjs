@@ -46,6 +46,8 @@ const SYNTAX_ERROR = 'CssSyntaxError';
  * @property {number} [issue] - The issue of a missing rule
  * @property {string} [tier] - `recommended` or `opt-in`, for a core rule
  * @property {string} [added_in] - The Stylelint release that added a core rule
+ * @property {string} [wraps] - The core rule, newer than the floor, that the answering rule of
+ * the plugin runs. On a Stylelint with no such rule, the answering rule reports nothing
  * @property {Record<string, unknown>} [options] - Rules to set on top of `recommended`
  * @property {Proof[]} proof - The proof cases
  * @property {{ file: string, lines: number[] }[]} [gaps] - The lines a partial rule misses
@@ -414,6 +416,16 @@ export async function buildParity(inputs, toolkit) {
           : `\`${name}\`: a ${entry.state} entry names a \`sass/*\` rule in \`by\``,
       );
       return true;
+    }
+    if (entry.wraps) {
+      if (!isPluginRule || !(entry.wraps in core)) {
+        problems.push(
+          `\`${name}\`: \`wraps\` names a core rule with a decision, on an entry that a \`sass/*\` rule answers`,
+        );
+        return true;
+      }
+      // The wrapper has no core rule to run on an older Stylelint.
+      if (!installedCore.includes(entry.wraps)) return false;
     }
     if (!exists(by)) {
       // A core rule newer than the floor is absent from an older Stylelint.

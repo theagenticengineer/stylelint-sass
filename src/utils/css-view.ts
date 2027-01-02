@@ -498,34 +498,34 @@ export interface CoreCheck {
 }
 
 /**
- * Runs a core Stylelint rule on a CSS view, and hands each of its reports to a callback.
+ * Runs a core Stylelint rule on a plain PostCSS tree, and hands each of its reports to a
+ * callback.
  *
  * The core rule reports into a result of its own, with neutral reporting state: no error flag,
  * no quiet mode, no disable comment, no severity, no custom message and no fix. So the core run
  * writes nothing into the real result, and rules that run at the same time share nothing with
- * it. The callback reports with `utils.report`, which applies the severity, the quiet mode and
+ * it. The caller reports with `utils.report`, which applies the severity, the quiet mode and
  * the disable comments once, under the name of the rule of the plugin.
  *
  * A setting that the core rule refuses reaches the user as an invalid option of the rule of the
  * plugin, and marks the file as failed, as `validateOptions` does.
  *
- * @param check - The view, the core rule with its settings, the result and the reporting rule
- * @param callback - Called with the origin of each reported declaration, and the core report.
- * For a report on a block, the origin is the last declaration of the reported range
+ * @param run - The tree, the core rule with its settings, the result and the reporting rule
+ * @param callback - Called with each report of the core rule, after the core rule ends
  *
  * @example
  * ```ts
- * const check = { view, coreRule: 'property-no-unknown', settings: true, result, ruleName };
- * await checkCssView(check, (origin) => {
- *   utils.report({ node: origin.declaration, message, result, ruleName });
+ * const run = { root: plain, coreRule: 'selector-no-invalid', settings: true, result, ruleName };
+ * await runCoreRule(run, (warning) => {
+ *   warning.text; // 'Invalid selector "c::before d", ... (selector-no-invalid)'
  * });
  * ```
  */
-export async function checkCssView(
-  check: CoreCheck,
-  callback: (origin: Origin, report: CoreReport) => void,
+export async function runCoreRule(
+  run: Omit<CoreCheck, 'view'> & { root: Root },
+  callback: (warning: stylelint.Warning & { node?: unknown }) => void,
 ): Promise<void> {
-  const { view, coreRule, settings, result, ruleName } = check;
+  const { root, coreRule, settings, result, ruleName } = run;
   const data = result.stylelint;
   const isolated = {
     stylelint: {
@@ -544,34 +544,16 @@ export async function checkCssView(
       config: { ...data.config, fix: false, computeEditInfo: false },
     },
   } as unknown as stylelint.PostcssResult;
-  const found: { origin: Origin; report: CoreReport }[] = [];
+  const found: (stylelint.Warning & { node?: unknown })[] = [];
   const refused: string[] = [];
   await stylelint.utils.checkAgainstRule(
-    { ruleName: coreRule, ruleSettings: settings, root: view.root, result: isolated },
+    { ruleName: coreRule, ruleSettings: settings, root, result: isolated },
     (warning) => {
       if ((warning as { stylelintType?: string }).stylelintType === 'invalidOption') {
         refused.push(warning.text);
-        return;
+      } else {
+        found.push(warning as unknown as stylelint.Warning & { node?: unknown });
       }
-      // A report on a declaration names it. A report on a block ends with a declaration. A mark
-      // has no origin, and no report.
-      const mark = (warning.node as ChildNode | undefined)?.type === 'decl';
-      const origin =
-        view.origin(warning.node) ?? (mark ? undefined : view.originAtLine(warning.endLine));
-      if (!origin) return;
-      const report: CoreReport = { text: warning.text };
-      if (view.origin(warning.node)) {
-        // The line of the view text is `name:value`.
-        const start = warning.column - 1 - (origin.name.length + 1);
-        const { length } = origin.text.value;
-        if (start >= 0 && start < length) {
-          report.valueStart = start;
-          if (warning.endLine === warning.line && warning.endColumn !== undefined) {
-            report.valueEnd = Math.min(length, warning.endColumn - 1 - (origin.name.length + 1));
-          }
-        }
-      }
-      found.push({ origin, report });
     },
   );
   for (const text of refused) {
@@ -580,5 +562,51 @@ export async function checkCssView(
     });
     data.stylelintError = true;
   }
-  for (const { origin, report } of found) callback(origin, report);
+  for (const warning of found) callback(warning);
+}
+
+/**
+ * Runs a core Stylelint rule on a CSS view, and hands each of its reports to a callback.
+ *
+ * The core rule runs through {@link runCoreRule}, so it writes nothing into the real result.
+ * The callback reports with `utils.report`, under the name of the rule of the plugin.
+ *
+ * @param check - The view, the core rule with its settings, the result and the reporting rule
+ * @param callback - Called with the origin of each reported declaration, and the core report.
+ * For a report on a block, the origin is the last declaration of the reported range
+ *
+ * @example
+ * ```ts
+ * const check = { view, coreRule: 'property-no-unknown', settings: true, result, ruleName };
+ * await checkCssView(check, (origin) => {
+ *   utils.report({ node: origin.declaration, message, result, ruleName });
+ * });
+ * ```
+ */
+export async function checkCssView(
+  check: CoreCheck,
+  callback: (origin: Origin, report: CoreReport) => void,
+): Promise<void> {
+  const { view, ...run } = check;
+  await runCoreRule({ ...run, root: view.root }, (warning) => {
+    // A report on a declaration names it. A report on a block ends with a declaration. A mark
+    // has no origin, and no report.
+    const mark = (warning.node as ChildNode | undefined)?.type === 'decl';
+    const origin =
+      view.origin(warning.node) ?? (mark ? undefined : view.originAtLine(warning.endLine));
+    if (!origin) return;
+    const report: CoreReport = { text: warning.text };
+    if (view.origin(warning.node)) {
+      // The line of the view text is `name:value`.
+      const start = warning.column - 1 - (origin.name.length + 1);
+      const { length } = origin.text.value;
+      if (start >= 0 && start < length) {
+        report.valueStart = start;
+        if (warning.endLine === warning.line && warning.endColumn !== undefined) {
+          report.valueEnd = Math.min(length, warning.endColumn - 1 - (origin.name.length + 1));
+        }
+      }
+    }
+    callback(origin, report);
+  });
 }

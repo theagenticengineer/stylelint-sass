@@ -5,7 +5,7 @@
  * stays inside the value, spacing disappears, and a trailing `//` comment has no node. These
  * helpers read the text of a node as the author wrote it.
  */
-import type { AtRule, Declaration, Node } from 'postcss';
+import type { AtRule, Declaration, Node, Rule } from 'postcss';
 
 /**
  * Returns the source text of a node, from its first to its last character.
@@ -108,10 +108,13 @@ export interface DeclarationText {
  * @param text - The source text of a node
  * @param from - The index to start at
  * @param whole - `true` when the text ends where the statement ends
+ * @param list - `true` when a line that ends with a comma goes on, as in a selector list
  * @returns The text with each comment replaced by spaces
  */
-function withoutComments(text: string, from: number, whole = false): string {
+function withoutComments(text: string, from: number, whole = false, list = false): string {
   let line = '';
+  // In a list, a line that ends with a comma goes on in the next line.
+  const goesOn = (): boolean => whole || (list && line.trimEnd().endsWith(','));
   let depth = 0;
   let rawUrlDepth = -1;
   let quote = '';
@@ -132,7 +135,7 @@ function withoutComments(text: string, from: number, whole = false): string {
       if (rawUrlDepth === depth) rawUrlDepth = -1;
       depth = Math.max(0, depth - 1);
     } else if (rawUrlDepth === -1 && char === '/' && text[i + 1] === '/') {
-      if (depth === 0 && !whole) break;
+      if (depth === 0 && !goesOn()) break;
       // The statement goes on after the comment, on the next line.
       const end = text.indexOf('\n', i);
       const stop = end === -1 ? text.length : end;
@@ -145,7 +148,7 @@ function withoutComments(text: string, from: number, whole = false): string {
       line += ' '.repeat(stop - i);
       i = stop - 1;
       continue;
-    } else if (char === '\n' && depth === 0 && !whole) {
+    } else if (char === '\n' && depth === 0 && !goesOn()) {
       break;
     }
     line += char;
@@ -242,4 +245,25 @@ export function importantMark(decl: Declaration): { index: number; endIndex: num
  */
 export function headerText(atRule: AtRule): string {
   return withoutComments(nodeText(atRule), 0).trimEnd();
+}
+
+/**
+ * Returns the selector of a rule as the author wrote it, on every line of a selector list.
+ *
+ * sass-parser normalises `selector`: `.a   >   .b ,.c` gives `.a > .b, .c`, and a comment
+ * goes. In the returned text, each comment is a run of spaces of the same length, so an index
+ * in the text is an index in the source of the rule.
+ *
+ * @param rule - A rule of the sass-parser tree
+ * @returns The selector text, or an empty string when the node has no source
+ *
+ * @example
+ * ```ts
+ * // .a,
+ * // .b // note
+ * selectorText(rule); // '.a,\n.b'
+ * ```
+ */
+export function selectorText(rule: Rule): string {
+  return withoutComments(nodeText(rule), 0, false, true).trimEnd();
 }

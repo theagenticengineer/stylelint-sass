@@ -2,18 +2,19 @@ import stylelint from 'stylelint';
 import { PRIVATE_OR_PUBLIC_KEBAB_CASE } from './utils/patterns.js';
 
 /**
- * Core rules newer than stylelint 17.8.0, the floor of the peer range. The recommended config
- * enables each one only when the installed stylelint ships it, because a config that names an
- * unknown rule makes stylelint report `Unknown rule` in every file.
+ * Core rules newer than Stylelint 17.8.0, the floor of the peer range, that a `sass/*` rule takes
+ * the place of. The recommended config turns each one off only when the installed Stylelint ships
+ * it, because a config that names an unknown rule makes Stylelint report `Unknown rule` in every
+ * file, also with the setting `null`.
  */
-const NEWER_CORE_RULES: Record<string, unknown> = {
-  // stylelint 17.10.0
-  'selector-no-invalid': true,
-};
+const REPLACED_NEWER_CORE_RULES = [
+  // Stylelint 17.10.0
+  'selector-no-invalid',
+];
 
-/** The entries of {@link NEWER_CORE_RULES} that the installed stylelint ships. */
-const availableNewerCoreRules = Object.fromEntries(
-  Object.entries(NEWER_CORE_RULES).filter(([name]) => name in stylelint.rules),
+/** The entries of {@link REPLACED_NEWER_CORE_RULES} that the installed Stylelint ships, off. */
+const replacedNewerCoreRules = Object.fromEntries(
+  REPLACED_NEWER_CORE_RULES.filter((name) => name in stylelint.rules).map((name) => [name, null]),
 );
 
 /**
@@ -78,7 +79,7 @@ export default {
     'declaration-block-no-duplicate-properties': null,
     'declaration-no-important': null,
     'declaration-block-no-redundant-longhand-properties': null,
-    ...availableNewerCoreRules,
+    ...replacedNewerCoreRules,
 
     // Removed in Stylelint 16, with the other formatting rules. Prettier formats SCSS and Less,
     // and has no parser for the indented syntax, so no tool takes their place on `.sass`:
@@ -120,5 +121,10 @@ export default {
       true,
       { ignore: ['consecutive-duplicates-with-different-syntaxes'] },
     ],
+    // Takes the place of the core rule `selector-no-invalid`, which reports a placeholder in a
+    // selector list and a numeric suffix of the parent selector. The rule runs the core rule of
+    // Stylelint 17.10 or later on selectors of the same length, and reports nothing on an older
+    // Stylelint.
+    'sass/selector-no-invalid': true,
   },
 };

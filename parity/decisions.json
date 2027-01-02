@@ -1080,13 +1080,20 @@
       "rank": 38
     },
     "selector-no-invalid": {
-      "state": "core",
+      "state": "covered",
       "purpose": "Disallow invalid selectors.",
-      "by": "selector-no-invalid",
-      "reason": "Core rule in recommended on Stylelint 17.10 or later reports \"c::before d\", the same line stylelint-scss reports; core also flags the suffix \"&-1\".",
+      "by": "sass/selector-no-invalid",
+      "wraps": "selector-no-invalid",
+      "tier": "recommended",
+      "reason": "Runs the core rule of Stylelint 17.10 or later on the selectors, and reports \"c::before d\", the same line stylelint-scss reports. A placeholder in a list and a suffix such as \"&-1\" pass.",
+      "issue": 188,
       "proof": [
         {
           "file": "selector-no-invalid.sass",
+          "lines": [3]
+        },
+        {
+          "file": "x-selector-no-invalid.sass",
           "lines": [3]
         }
       ],
@@ -1159,12 +1166,13 @@
       ]
     },
     "selector-no-invalid": {
-      "state": "core",
+      "state": "covered",
       "added_in": "17.10.0",
       "purpose": "Disallow invalid selectors.",
-      "by": "selector-no-invalid",
+      "by": "sass/selector-no-invalid",
+      "wraps": "selector-no-invalid",
       "tier": "recommended",
-      "reason": "It is on in recommended when the installed Stylelint ships it.",
+      "reason": "The core rule reports a placeholder in a selector list and a numeric suffix of the parent selector, which are valid Sass. The rule of the plugin runs it on the selectors as CSS, and recommended turns that rule on.",
       "proof": [
         {
           "file": "core-selector-no-invalid.sass",
