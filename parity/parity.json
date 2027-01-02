@@ -1562,6 +1562,19 @@
       ]
     },
     {
+      "name": "sass/function-color-no-css-filter",
+      "purpose": "Disallow a CSS filter through `sass:color`, such as `color.grayscale(50%)`.",
+      "state": "covered",
+      "by": "sass/function-color-no-css-filter",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-function-color-no-css-filter.sass",
+          "reported": ["3:sass/function-color-no-css-filter"]
+        }
+      ]
+    },
+    {
       "name": "sass/function-if-no-legacy-syntax",
       "purpose": "Disallow the old syntax of `if()`, with commas between the arguments.",
       "state": "covered",

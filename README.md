@@ -184,6 +184,7 @@ npx stylelint "src/**/*.sass"
 | [`sass/function-meta-no-escaped-string-name`](docs/rules/function-meta-no-escaped-string-name.md)                                 | `true`       | Modern Sass    |
 | [`sass/function-no-list-slash`](docs/rules/function-no-list-slash.md)                                                             | off          | Modern Sass    |
 | [`sass/function-if-no-legacy-syntax`](docs/rules/function-if-no-legacy-syntax.md)                                                 | `true`       | Modern Sass    |
+| [`sass/function-color-no-css-filter`](docs/rules/function-color-no-css-filter.md)                                                 | `true`       | Modern Sass    |
 
 <!-- markdownlint-enable MD013 -->
 

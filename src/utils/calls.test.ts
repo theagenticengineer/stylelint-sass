@@ -1,7 +1,12 @@
-import { sass } from 'sass-parser';
+import {
+  sass,
+  type FunctionExpression,
+  type NumberExpression,
+  type VariableDeclaration,
+} from 'sass-parser';
 import type { Root } from 'postcss';
 import { describe, expect, it } from 'vitest';
-import { callReader, ownFunctions } from './calls.js';
+import { argumentOf, callReader, ownFunctions } from './calls.js';
 import { walkExpressions } from './expressions.js';
 
 /**
@@ -39,5 +44,20 @@ describe('ownFunctions', () => {
   it('writes each name with hyphens', () => {
     const code = '@function a_b($c)\n  @return 1\n@function d($c)\n  @return 1\n';
     expect([...ownFunctions(sass.parse(code) as unknown as Root)]).toEqual(['a-b', 'd']);
+  });
+});
+
+describe('argumentOf', () => {
+  it.each([
+    ['1', 1],
+    ['$n: 1', 1],
+    ['$o: 2, $n: 1', 1],
+    ['$o: 2', undefined],
+    ['$o: 2, $n...', undefined],
+    ['', undefined],
+  ])('finds the argument $n of f(%s)', (args, value) => {
+    const { expression } = sass.parse(`$a: f(${args})\n`).first as VariableDeclaration;
+    const found = argumentOf((expression as FunctionExpression).arguments, 'n', 0);
+    expect((found as NumberExpression | undefined)?.value).toBe(value);
   });
 });

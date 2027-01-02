@@ -146,7 +146,9 @@ const FAULTS: Record<string, RegExp> = {
   'sass/dollar-variable-no-duplicate-flags': /should only be written once|^Only one !/,
   'sass/dollar-variable-no-undeclared-global': /^As of Dart Sass 2|^!global assignments may not/,
   'sass/function-call-no-string-name': /^Passing a string to call|is not a function reference/,
-  'sass/function-color-channel': /^color\.\w+\(\) is (?:deprecated|no longer supported)/,
+  'sass/function-color-channel':
+    /^color\.\w+\(\) is (?:deprecated|no longer supported)|^Passing a number \(.*\) to color\.opacity|is not a color/,
+  'sass/function-color-no-css-filter': /^Passing a number \(.*\) to color\./,
   'sass/function-if-no-legacy-syntax': /^The Sass if\(\) syntax is deprecated/,
   'sass/function-meta-no-escaped-string-name': /^meta\.[\w-]+\(\) will interpret the/,
   'sass/function-no-list-slash': /^list\.slash\(\) is no longer necessary/,

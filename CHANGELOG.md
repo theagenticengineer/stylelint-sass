@@ -63,7 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/function-color-channel` reports the functions of `sass:color` that read one channel, such as
   `color.red()`, `color.hue()` and `color.alpha()`. Dart Sass 2 stops with an error at eight of the
   ten, and warns on the other two, `color.alpha()` and `color.opacity()`. The message names the call
-  of `color.channel()` that replaces each one. `recommended` turns it on ([#161]).
+  of `color.channel()` that replaces each one. For a filter such as `color.opacity(50%)`, it names the
+  CSS filter `opacity()` ([#230]). `recommended` turns it on ([#161]).
 - Four rules report forms that Dart Sass 1 warns about, and that stop Dart Sass 2. `recommended` turns
   them on ([#162]):
   - `sass/dollar-variable-no-undeclared-global` reports `!global` on a variable that the root of the
@@ -87,6 +88,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/function-if-no-legacy-syntax` reports the old syntax of `if()`, such as `if($a, 1px, 2px)`.
   Dart Sass 1.95.0 and later warn there. Write `if(sass($a): 1px; else: 2px)`, which needs Dart Sass
   1.95.0. `recommended` turns it on: set the rule to `null` for an older version ([#229]).
+- `sass/function-color-no-css-filter` reports `color.grayscale()` and `color.invert()` with a number,
+  such as `color.grayscale(50%)`. Dart Sass deprecates them there. Write the CSS filter
+  `grayscale(50%)`. `recommended` turns it on ([#230]).
 
 ### Changed
 
@@ -447,3 +451,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#219]: https://github.com/theagenticengineer/stylelint-sass/issues/219
 [#221]: https://github.com/theagenticengineer/stylelint-sass/issues/221
 [#229]: https://github.com/theagenticengineer/stylelint-sass/issues/229
+[#230]: https://github.com/theagenticengineer/stylelint-sass/issues/230
