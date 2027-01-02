@@ -144,6 +144,7 @@ export default {
       extends: ['@theagenticengineer/stylelint-sass/recommended'],
       computeEditInfo: false,
       rules: {
+        // Your own rules for .sass files, for example:
         'declaration-no-important': null,
         'sass/declaration-no-important': true,
       },
@@ -163,6 +164,63 @@ export default {
   - A `sass/*` rule belongs in the override. At the root, it gives `Unknown rule` on each `.css` file.
   - A core rule that `recommended` turns off needs `null` in the override when the root turns it on.
     With `'declaration-no-important': true` at the root and no `null`, the run stops on `.sass`.
+
+### Beside a config for SCSS
+
+`stylelint-config-standard-scss` and `stylelint-config-recommended-scss` turn on rules of
+stylelint-scss. These rules read the text of SCSS, and some of them stop the run on a valid `.sass`
+file. A project with `.scss` and `.sass` files gives each type an override:
+
+```js
+// stylelint.config.js
+export default {
+  extends: ['stylelint-config-standard'],
+  overrides: [
+    {
+      files: ['**/*.scss'],
+      extends: ['stylelint-config-standard-scss'],
+      rules: {
+        // Your own rules for .scss files, for example:
+        'scss/dollar-variable-pattern': null,
+      },
+    },
+    {
+      files: ['**/*.sass'],
+      customSyntax: '@theagenticengineer/stylelint-sass/syntax',
+      extends: ['@theagenticengineer/stylelint-sass/recommended'],
+      computeEditInfo: false,
+      rules: {
+        // Your own rules for .sass files, for example:
+        'declaration-no-important': null,
+        'sass/declaration-no-important': true,
+      },
+    },
+  ],
+};
+```
+
+- The root holds the CSS config that the SCSS config extends. Install both, because a package manager
+  such as pnpm hides the packages that another package brings along:
+
+  | `.scss` override                    | Root                           |
+  | ----------------------------------- | ------------------------------ |
+  | `stylelint-config-standard-scss`    | `stylelint-config-standard`    |
+  | `stylelint-config-recommended-scss` | `stylelint-config-recommended` |
+
+  ```bash
+  npm install --save-dev stylelint-config-standard stylelint-config-standard-scss
+  ```
+
+  These versions ask for Stylelint 18. With Stylelint 17, install `stylelint-config-standard@40` and
+  `stylelint-config-standard-scss@17`.
+
+- A project with no `.css` files can write `rules: {}` at the root, in place of `extends`. The
+  `.sass` files then lose the core rules of that CSS config, and keep those of `recommended`.
+- Your own `scss/*` rules go in `rules` of the `.scss` override. At the root, each one gives
+  `Unknown rule` on each `.sass` and `.css` file, also with `null`.
+- The `sass/*` rules take the place of the `scss/*` rules on `.sass`.
+  [docs/parity.md](docs/parity.md) names the counterpart of each rule, and the rules that have none
+  yet.
 
 ## Rules
 
