@@ -193,6 +193,38 @@ export function declarationText(decl: Declaration): DeclarationText | null {
   return { name, value, valueIndex, important: Boolean(flag) };
 }
 
+/** `!important` at the end of a statement, before the Sass flags of a variable. */
+const IMPORTANT_MARK = /!\s*important(?=(?:\s*!\s*(?:default|global))*$)/i;
+
+/**
+ * Finds `!important` at the end of a declaration, in the source text.
+ *
+ * The name can hold interpolation, and the declaration can be a Sass variable. A comment, a
+ * string, a trailing `;` and the flags `!default` and `!global` hide no mark and make none.
+ *
+ * @param decl - A declaration of the sass-parser tree, or a Sass variable declaration
+ * @returns The indexes of the mark inside {@link nodeText}, or `null` when there is none
+ *
+ * @example
+ * ```ts
+ * // #{$prop}: red /* !important *\/ !important;
+ * importantMark(decl); // { index: 30, endIndex: 40 }
+ * ```
+ */
+export function importantMark(decl: Declaration): { index: number; endIndex: number } | null {
+  let text = nodeText(decl);
+  // The children of a nested property are inside the node, after the value.
+  const childOffset = (decl as Declaration & { nodes?: Node[] }).nodes?.[0]?.source?.start?.offset;
+  const ownOffset = decl.source?.start?.offset;
+  if (childOffset !== undefined && ownOffset !== undefined) {
+    text = text.slice(0, childOffset - ownOffset);
+  }
+  let statement = withoutComments(text, 0, true).trimEnd();
+  if (statement.endsWith(';')) statement = statement.slice(0, -1).trimEnd();
+  const mark = IMPORTANT_MARK.exec(statement);
+  return mark ? { index: mark.index, endIndex: mark.index + mark[0].length } : null;
+}
+
 /**
  * Returns the first line of an at-rule as the author wrote it: the name and the parameters,
  * with their spacing and parentheses, and without a trailing comment.

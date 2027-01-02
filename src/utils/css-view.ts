@@ -9,7 +9,8 @@
  * - The value is the source text, so `color: red` stays `red`. A comment and a line break inside
  *   the value are spaces of the same length, so an index in the value is an index in the source.
  * - `!important` is read from the source and set on the declaration.
- * - A Sass variable and a declaration with an interpolated name stay out.
+ * - A Sass variable stays out. A declaration with an interpolated name leaves a mark with a name
+ *   of its own, so the declarations around it stay apart for a rule that reads neighbors.
  * - Each rule and each CSS at-rule with a block is mirrored, so a block keeps its own declarations.
  * - A Sass at-rule with a block, such as `@mixin`, `@include`, `@if` or `@each`, becomes a rule
  *   with the selector `&`. A core rule reads a declaration under an at-rule that it does not know
@@ -294,6 +295,8 @@ export function buildCssView(
   const declarationTemplate = ruleTemplate.first as Declaration;
   const origins = new WeakMap<object, Origin>();
   const declarations: Declaration[] = [];
+  /** The number of declarations with an interpolated name. */
+  let marks = 0;
   /** Each declaration that Sass can move, with its scope. */
   const movable: { declaration: Declaration; scope: Scope }[] = [];
   /** Each include of a mixin by its plain name. */
@@ -326,7 +329,11 @@ export function buildCssView(
       if (child.type === 'decl') {
         if (child.sassType !== 'decl') return;
         const text = declarationText(child);
-        if (!text) return;
+        if (!text) {
+          marks++;
+          to.append(declarationTemplate.clone({ prop: `-sass-mark-${marks}`, value: '0' }));
+          return;
+        }
         const name = join(prefix, text.name);
         const children = (child as Declaration & { nodes?: ChildNode[] }).nodes;
         if (!children || text.value !== '') {
@@ -410,7 +417,7 @@ export function buildCssView(
 
   /**
    * Gives each block the range of its declarations in the view text. A block with no
-   * declaration sits where the next declaration starts, with no length.
+   * declaration, and a mark, sit where the next declaration starts, with no length.
    *
    * @param block - A block of the view
    * @param next - The number of declarations before the block
@@ -419,12 +426,12 @@ export function buildCssView(
   function place(block: Container, next: number): number {
     let count = next;
     block.each((child) => {
-      if (child.type === 'decl') {
+      if (origins.has(child)) {
         count++;
         return;
       }
       const first = count;
-      count = place(child as Container, count);
+      if (child.type !== 'decl') count = place(child as Container, count);
       const start = declarations[first]?.source?.start ?? {
         offset: input.css.length,
         line: declarations.length + 1,
@@ -546,8 +553,11 @@ export async function checkCssView(
         refused.push(warning.text);
         return;
       }
-      // A report on a declaration names it. A report on a block ends with a declaration.
-      const origin = view.origin(warning.node) ?? view.originAtLine(warning.endLine);
+      // A report on a declaration names it. A report on a block ends with a declaration. A mark
+      // has no origin, and no report.
+      const mark = (warning.node as ChildNode | undefined)?.type === 'decl';
+      const origin =
+        view.origin(warning.node) ?? (mark ? undefined : view.originAtLine(warning.endLine));
       if (!origin) return;
       const report: CoreReport = { text: warning.text };
       if (view.origin(warning.node)) {

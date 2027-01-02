@@ -1255,6 +1255,51 @@
     }
   },
   "stylelint-sass": {
+    "sass/declaration-block-no-duplicate-properties": {
+      "purpose": "Disallow duplicate properties within declaration blocks, including nested properties.",
+      "proof": [
+        {
+          "file": "u-declaration-block-no-duplicate-properties.sass",
+          "lines": [2]
+        },
+        {
+          "file": "x-declaration-block-no-duplicate-properties.sass",
+          "lines": [3]
+        }
+      ]
+    },
+    "sass/declaration-block-no-redundant-longhand-properties": {
+      "purpose": "Disallow longhand properties that one shorthand property can replace.",
+      "options": {
+        "sass/declaration-block-no-redundant-longhand-properties": true
+      },
+      "proof": [
+        {
+          "file": "u-declaration-block-no-redundant-longhand-properties.sass",
+          "lines": [5]
+        },
+        {
+          "file": "x-declaration-block-no-redundant-longhand-properties.sass",
+          "lines": [6]
+        }
+      ]
+    },
+    "sass/declaration-no-important": {
+      "purpose": "Disallow !important within declarations.",
+      "options": {
+        "sass/declaration-no-important": true
+      },
+      "proof": [
+        {
+          "file": "u-declaration-no-important.sass",
+          "lines": [2]
+        },
+        {
+          "file": "x-declaration-no-important.sass",
+          "lines": [3, 5, 8]
+        }
+      ]
+    },
     "sass/declarations-before-nesting": {
       "purpose": "Require declarations before nested rules.",
       "proof": [

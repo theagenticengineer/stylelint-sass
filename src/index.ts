@@ -33,6 +33,9 @@ import selectorNoAdjacentCompounds from './rules/selector-no-adjacent-compounds/
 import propertyNoUnknown from './rules/property-no-unknown/index.js';
 import declarationPropertyValueNoUnknown from './rules/declaration-property-value-no-unknown/index.js';
 import declarationNestedPropertiesNoDividedGroups from './rules/declaration-nested-properties-no-divided-groups/index.js';
+import declarationBlockNoDuplicateProperties from './rules/declaration-block-no-duplicate-properties/index.js';
+import declarationNoImportant from './rules/declaration-no-important/index.js';
+import declarationBlockNoRedundantLonghandProperties from './rules/declaration-block-no-redundant-longhand-properties/index.js';
 
 const rules: stylelint.Plugin[] = [
   noDebug,
@@ -62,6 +65,9 @@ const rules: stylelint.Plugin[] = [
   propertyNoUnknown,
   declarationPropertyValueNoUnknown,
   declarationNestedPropertiesNoDividedGroups,
+  declarationBlockNoDuplicateProperties,
+  declarationNoImportant,
+  declarationBlockNoRedundantLonghandProperties,
 ];
 
 export default rules;

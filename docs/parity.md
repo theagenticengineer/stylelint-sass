@@ -137,6 +137,9 @@ Stylelint 17.8 is the oldest supported release. "Tier" tells where a `core` rule
 
 ## Rules only in stylelint-sass
 
+- `sass/declaration-block-no-duplicate-properties`: Disallow duplicate properties within declaration blocks, including nested properties.
+- `sass/declaration-block-no-redundant-longhand-properties`: Disallow longhand properties that one shorthand property can replace.
+- `sass/declaration-no-important`: Disallow !important within declarations.
 - `sass/declarations-before-nesting`: Require declarations before nested rules.
 - `sass/extends-before-declarations`: Require @extend before declarations.
 - `sass/mixins-before-declarations`: Require @include before declarations.

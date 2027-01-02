@@ -97,8 +97,23 @@ describe('buildCssView', () => {
     ]);
   });
 
-  it('leaves out Sass variables and interpolated names', () => {
-    expect(lines('$a: 1px\n.a\n  $b: 2px\n  margin-#{$side}: 1px\n  top: 0\n')).toEqual(['top: 0']);
+  it('leaves out Sass variables', () => {
+    expect(lines('$a: 1px\n.a\n  $b: 2px\n  top: 0\n')).toEqual(['top: 0']);
+  });
+
+  it('keeps a mark with no origin for each interpolated name', () => {
+    const view = viewOf('.a\n  top: 0\n  #{$p}: 1px\n  #{$q}:\n    size: 1px\n  left: 0\n');
+    const all = declarationsOf(view);
+    expect(all.map(({ prop }) => prop)).toEqual(['top', '-sass-mark-1', '-sass-mark-2', 'left']);
+    expect(all.map((node) => view.origin(node)?.name)).toEqual([
+      'top',
+      undefined,
+      undefined,
+      'left',
+    ]);
+    // The mark has no line of its own, and each block keeps its place.
+    expect(view.root.source?.input.css).toBe('top:0\nleft:0');
+    expect(view.root.first?.source?.end?.line).toBe(2);
   });
 
   it('keeps custom properties and vendor prefixes', () => {

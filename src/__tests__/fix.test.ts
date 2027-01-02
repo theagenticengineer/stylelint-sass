@@ -105,6 +105,8 @@ describe('stylelint --fix on .sass', () => {
     const pluginRules = new Map(plugin.map(({ ruleName, rule }) => [ruleName, rule]));
     const fixable: string[] = [];
     for (const [name, setting] of Object.entries(recommended.rules)) {
+      // A rule that is off offers no edit.
+      if (setting === null) continue;
       const rule =
         pluginRules.get(name) ?? (await stylelint.rules[name as keyof typeof stylelint.rules]);
       if (!rule?.meta?.fixable) continue;
