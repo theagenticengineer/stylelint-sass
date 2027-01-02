@@ -14,7 +14,8 @@ body
   font-size: to-rem(18)  // 1.125rem
 ```
 
-This rule enforces a naming pattern for `@function` names. Default enforces `kebab-case`.
+This rule enforces a naming pattern for the `@function` names of Sass. Default enforces
+`kebab-case`.
 
 **Default**: `/^[-_]?[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
 **Fixable**: No
@@ -69,11 +70,23 @@ other files. The default pattern accepts that prefix, so `@function -double` and
   @return $n * 2
 ```
 
-Two leading prefixes, such as `--name`, are reported.
+Two leading prefixes, such as `__double`, are reported. The parser writes each underscore as a
+hyphen, so the report prints the name `--double`.
+
+## Functions of CSS
+
+The rule reads the functions of Sass. CSS has functions of its own, and each name starts with `--`.
+Sass writes them to the CSS, so they pass with each name and each pattern:
+
+```sass
+@function --double-gap(--size)
+  result: calc(var(--size) * 2)
+```
 
 ## Options
 
-A regex pattern (string or RegExp) that function names must match.
+A regex pattern (string or RegExp) that the names of Sass functions must match. A function of CSS,
+such as `--gap`, passes with each pattern.
 
 An invalid regular expression and an empty pattern (`""`, `"/"`, `"//"`) are refused as an invalid
 option.
@@ -116,6 +129,12 @@ option.
 // Multi-word with hyphens
 @function z-index-above($layer)
   @return $layer + 1
+```
+
+```sass
+// A function of CSS
+@function --doubleGap(--size)
+  result: calc(var(--size) * 2)
 ```
 
 ## Notes

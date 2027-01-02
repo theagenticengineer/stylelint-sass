@@ -142,7 +142,7 @@
       "scss_config": "standard",
       "state": "covered",
       "by": "sass/at-function-pattern",
-      "reason": "Reports a function name outside the configured pattern (kebab-case by default).",
+      "reason": "Reports a function name outside the configured pattern (kebab-case by default). A function of CSS, such as `@function --gap()`, passes.",
       "issue": null,
       "proof": [
         {
@@ -152,6 +152,10 @@
         {
           "file": "parity/cases/x-at-function-pattern.sass",
           "reported": ["1:sass/at-function-pattern"]
+        },
+        {
+          "file": "parity/cases/x-at-function-pattern-css.sass",
+          "reported": ["3:sass/at-function-pattern"]
         }
       ],
       "stylelint_scss_rule_on_sass": "reports"

@@ -157,6 +157,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/no-global-function-names` accepts a function of the file with the name of a global one, a
   function that `@use "sass:math" as *` loads, and a name in a string, a comment or the text of a
   custom property ([#161]).
+- `sass/at-function-pattern` accepts a function of CSS, such as `@function --gap()`, with each
+  pattern. Its name starts with two hyphens, and Sass writes it to the CSS ([#215]).
 - `sass/at-if-no-null` accepts a name such as `null-x` and a string such as `"== null"` ([#200]).
 - `sass/selector-no-redundant-nesting-selector` accepts `&` beside a second `&`, such as
   `& .b:not(&--c)`, and `&` in `@at-root`. Sass needs both ([#200]).
@@ -415,4 +417,5 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#204]: https://github.com/theagenticengineer/stylelint-sass/issues/204
 [#209]: https://github.com/theagenticengineer/stylelint-sass/issues/209
 [#212]: https://github.com/theagenticengineer/stylelint-sass/issues/212
+[#215]: https://github.com/theagenticengineer/stylelint-sass/issues/215
 [#216]: https://github.com/theagenticengineer/stylelint-sass/issues/216
