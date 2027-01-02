@@ -68,6 +68,12 @@ describe('recommended config', () => {
     );
   });
 
+  // invalid.sass loads a module with `as *`, which can define each unknown name.
+  it('reports an unknown function in a file with no foreign members', async () => {
+    const { results } = await stylelint.lint({ code: '.a\n  width: clac(1px)\n', config });
+    expect(results[0]!.warnings.map(({ rule }) => rule)).toEqual(['sass/function-no-unknown']);
+  });
+
   // A rule that runs a core rule newer than stylelint 17.8 reports only when the installed
   // stylelint ships that core rule.
   it('reports through the newer core rules the installed stylelint ships', async () => {

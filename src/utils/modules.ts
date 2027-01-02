@@ -142,3 +142,37 @@ export function isSassFunction(name: string, modules: LoadedModules): boolean {
     (url) => url.startsWith('sass:') && MODULE_FUNCTIONS.get(url.slice(5))?.has(written),
   );
 }
+
+/** The global Sass functions whose name CSS has too. */
+const GLOBAL_AND_CSS: ReadonlySet<string> = new Set(
+  'abs alpha grayscale hsl hsla hwb if invert max min opacity random rgb rgba round saturate'.split(
+    ' ',
+  ),
+);
+
+/**
+ * Tells whether Sass defines a function that a file calls with no namespace: a global function,
+ * or a function of a `sass:` module that `as *` loads. A name that CSS has too counts, so this is
+ * the question "does Sass know this name", and {@link isSassFunction} is the question "is this
+ * text a Sass call for sure".
+ *
+ * @param name - The name before the `(`
+ * @param modules - The modules of the file
+ * @returns `true` for a function of Sass
+ *
+ * @example
+ * ```ts
+ * isGlobalFunction('min', modules); // true
+ * isGlobalFunction('clac', modules); // false
+ * ```
+ */
+export function isGlobalFunction(name: string, modules: LoadedModules): boolean {
+  const written = sassName(name);
+  return (
+    GLOBAL_FUNCTIONS.has(written) ||
+    GLOBAL_AND_CSS.has(written) ||
+    modules.unnamespaced.some(
+      (url) => url.startsWith('sass:') && MODULE_FUNCTIONS.get(url.slice(5))?.has(written),
+    )
+  );
+}

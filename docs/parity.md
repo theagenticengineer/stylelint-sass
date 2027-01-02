@@ -33,10 +33,10 @@ Date of the last change: 2026-12-31.
 
 | State    | stylelint-scss rules (73) | Core rules since Stylelint 17.8 (8) |
 | -------- | ------------------------: | ----------------------------------: |
-| covered  |                        18 |                                   1 |
+| covered  |                        19 |                                   1 |
 | core     |                         2 |                                   4 |
 | partial  |                         9 |                                   0 |
-| missing  |                        40 |                                   0 |
+| missing  |                        39 |                                   0 |
 | excluded |                         4 |                                   3 |
 
 ## stylelint-scss rules
@@ -95,7 +95,7 @@ or `stylelint-config-standard-scss`.
 | `function-color-relative`                              | partial  | `sass/no-global-function-names`                             |             | Reports darken, lighten, desaturate, fade-in, fade-out, opacify and transparentize, and misses saturate; its advice names another replacement than scale-color (see issue 161).                  |
 | `function-disallowed-list`                             | missing  | #173                                                        |             | recommended has no disallow list; the core rule function-disallowed-list works on .sass values when configured (at-rule params untested).                                                        |
 | `function-no-missing-interpolation-in-custom-property` | covered  | `sass/function-no-missing-interpolation-in-custom-property` |             | Reports each call of a loaded module, of a Sass built-in and of a `@function` of the file outside interpolation.                                                                                 |
-| `function-no-unknown`                                  | missing  | #173                                                        |             | recommended turns the core rule off, so "unknwn(1px)" passes; the wiki deferred sass/function-no-unknown to v0.2 and 0.2.0 ships without it.                                                     |
+| `function-no-unknown`                                  | covered  | `sass/function-no-unknown`                                  |             | Asks the core rule about each name that neither Sass nor the file defines. Silent in a file that loads members with no namespace.                                                                |
 | `function-quote-no-quoted-strings-inside`              | missing  | #173                                                        | recommended | On quote("x"), recommended reports only that quote() is global (sass/no-global-function-names), and nothing reports the quoted string.                                                           |
 | `function-unquote-no-unquoted-strings-inside`          | missing  | #173                                                        | recommended | On unquote(x), recommended reports only that unquote() is global (sass/no-global-function-names), and nothing reports the unquoted string.                                                       |
 | `load-no-partial-leading-underscore`                   | missing  | #173                                                        | recommended | recommended reports nothing on "@use \"path/\_file\"".                                                                                                                                           |
