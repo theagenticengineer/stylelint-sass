@@ -41,6 +41,11 @@ describe('percentage selectors', () => {
       ['#{$p}%, 1#{$p}.5%'],
     ],
     [
+      'an interpolated number with a negative exponent',
+      '@keyframes a\n  #{$p}e-1%, 1#{$p}E-1%\n    top: 0\n',
+      ['#{$p}e-1%, 1#{$p}E-1%'],
+    ],
+    [
       'a brace inside an interpolated string',
       '@keyframes a\n  0%, #{f("}")}%\n    top: 0\n',
       ['0%, #{f("}")}%'],
@@ -69,6 +74,7 @@ describe('percentage selectors', () => {
     ['a no-break space after it', '@keyframes a\n  0%\u00a0\n    top: 0\n', 1],
     ['a no-break space in a list', '@keyframes a\n  0%\u00a0, 9%\n    top: 0\n', 1],
     ['a negative interpolated number', '@keyframes a\n  -#{$p}%\n    top: 0\n', 2],
+    ['a minus sign after an interpolation', '@keyframes a\n  #{$p}-1%\n    top: 0\n', 2],
     ['a class in the list', '.c-#{$p}, 50%\n  top: 0\n', 1],
   ])('reports a percentage that Sass rejects: %s', async (_, code, line) => {
     // The position of sass-parser: often the end of the line before the selector.

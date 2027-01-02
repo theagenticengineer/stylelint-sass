@@ -55,6 +55,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sass-parser rejects it in `@keyframes`, in a mixin and in the content block of a mixin, so such a
   file got one `CssSyntaxError` and no other report. A percentage inside a style rule stays a syntax
   error, as in Sass ([#175]).
+- A keyframe selector with an interpolated number and a negative exponent, such as `#{$p}e-1%`,
+  no longer stops the parser ([#175]).
+- `stylelint-disable-line` works at the end of a line, after a declaration, a variable or an
+  at-rule, with `//` and with `/* */`. sass-parser has no node for such a comment, so Stylelint
+  never read it. `/syntax` now passes the comment to Stylelint, and the tree that the rules read
+  stays the same. A `stylelint-disable-line` comment inside a `stylelint-disable` range of the same
+  rule now gives the error "has already been disabled", as in a CSS file ([#190]).
 - `recommended` no longer reports a valid selector with a placeholder, such as `.a, %card` and
   `.a %card`, or with a numeric suffix of the parent selector, such as `&-1`. The new rule
   `sass/selector-no-invalid` takes the place of the core rule `selector-no-invalid` there. It
@@ -264,3 +271,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#183]: https://github.com/theagenticengineer/stylelint-sass/issues/183
 [#187]: https://github.com/theagenticengineer/stylelint-sass/issues/187
 [#188]: https://github.com/theagenticengineer/stylelint-sass/issues/188
+[#190]: https://github.com/theagenticengineer/stylelint-sass/issues/190
