@@ -228,6 +228,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   parameters of an at-rule: on several lines, after a comment, two spaces, a tab or a color name.
   `stylelint-disable-line` works on the line of the fault. The reports are the same as before, so a
   disable comment that stands on the old line moves to the line of the report ([#198]).
+- `sass/no-color-literals`, which `recommended` turns on, reports a color in the arguments of a
+  function: `linear-gradient(red, #336699)`, `color.adjust(#336699, $lightness: 10%)` and
+  `var(--line, #ccc)`. So a project can get new reports, and `allowInFunctions: true` accepts these
+  colors. `rgba($primary, 0.5)` gets no report any more, because its color comes from a variable.
+  The first value decides, so `rgb(0 0 0 / var(--alpha))` keeps its report ([#288]).
 - `sass/no-color-literals` names the color alone, in place of the whole declaration ([#198]).
 - A rule of the plugin with many reports in one large file is faster: each report finds its place
   with no second read of the file ([#271]).
@@ -612,3 +617,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#281]: https://github.com/theagenticengineer/stylelint-sass/issues/281
 [#282]: https://github.com/theagenticengineer/stylelint-sass/issues/282
 [#283]: https://github.com/theagenticengineer/stylelint-sass/issues/283
+[#288]: https://github.com/theagenticengineer/stylelint-sass/issues/288

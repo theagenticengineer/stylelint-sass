@@ -571,8 +571,7 @@
             "6:sass/declaration-property-value-no-unknown",
             "6:sass/no-color-literals",
             "7:sass/no-color-literals",
-            "9:sass/function-no-unknown",
-            "11:sass/no-color-literals"
+            "9:sass/function-no-unknown"
           ]
         }
       ],
