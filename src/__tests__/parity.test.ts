@@ -326,9 +326,9 @@ describe('parity with stylelint-scss', () => {
 
       it('a missing entry when the preset turns on the core rule of its name', async () => {
         const inputs = structuredClone(await readInputs(root)) as Inputs;
-        const name = Object.entries(inputs.decisions['stylelint-scss']).find(
-          ([rule, entry]) => entry.state === 'missing' && rule in stylelint.rules,
-        )![0];
+        const name = 'function-disallowed-list';
+        const entry = inputs.decisions['stylelint-scss'][name]!;
+        Object.assign(entry, { state: 'missing', by: undefined, issue: 173 });
         const { problems } = await buildParity(inputs, {
           ...toolkit,
           recommendedRules: { ...toolkit.recommendedRules, [name]: true },

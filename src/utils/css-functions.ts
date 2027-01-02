@@ -1,7 +1,9 @@
 /**
  * The functions of CSS: the names that Stylelint knows late, and the ones that a file defines.
  */
-import type { AtRule, Declaration, Node } from 'postcss';
+import type { AtRule, Declaration, Node, Result } from 'postcss';
+import type stylelint from 'stylelint';
+import { runCoreRule } from './css-view.js';
 import { isNestedProperty } from './source.js';
 
 /**
@@ -12,7 +14,7 @@ import { isNestedProperty } from './source.js';
  */
 export const RECENT_CSS_FUNCTIONS: ReadonlySet<string> = new Set(
   (
-    'add at-rule calc-interpolate calc-mix change child click color-hdr color-interpolate ' +
+    'add alpha at-rule calc-interpolate calc-mix change child click color-hdr color-interpolate ' +
     'color-layers control-value cross-origin cycle dblclick domain fade first-valid ' +
     'focusin focusout font-format font-tech generic ictcp ident inherit input integrity ' +
     'interpolate jzazbz jzczhz keypress media-document named-feature param pointer ' +
@@ -62,4 +64,37 @@ export function inCssFunction(decl: Declaration): boolean {
     if (around.type === 'atrule' && isCssFunction(around as AtRule)) return true;
   }
   return false;
+}
+
+/**
+ * Asks the core rule `function-no-unknown` which names are unknown to CSS.
+ *
+ * @param names - The names of the calls
+ * @param result - The PostCSS result of the Stylelint run
+ * @param ruleName - The name of the rule that asks
+ * @returns The names that the core rule reports
+ *
+ * @example
+ * ```ts
+ * const names = new Set(['calc', 'clac']);
+ * await unknownToCss(names, result, 'sass/function-no-unknown'); // Set { 'clac' }
+ * ```
+ */
+export async function unknownToCss(
+  names: ReadonlySet<string>,
+  result: stylelint.PostcssResult,
+  ruleName: string,
+): Promise<ReadonlySet<string>> {
+  const unknown = new Set<string>();
+  if (names.size === 0) return unknown;
+  // A new processor of the same PostCSS copy, with no plugin: the processor of the result can
+  // hold Stylelint itself.
+  const Processor = result.processor.constructor as new () => Result['processor'];
+  const css = `a{${[...names].map((name) => `b:${name}()`).join(';')}}`;
+  const { root } = new Processor().process(css, { from: undefined });
+  await runCoreRule(
+    { root, coreRule: 'function-no-unknown', settings: true, result, ruleName },
+    ({ node }) => void unknown.add((node as Declaration).value.slice(0, -2)),
+  );
+  return unknown;
 }

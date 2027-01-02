@@ -116,6 +116,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `sass/at-mixin-no-risky-nesting-selector` reports `.dark &` in a nested rule of a mixin.
   - `sass/at-each-key-value-single-line` asks for `@each $key, $value in $map` where a loop over the
     keys reads each value.
+- Three opt-in rules for functions and maps ([#273]):
+  - `sass/function-calculation-no-interpolation` reports `calc(#{$gap} + 1px)`, which Sass computes
+    with no `#{ }`.
+  - `sass/function-disallowed-list` reports each call of a Sass function that the project lists.
+  - `sass/map-keys-quotes` asks for quotes around each key of a map that is text.
 
 ### Changed
 
@@ -555,3 +560,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#266]: https://github.com/theagenticengineer/stylelint-sass/issues/266
 [#268]: https://github.com/theagenticengineer/stylelint-sass/issues/268
 [#270]: https://github.com/theagenticengineer/stylelint-sass/issues/270
+[#273]: https://github.com/theagenticengineer/stylelint-sass/issues/273

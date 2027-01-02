@@ -106,6 +106,57 @@ export function matchesOption(list: unknown, name: string): boolean {
   });
 }
 
+/**
+ * Tells whether an entry of an option list can match a name of Sass.
+ *
+ * @param entry - An entry of the option
+ * @returns `true` for a name and for a pattern, and `false` for an empty entry, an empty or broken
+ * pattern, and a name with parentheses
+ *
+ * @example
+ * ```ts
+ * isNameOrPattern('/^font-/'); // true
+ * isNameOrPattern('font()'); // false
+ * ```
+ */
+export function isNameOrPattern(entry: unknown): boolean {
+  if (entry instanceof RegExp) return true;
+  if (typeof entry !== 'string') return false;
+  if (!/^\/.+\/[a-z]*$/.test(entry)) return /^[^\s()/]+$/.test(entry);
+  try {
+    matchesOption(entry, '');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Tells whether an entry of an option list matches a name of Sass, where `_` and `-` are one
+ * character.
+ *
+ * @param list - The option value: a string, a regular expression, or a list of them
+ * @param names - The forms of the name, as the file writes them
+ * @returns `true` when an entry is one of the names, or a pattern that matches one as the file
+ * writes it or with `-` for each `_`
+ *
+ * @example
+ * ```ts
+ * matchesSassName('my_fn', ['my-fn']); // true
+ * matchesSassName('/^my_/', ['my-fn']); // false
+ * ```
+ */
+export function matchesSassName(list: unknown, names: readonly string[]): boolean {
+  const entries = [list]
+    .flat()
+    .map((entry) =>
+      typeof entry === 'string' && !entry.startsWith('/') ? entry.replaceAll('_', '-') : entry,
+    );
+  return names
+    .flatMap((name) => [name, name.replaceAll('_', '-')])
+    .some((name) => matchesOption(entries, name));
+}
+
 /** Matches one CSS escape: up to six hex digits plus one optional whitespace, or one character. */
 const CSS_ESCAPE = /\\(?:([0-9a-fA-F]{1,6})[ \t\n\r\f]?|([^\n\r\f0-9a-fA-F]))/g;
 

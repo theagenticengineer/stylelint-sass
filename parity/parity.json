@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 44, "core": 2, "partial": 0, "missing": 23, "excluded": 4 },
+    "stylelint_scss": { "covered": 47, "core": 2, "partial": 0, "missing": 20, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -782,12 +782,19 @@
       "name": "function-calculation-no-interpolation",
       "purpose": "Disallow interpolation in `calc()`, `clamp()`, `min()`, and `max()` functions.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"calc(#{$c} + 1px)\".",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/function-calculation-no-interpolation",
+      "reason": "Also reads the other math functions of CSS, such as hypot(). It is silent where Sass needs the interpolation or computes another CSS, such as a part of a text. Report-only.",
+      "issue": null,
+      "options": { "sass/function-calculation-no-interpolation": [true] },
       "proof": [
-        { "file": "parity/cases/function-calculation-no-interpolation.sass", "reported": [] }
+        {
+          "file": "parity/cases/function-calculation-no-interpolation.sass",
+          "reported": [
+            "3:sass/function-calculation-no-interpolation",
+            "4:sass/function-calculation-no-interpolation"
+          ]
+        }
       ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 12
@@ -870,14 +877,15 @@
       "name": "function-disallowed-list",
       "purpose": "Specify a list of disallowed functions.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended has no disallow list; the core rule function-disallowed-list works on .sass values when configured (at-rule params untested).",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/function-disallowed-list",
+      "reason": "Also reads at-rules, and a built-in function under an alias of its module. A function of CSS belongs to the core rule function-disallowed-list. Report-only.",
+      "issue": null,
+      "options": { "sass/function-disallowed-list": [["my-fn"]] },
       "proof": [
         {
           "file": "parity/cases/function-disallowed-list.sass",
-          "reported": ["2:sass/function-no-unknown"]
+          "reported": ["2:sass/function-disallowed-list", "2:sass/function-no-unknown"]
         }
       ],
       "stylelint_scss_rule_on_sass": "reports",
@@ -1072,11 +1080,17 @@
       "name": "map-keys-quotes",
       "purpose": "Require quoted keys in Sass maps.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on unquoted map keys.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/map-keys-quotes.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/map-keys-quotes",
+      "reason": "Reads the maps in every value. A number, a variable, a list and an operation pass, because quotes make another key of them. Report-only.",
+      "issue": null,
+      "options": { "sass/map-keys-quotes": ["always"] },
+      "proof": [
+        {
+          "file": "parity/cases/map-keys-quotes.sass",
+          "reported": ["1:sass/map-keys-quotes", "1:sass/map-keys-quotes"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 21
     },

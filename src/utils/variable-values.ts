@@ -1,7 +1,7 @@
 /**
  * The values of the Sass variables of a file.
  */
-import type { AtRule, Container, Node } from 'postcss';
+import type { AtRule, Container, Declaration, Document, Node, Root } from 'postcss';
 import type { StringExpression, VariableDeclaration } from 'sass-parser';
 import { sassName } from './modules.js';
 
@@ -68,7 +68,59 @@ function blockOf(decl: Node): Node | undefined {
  * ```
  */
 export function assignmentsOf(place: Node, name: string): VariableDeclaration[] {
-  const wanted = sassName(name);
+  return assignmentReader(place.root())(place, name);
+}
+
+/**
+ * Prepares {@link assignmentsOf} for many places of one file that does not change.
+ *
+ * @param root - The root of the sass-parser tree
+ * @returns A function that lists the assignments of a variable at a place
+ *
+ * @example
+ * ```ts
+ * const assignments = assignmentReader(root);
+ * assignments(decl, 'name');
+ * ```
+ */
+export function assignmentReader(root: Root | Document): typeof assignmentsOf {
+  const declarations = new Map<string, Declaration[]>();
+  root.walkDecls(/^\$/, (decl) => {
+    const name = decl.prop.slice(1);
+    const same = declarations.get(name);
+    if (same) same.push(decl);
+    else declarations.set(name, [decl]);
+  });
+  return (place, name) => readAssignments(place, sassName(name), declarations);
+}
+
+/**
+ * Tells whether a block holds a node, at any depth.
+ *
+ * @param block - A block
+ * @param node - A node of the tree
+ * @returns `true` for a node inside the block
+ */
+function holds(block: Node, node: Node): boolean {
+  let parent = node.parent as Node | undefined;
+  while (parent && parent !== block) parent = parent.parent as Node | undefined;
+  return parent === block;
+}
+
+/**
+ * Reads the assignments for {@link assignmentsOf}.
+ *
+ * @param place - The statement that reads the variable
+ * @param wanted - The name of the variable, with hyphens
+ * @param declarations - The variable declarations of the file, by their names with hyphens
+ * @returns The declarations that {@link assignmentsOf} gives
+ */
+function readAssignments(
+  place: Node,
+  wanted: string,
+  declarations: ReadonlyMap<string, readonly Declaration[]>,
+): VariableDeclaration[] {
+  const named = declarations.get(wanted) ?? [];
   // A default can read a parameter before it: `=box($a, $b: $a)`.
   if (binds(place, wanted)) return [];
   const found: VariableDeclaration[] = [];
@@ -81,28 +133,25 @@ export function assignmentsOf(place: Node, name: string): VariableDeclaration[] 
     const assignments: VariableDeclaration[] = [];
     let owns = false;
     let holder: Node | undefined;
-    block.walkDecls((decl) => {
-      if (sassName(decl.prop) !== `$${wanted}`) return;
+    for (const decl of named) {
+      if (!holds(block, decl)) continue;
       const assignment = decl as unknown as VariableDeclaration;
       // At the root, a variable of an inner block is another variable, unless it is `!global`.
-      if (block.type === 'root' && blockOf(decl) !== block && !assignment.global) return;
+      if (block.type === 'root' && blockOf(decl) !== block && !assignment.global) continue;
       // An assignment with `!global` sets the variable of the root, also from inside this block.
-      if (assignment.global && block.type !== 'root') return;
+      if (assignment.global && block.type !== 'root') continue;
       if (assignment.global || decl.parent === block) owns = true;
       // `!default` keeps the value that a block around it gives.
       const sets = decl.parent === block && !assignment.guarded;
       if (sets && decl.source!.start!.offset < place.source!.start!.offset) holder = blockOf(decl);
       assignments.push(assignment);
-    });
+    }
     if (!owns) continue;
     found.push(...assignments);
     if (!holder) continue;
     // The variable of a root `@if` or loop belongs to the root, and `!global` sets it too.
     if (holder.type === 'root') {
-      (holder as Container).walkDecls((decl) => {
-        const assignment = decl as unknown as VariableDeclaration;
-        if (assignment.global && sassName(decl.prop) === `$${wanted}`) found.push(assignment);
-      });
+      found.push(...(named as object[] as VariableDeclaration[]).filter(({ global }) => global));
     }
     break;
   }

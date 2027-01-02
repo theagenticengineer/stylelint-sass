@@ -324,6 +324,9 @@ export default {
 | [`sass/at-root-no-redundant`](docs/rules/at-root-no-redundant.md)                                                                 | off          | Best Practices |
 | [`sass/at-mixin-no-risky-nesting-selector`](docs/rules/at-mixin-no-risky-nesting-selector.md)                                     | off          | Best Practices |
 | [`sass/at-each-key-value-single-line`](docs/rules/at-each-key-value-single-line.md)                                               | off          | Best Practices |
+| [`sass/function-calculation-no-interpolation`](docs/rules/function-calculation-no-interpolation.md)                               | off          | Best Practices |
+| [`sass/function-disallowed-list`](docs/rules/function-disallowed-list.md)                                                         | off          | Best Practices |
+| [`sass/map-keys-quotes`](docs/rules/map-keys-quotes.md)                                                                           | off          | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -430,6 +433,9 @@ A rule with the default `off` is opt-in. Turn it on in `rules`, or in `rules` of
 - `sass/at-root-no-redundant`
 - `sass/at-mixin-no-risky-nesting-selector`
 - `sass/at-each-key-value-single-line`
+- `sass/function-calculation-no-interpolation`
+- `sass/function-disallowed-list`
+- `sass/map-keys-quotes`
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.
