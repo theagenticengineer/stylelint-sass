@@ -176,6 +176,10 @@ npx stylelint "src/**/*.sass"
 | [`sass/function-quote-no-quoted-strings-inside`](docs/rules/function-quote-no-quoted-strings-inside.md)                           | `true`       | Best Practices |
 | [`sass/function-unquote-no-unquoted-strings-inside`](docs/rules/function-unquote-no-unquoted-strings-inside.md)                   | `true`       | Best Practices |
 | [`sass/function-color-channel`](docs/rules/function-color-channel.md)                                                             | `true`       | Modern Sass    |
+| [`sass/dollar-variable-no-undeclared-global`](docs/rules/dollar-variable-no-undeclared-global.md)                                 | `true`       | Modern Sass    |
+| [`sass/dollar-variable-no-duplicate-flags`](docs/rules/dollar-variable-no-duplicate-flags.md)                                     | `true`       | Modern Sass    |
+| [`sass/load-no-private-configuration`](docs/rules/load-no-private-configuration.md)                                               | `true`       | Module System  |
+| [`sass/function-call-no-string-name`](docs/rules/function-call-no-string-name.md)                                                 | `true`       | Modern Sass    |
 
 <!-- markdownlint-enable MD013 -->
 

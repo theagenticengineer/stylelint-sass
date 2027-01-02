@@ -3,7 +3,8 @@
  * `meta.load-css()`.
  */
 import type { AtRule, Root } from 'postcss';
-import type { AnyExpression, StringExpression } from 'sass-parser';
+import type { StringExpression } from 'sass-parser';
+import { argumentOf, type Arguments } from './calls.js';
 import { loadedModules, type LoadedModules } from './modules.js';
 import { nodeText, withoutCommentText } from './source.js';
 
@@ -25,12 +26,12 @@ export interface Load {
 const STRING = /(["'])(?:\\.|(?!\1)[^\\])*\1/s;
 
 /** What sass-parser gives to an at-rule that loads files. */
-interface LoadRule extends AtRule {
+export interface LoadRule extends AtRule {
   sassType?: string;
   imports?: { nodes: { sassType: string; source?: AtRule['source'] }[] };
   includeName?: string;
   namespace?: string;
-  arguments?: { nodes: { name?: string; value?: AnyExpression }[] };
+  arguments?: Arguments;
 }
 
 /**
@@ -40,8 +41,7 @@ interface LoadRule extends AtRule {
  * @returns The string, or `undefined` when Sass computes the URL
  */
 function urlArgument(rule: LoadRule): StringExpression | undefined {
-  const { nodes = [] } = rule.arguments ?? {};
-  const value = (nodes.find(({ name }) => name === 'url') ?? nodes[0])?.value;
+  const value = argumentOf(rule.arguments, 'url', 0);
   return value?.sassType === 'string' ? value : undefined;
 }
 
@@ -51,8 +51,14 @@ function urlArgument(rule: LoadRule): StringExpression | undefined {
  * @param rule - An at-rule of the sass-parser tree
  * @param modules - The modules of the file
  * @returns `true` for `meta.load-css()`, also under an alias
+ *
+ * @example
+ * ```ts
+ * // +meta.load-css("card")
+ * isLoadCss(rule, loadedModules(root)); // true
+ * ```
  */
-function isLoadCss(rule: LoadRule, modules: LoadedModules): boolean {
+export function isLoadCss(rule: LoadRule, modules: LoadedModules): boolean {
   if (rule.includeName !== 'load-css') return false;
   return rule.namespace
     ? modules.namespaces.get(rule.namespace) === 'sass:meta'

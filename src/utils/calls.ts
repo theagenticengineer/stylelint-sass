@@ -68,3 +68,32 @@ export function callReader(root: Root): (expression: AnyExpression) => FunctionC
     return { name, fullName: name, module: builtInModuleOf(name, modules), expression };
   };
 }
+
+/** The arguments of a call, or of an include. */
+export interface Arguments {
+  /** Each argument, in source order. */
+  nodes: readonly { name?: string; value?: AnyExpression }[];
+}
+
+/**
+ * Finds an argument by its name or by its position.
+ *
+ * @param args - The arguments of a call or of an include
+ * @param name - The name of the parameter, without `$`
+ * @param position - The position of the parameter, from 0
+ * @returns The value, or `undefined` when the call leaves the argument out
+ *
+ * @example
+ * ```ts
+ * // meta.load-css("card", $with: (gap: 8px))
+ * argumentOf(rule.arguments, 'with', 1); // the map
+ * ```
+ */
+export function argumentOf(
+  args: Arguments | undefined,
+  name: string,
+  position: number,
+): AnyExpression | undefined {
+  const nodes = args?.nodes ?? [];
+  return (nodes.find((argument) => argument.name === name) ?? nodes[position])?.value;
+}

@@ -90,11 +90,15 @@ const SAME: [string, ...string[]][] = [
   ['map-merge((a: 1), (b: 2))', 'map.merge((a: 1), (b: 2))'],
   ['map-remove((a: 1), a)', 'map.remove((a: 1), a)'],
   ['map-values((a: 1))', 'map.values((a: 1))'],
+  ['abs(- 5px)', 'math.abs(- 5px)'],
   ['ceil(1.5)', 'math.ceil(1.5)'],
   ['comparable(1px, 1em)', 'math.compatible(1px, 1em)'],
   ['floor(1.5)', 'math.floor(1.5)'],
+  ['max(- 5px, 2px)', 'math.max(- 5px, 2px)'],
+  ['min(- 5px, 2px)', 'math.min(- 5px, 2px)'],
   ['percentage(0.5)', 'math.percentage(0.5)'],
   ['random(1)', 'math.random(1)'],
+  ['round(1.5px)', 'math.round(1.5px)'],
   ['unit(1px)', 'math.unit(1px)'],
   ['unitless(1px)', 'math.is-unitless(1px)'],
   ['call(meta.get-function("lab"), 1% 2 3)', 'meta.call(meta.get-function("lab"), 1% 2 3)'],
@@ -187,9 +191,8 @@ describe('the replacements of the global functions', () => {
       compile(sass1, `$r: ${name}("a")\n`).ids.includes('global-builtin'),
     );
     expect(warned.length).toBeGreaterThan(30);
-    // CSS has `min()`, `max()` and `round()` too (#162). `feature-exists()` has no replacement.
-    const CSS = ['min', 'max', 'round', 'feature-exists'];
-    expect(warned.filter((name) => !covered.has(name) && !CSS.includes(name))).toEqual([]);
+    // `feature-exists()` has no replacement.
+    expect(warned.filter((name) => !covered.has(name))).toEqual(['feature-exists']);
   });
 
   it.each(['feature-exists("at-error")', 'meta.feature-exists("at-error")'])(

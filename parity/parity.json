@@ -1118,7 +1118,7 @@
       "scss_config": "recommended",
       "state": "covered",
       "by": "sass/no-global-function-names",
-      "reason": "Reports the global functions that Dart Sass deprecates, without the four that CSS has too: `abs()`, `min()`, `max()` and `round()`. Sass warns on them for some arguments, such as `round(26px)`, and issue 162 tracks these. The counterpart reports `abs()` alone of the four.",
+      "reason": "Reports the global functions that Dart Sass deprecates. CSS has `abs()`, `min()`, `max()` and `round()` too, so the rule reports a call that Sass runs with a warning, such as `round(26px)` and `max(-$a, 1px)`. The counterpart reports `abs()` alone of the four, also where Sass gives no warning.",
       "issue": null,
       "proof": [
         {
@@ -1142,7 +1142,15 @@
           "file": "parity/cases/x-no-global-function-names-keywords.sass",
           "reported": ["3:sass/no-global-function-names", "4:sass/no-debug"]
         },
-        { "file": "parity/cases/x-no-global-function-names-abs.sass", "reported": [] }
+        { "file": "parity/cases/x-no-global-function-names-abs.sass", "reported": [] },
+        {
+          "file": "parity/cases/x-no-global-function-names-math.sass",
+          "reported": [
+            "4:sass/no-global-function-names",
+            "5:sass/no-global-function-names",
+            "6:sass/no-global-function-names"
+          ]
+        }
       ],
       "stylelint_scss_rule_on_sass": "reports"
     },
@@ -1484,6 +1492,32 @@
       ]
     },
     {
+      "name": "sass/dollar-variable-no-duplicate-flags",
+      "purpose": "Disallow a second `!default` or `!global` on one variable.",
+      "state": "covered",
+      "by": "sass/dollar-variable-no-duplicate-flags",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-dollar-variable-no-duplicate-flags.sass",
+          "reported": ["2:sass/dollar-variable-no-duplicate-flags"]
+        }
+      ]
+    },
+    {
+      "name": "sass/dollar-variable-no-undeclared-global",
+      "purpose": "Disallow `!global` on a variable that the root of the file does not declare first.",
+      "state": "covered",
+      "by": "sass/dollar-variable-no-undeclared-global",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-dollar-variable-no-undeclared-global.sass",
+          "reported": ["4:sass/dollar-variable-no-undeclared-global"]
+        }
+      ]
+    },
+    {
       "name": "sass/extends-before-declarations",
       "purpose": "Require @extend before declarations.",
       "state": "covered",
@@ -1493,6 +1527,32 @@
         {
           "file": "parity/cases/u-extends-before-declarations.sass",
           "reported": ["5:sass/extends-before-declarations"]
+        }
+      ]
+    },
+    {
+      "name": "sass/function-call-no-string-name",
+      "purpose": "Disallow the name of a function in `meta.call()`.",
+      "state": "covered",
+      "by": "sass/function-call-no-string-name",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-function-call-no-string-name.sass",
+          "reported": ["3:sass/function-call-no-string-name"]
+        }
+      ]
+    },
+    {
+      "name": "sass/load-no-private-configuration",
+      "purpose": "Disallow a private variable in the configuration of a module.",
+      "state": "covered",
+      "by": "sass/load-no-private-configuration",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-load-no-private-configuration.sass",
+          "reported": ["2:sass/load-no-private-configuration"]
         }
       ]
     },

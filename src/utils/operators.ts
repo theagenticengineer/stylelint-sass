@@ -21,6 +21,7 @@ import {
   type LoadedModules,
 } from './modules.js';
 import { nodeText, withoutCommentText } from './source.js';
+import type { UnitReader } from './units.js';
 import { assignmentsOf } from './variable-values.js';
 
 /** The place of an operator in the text of its statement. */
@@ -195,14 +196,23 @@ function isCalculable(expression: AnyExpression): boolean {
 /**
  * Tells whether a call with the name of a math function runs a function of Sass. Sass has `abs()`,
  * `max()`, `min()` and `round()` too, and runs them for an argument that a calculation cannot hold:
- * `max(-$a, 1px)`. With any other name, a file that this one does not load defines the function.
+ * `max(-$a, 1px)`, and for an argument with a name. With any other name, a file that this one does
+ * not load defines the function.
  *
  * @param call - A call of a math function
  * @returns `true` when the arguments are plain Sass
+ *
+ * @example
+ * ```ts
+ * // max(-$a, 1px)
+ * takesSass(expression); // true
+ * // max($a, 1px)
+ * takesSass(expression); // false
+ * ```
  */
-function takesSass(call: Part): boolean {
-  const { nodes } = (call as object as FunctionExpression).arguments;
-  return nodes.some(({ rest, value }) => rest || !isCalculable(value));
+export function takesSass(call: object): boolean {
+  const { nodes } = (call as FunctionExpression).arguments;
+  return nodes.some(({ name, rest, value }) => name || rest || !isCalculable(value));
 }
 
 /**
@@ -346,6 +356,63 @@ function isText(operand: AnyExpression): boolean {
     part.inParens?.sassType === 'list' ||
     isCallOf(part, CSS_VALUE_FUNCTION)
   );
+}
+
+/** What a file shows of a value: text such as `var()`, a number with no unit, or any other value. */
+type Shown = 'text' | 'number' | 'unit';
+
+/**
+ * Tells what a file shows of a value that a math function takes.
+ *
+ * @param expression - An argument of a math function, or a part of one
+ * @param place - The statement that holds the expression
+ * @param unitOf - Finds the unit of an expression. See `unitReader`
+ * @returns `text` also for a sum of two units that Sass cannot add, and `unit` also for a value that
+ * the file does not show
+ */
+function shownOf(expression: AnyExpression, place: Node, unitOf: UnitReader): Shown {
+  const unit = unitOf(expression, place);
+  if (unit !== undefined) return unit ? 'unit' : 'number';
+  const call = expression as Part;
+  let parts: AnyExpression[];
+  if (expression.sassType === 'parenthesized') parts = [expression.inParens];
+  else if (expression.sassType === 'unary-operation') parts = [expression.operand];
+  else if (isOperation(expression)) parts = [expression.left, expression.right];
+  else if (isCallOf(call, MATH_FUNCTION)) {
+    parts = (expression as FunctionExpression).arguments.nodes.map(({ value }) => value);
+  } else if (expression.sassType === 'function-call') {
+    if (isCallOf(call, CSS_VALUE_FUNCTION)) return 'text';
+    return runsInSass(call) || functionsAround(call).foreign ? 'unit' : 'text';
+  } else return isText(expression) ? 'text' : 'unit';
+
+  const shown = parts.map((part) => shownOf(part, place, unitOf));
+  if (shown.includes('text')) return 'text';
+  const units = new Set(parts.map((part) => unitOf(part, place)).filter(Boolean));
+  const divides = isOperation(expression) && expression.operator === '/';
+  if (!divides && units.size > 1 && [...units].some((name) => !FIXED_UNIT.test(name!))) {
+    return 'text';
+  }
+  return shown.includes('unit') ? 'unit' : 'number';
+}
+
+/**
+ * Tells whether Sass can compute a number with a unit from an expression. The answer is `false` for
+ * text such as `var()`, for a number with no unit, and for a sum of two units that Sass cannot add.
+ *
+ * @param expression - The argument of a math function
+ * @param place - The statement that holds the expression
+ * @param unitOf - Finds the unit of an expression. See `unitReader`
+ * @returns `true` for a unit that the file shows, and for a value that the file does not show
+ *
+ * @example
+ * ```ts
+ * // =box($gap)
+ * //   top: round($gap * 2)
+ * canHaveUnit(expression, decl, unitOf); // true
+ * ```
+ */
+export function canHaveUnit(expression: AnyExpression, place: Node, unitOf: UnitReader): boolean {
+  return shownOf(expression, place, unitOf) === 'unit';
 }
 
 /**

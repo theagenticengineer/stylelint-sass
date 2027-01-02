@@ -60,6 +60,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `color.red()`, `color.hue()` and `color.alpha()`. Dart Sass 2 stops with an error at eight of the
   ten, and warns on the other two, `color.alpha()` and `color.opacity()`. The message names the call
   of `color.channel()` that replaces each one. `recommended` turns it on ([#161]).
+- Four rules report forms that Dart Sass 1 warns about, and that stop Dart Sass 2. `recommended` turns
+  them on ([#162]):
+  - `sass/dollar-variable-no-undeclared-global` reports `!global` on a variable that the root of the
+    file does not declare first.
+  - `sass/dollar-variable-no-duplicate-flags` reports a second `!default` or `!global` on one
+    variable.
+  - `sass/load-no-private-configuration` reports a private variable in `with ( )`, in
+    `meta.load-css()` and in `meta.load()`, such as `@use "theme" with ($-gap: 8px)`.
+  - `sass/function-call-no-string-name` reports the name of a function in `meta.call()`, such as
+    `meta.call("double", 4px)`.
 
 ### Changed
 
@@ -122,6 +132,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/no-global-function-names` reads `color.hwb()` as a color, so `opacity(color.hwb(1 2% 3%))`
   gets a report, and `invert()` and `grayscale()` of such a color too. Sass runs its own function
   there, and warns ([#212]).
+- `sass/no-global-function-names` reports `round()`, `max()`, `min()` and `abs()` where Sass runs its
+  own function and warns, such as `round(26.4px)` and `max(-$gap, 1px)`. The functions of CSS stay
+  accepted, such as `max($gap, 1px)` and `round(up, $gap, 5px)`. The new option
+  `checkUnknownUnits: true` also reports `round($gap)` when the file does not show whether `$gap` has
+  a unit ([#162]).
 
 ### Fixed
 
@@ -373,6 +388,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#158]: https://github.com/theagenticengineer/stylelint-sass/issues/158
 [#160]: https://github.com/theagenticengineer/stylelint-sass/issues/160
 [#161]: https://github.com/theagenticengineer/stylelint-sass/issues/161
+[#162]: https://github.com/theagenticengineer/stylelint-sass/issues/162
 [#166]: https://github.com/theagenticengineer/stylelint-sass/issues/166
 [#175]: https://github.com/theagenticengineer/stylelint-sass/issues/175
 [#179]: https://github.com/theagenticengineer/stylelint-sass/issues/179

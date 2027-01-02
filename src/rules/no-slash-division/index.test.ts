@@ -99,6 +99,7 @@ describe('sass/no-slash-division', () => {
     ['max() with a remainder', '.a\n  width: max($a % 4px, $a/2)\n', ['5:26-27']],
     ['max() with a list of arguments', '.a\n  width: max((1px 2px)...)/2\n', ['5:27-28']],
     ['round()', '.a\n  width: round($a)/2\n', ['5:19-20']],
+    ['a named argument of abs()', '.a\n  width: abs($number: $a/2)\n', ['5:25-26']],
     ['a Sass variable', '$c: 1px/2\n', ['4:8-9']],
     ['a map', '$c: (d: 1px/2)\n', ['4:12-13']],
     ['a default', '=m($c: 1px/2)\n  top: $c\na\n  +m\n', ['4:11-12']],

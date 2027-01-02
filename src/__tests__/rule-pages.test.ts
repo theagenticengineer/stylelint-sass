@@ -130,7 +130,9 @@ const PLACEHOLDERS = `
 /** The file behind each `@use` and `@forward` of the examples. */
 const MODULE = `
 $primary: #036 !default
+$-primary: #036 !default
 $border-radius: 4px !default
+$-border-radius: 4px !default
 `;
 
 /**
@@ -141,12 +143,17 @@ const FAULTS: Record<string, RegExp> = {
   'sass/at-extend-no-missing-placeholder':
     /selector was not found|compound selectors may no longer/,
   'sass/dimension-no-non-numeric-values': /^Undefined operation "50 % %"/,
+  'sass/dollar-variable-no-duplicate-flags': /should only be written once|^Only one !/,
+  'sass/dollar-variable-no-undeclared-global': /^As of Dart Sass 2|^!global assignments may not/,
+  'sass/function-call-no-string-name': /^Passing a string to call|is not a function reference/,
   'sass/function-color-channel': /^color\.\w+\(\) is (?:deprecated|no longer supported)/,
   'sass/function-no-unknown': /incompatible units|no module with namespace "math"/,
   'sass/function-quote-no-quoted-strings-inside': /Use string\.quote instead/,
   'sass/function-unquote-no-unquoted-strings-inside': /Use string\.unquote instead/,
+  'sass/load-no-private-configuration': /^Configuring private variables|^Private variable/,
   'sass/no-duplicate-load-rules': /already a module|Two forwarded modules|@import rules are/,
-  'sass/no-global-function-names': /^Global built-in functions are|^\w+\(\) is deprecated/,
+  'sass/no-global-function-names':
+    /^Global built-in functions are|^\w+\(\) is deprecated|^In future versions/,
   'sass/no-import': /@import rules are deprecated/,
   'sass/no-slash-division': /^Using \/ for division/,
   'sass/operator-no-newline-before': /^This operation (?:is|could either be) parsed as/,
@@ -226,7 +233,10 @@ function complete(code: string): string {
   const uses = (name: string): boolean =>
     new RegExp(`${name.replace(/[$+]/, '\\$&')}(?![\\w-])`).test(code);
   // A module with `as *` brings the names, and a second variable of one name stops Sass.
-  const variables = loads.includes('as *') ? [] : [...VALUES].filter(([name]) => uses(name));
+  const variables = [...VALUES].filter(
+    // A variable that the example assigns shows its own fault, such as a missing declaration.
+    ([name]) => !loads.includes('as *') && uses(name) && !code.includes(`${name}:`),
+  );
   const mixins = MIXINS.split(/\n(?==)/).filter((mixin) => {
     const name = /^\s*=([\w-]+)/.exec(mixin)?.[1];
     const isUsed = name && (uses(`+${name}`) || uses(`@include ${name}`));

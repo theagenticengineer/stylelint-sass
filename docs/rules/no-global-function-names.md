@@ -47,6 +47,32 @@ The message names the replacement. Dart Sass 2 runs each one with no warning:
 }
 ```
 
+### Options
+
+#### `checkUnknownUnits: true`
+
+Report `round()` also when the file does not show whether its value has a unit:
+
+```json
+{
+  "sass/no-global-function-names": [true, { "checkUnknownUnits": true }]
+}
+```
+
+Dart Sass warns on `round($gap)` when `$gap` holds `26.4px`, and accepts it when `$gap` holds `2.6`
+or `var(--gap)`. With the option, each of these gets a report:
+
+- A parameter, or a variable of another file: `round($gap)`, `round(theme.$gap * 2)`.
+- A variable with two units in the file, or with a unit in one assignment alone.
+- The result of a function that Sass runs: `round(map.get($gaps, large))`.
+- A calculation that Sass computes to one number: `round(calc($gap * 2))`.
+
+`round(var(--gap))`, `round(calc(1px + 1vw))` and `round(2.6)` stay accepted.
+
+Use the option when you move a project to Dart Sass 3, which removes the global `round()`. Such calls
+are common in libraries. `math.round($gap)` takes each number, and it stops on `var()` and on a
+calculation that stays in the CSS.
+
 ## What the rule reads
 
 Each call with no namespace in a Sass expression: a value, a variable, a condition, a `@return`, an
@@ -58,10 +84,22 @@ CSS has some of the names too. The rule reports these calls when Sass runs its o
 - `saturate($color, 10%)` and `invert($color, 10%)`, with two arguments.
 - `invert()`, `grayscale()` and `opacity()` on a color, or on a variable of the file that holds a
   color. A color is a name, a hex color, `rgb()`, `rgba()`, `hsl()`, `hsla()` or `hwb()`.
+- `round()` with one argument that has a unit: `round(26.4px)`, `round($gap * 1.5)` with a `$gap` of
+  the file, `round(math.div($gap, 3))`.
+- `round()`, `max()`, `min()` and `abs()` with an argument that a calculation cannot hold, such as a
+  sign before a variable or `%`: `max(-$gap, 1px)`. A list with `...` and an argument with a name are
+  two more: `abs($number: -5px)`.
 
 ## What the rule skips
 
-- `min()`, `max()`, `round()` and `abs()`, which CSS has. See the known limits.
+- `max($gap, 1px)`, `round(up, $gap, 5px)`, `round(2.6)` and `abs(-5px)`. Sass reads them as the
+  functions of CSS and computes them, with no warning.
+- `abs()` of a percentage. Dart Sass 1 computes `abs(-10%)` and gives the
+  [`abs-percent`](https://sass-lang.com/d/abs-percent) deprecation. Dart Sass 2 writes `abs(-10%)` to
+  the CSS, and the browser computes it. Write `math.abs(-10%)` where Sass has to compute the value:
+  Dart Sass 2 stops at `abs(-10%) * 2` with an error, and the rule gives no report there.
+- `round()` in the condition of `@supports`: `@supports (width: round(5.5px))`. Sass writes it to the
+  CSS as it is.
 - The CSS filters `invert(50%)`, `grayscale(1)`, `opacity(50%)` and `saturate(140%)`.
 - A function of the file with the name of a global function.
 - A function that `@use "sass:math" as *` loads.
@@ -69,9 +107,12 @@ CSS has some of the names too. The rule reports these calls when Sass runs its o
 
 ## Known limits
 
-- Sass runs its own `round()`, `abs()`, `min()` or `max()` for some arguments and gives a warning,
-  such as `round(7px)` and `max(-$a, 1px)`. The rule is silent there
-  ([#162](https://github.com/theagenticengineer/stylelint-sass/issues/162)).
+- `round($gap)` gets no report when the file does not show the unit: `$gap` is a parameter or a
+  variable of another file, or the argument is the result of another function. The option
+  `checkUnknownUnits` reports it.
+- `max()`, `min()`, `abs()`, and `round()` with two or three arguments get no report for a sum with
+  a unit on one side alone. Sass runs its own function for `max(10px - 1, 1px)`, and computes
+  `round(up, 10px - 1, 5px)`, with a warning.
 - `invert($color)`, `grayscale($color)` and `opacity($color)` get no report when `$color` is a
   parameter, a variable of another file or the result of a function. The value can be a number.
 - A file that `@import` or `as *` loads can define a function with the name of a global one. The
@@ -129,6 +170,18 @@ $pos: str-index("helvetica", "vet")
 ```
 
 ```sass
+// Global round: use math.round()
+.title
+  line-height: round(26.4px)
+```
+
+```sass
+// Global max: use math.max()
+.card
+  margin-top: max(-$gap, 4px)
+```
+
+```sass
 // Global red: use color.channel()
 $red: red($primary)
 ```
@@ -149,6 +202,13 @@ $red: red($primary)
 
 @function to-rem($px)
   @return math.div($px, 16) * 1rem
+```
+
+```sass
+// The functions of CSS
+.card
+  width: max($width, 50%)
+  margin: round(up, $gap, 5px)
 ```
 
 ```sass

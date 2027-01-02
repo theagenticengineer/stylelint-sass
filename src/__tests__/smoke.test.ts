@@ -94,6 +94,18 @@ describe('recommended config', () => {
     ]);
   });
 
+  it('reports each form that stops Dart Sass 2 once', async () => {
+    const code =
+      '@use "sass:meta"\n@use "a" with ($-b: 1)\n\n$c: 1 !default !default\n$d: meta.call("e")\n\n=f\n  $g: 1 !global\n';
+    const { results } = await stylelint.lint({ code, config });
+    expect(results[0]!.warnings.map(({ rule, line }) => `${line} ${rule}`).sort()).toEqual([
+      '2 sass/load-no-private-configuration',
+      '4 sass/dollar-variable-no-duplicate-flags',
+      '5 sass/function-call-no-string-name',
+      '8 sass/dollar-variable-no-undeclared-global',
+    ]);
+  });
+
   it('reports a line break on each side of an operator', async () => {
     const code = '$a: 1\n$b: ($a +\n  1)\n$c: ($a\n  + 1)\n';
     const { results } = await stylelint.lint({ code, config });
