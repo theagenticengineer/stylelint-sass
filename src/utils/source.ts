@@ -6,17 +6,51 @@
  * helpers read the text of a node as the author wrote it.
  */
 import type { AtRule, Declaration, Node, Root, Rule, Source } from 'postcss';
+import type { Root as SassRoot } from 'sass-parser';
 import { interpolationEnd } from './interpolation.js';
+
+/** The property of the input of a file with a byte order mark, when its places leave the mark out. */
+const MARK_LEFT_OUT = Symbol.for('stylelint-sass: byte order mark left out');
+
+/**
+ * Parses a file without its byte order mark, and tells the input that the file has one. So each
+ * place in the tree is the place that an editor shows, as in PostCSS. Sass takes one mark out, and
+ * reads a second one as a part of the code, so a file with two marks goes to the parser as it is. So
+ * does a file with U+FFFE after the mark.
+ *
+ * @param css - The text of the file
+ * @param parse - The parser
+ * @returns The tree
+ *
+ * @example
+ * ```ts
+ * parseWithoutMark('\uFEFF$a: 1', (text) => sass.parse(text)).first!.source!.start!.column; // 1
+ * ```
+ */
+export function parseWithoutMark(css: string, parse: (css: string) => SassRoot): SassRoot {
+  if (!/^\uFEFF(?![\uFEFF\uFFFE])/.test(css)) return parse(css);
+  const root = parse(css.slice(1));
+  Object.assign(root.source!.input, { hasBOM: true, [MARK_LEFT_OUT]: true });
+  return root;
+}
 
 /**
  * Finds how far the offsets of a node stand from the text of its file. In a file with a byte order
- * mark, the text has no mark, sass-parser counts it, and PostCSS and postcss-scss leave it out.
+ * mark, the text has no mark. sass-parser on its own counts it, and PostCSS, postcss-scss and
+ * {@link parseWithoutMark} leave it out.
  *
  * @param node - A node of a stylesheet
- * @returns 1 for a node of sass-parser in a file with the mark, and 0 for any other node
+ * @returns 1 for a node that sass-parser itself placed in a file with the mark, and 0 for any other
+ *
+ * @example
+ * ```ts
+ * markShift(sass.parse('\uFEFF$a: 1').first!); // 1
+ * markShift(sass.parse('$a: 1').first!); // 0
+ * ```
  */
-function markShift(node: Node): number {
-  return node.source?.input.hasBOM && 'sassType' in node ? 1 : 0;
+export function markShift(node: Node): number {
+  const input = node.source?.input;
+  return input?.hasBOM && 'sassType' in node && !(MARK_LEFT_OUT in input) ? 1 : 0;
 }
 
 /**
@@ -80,9 +114,9 @@ export interface SourceRange {
 /**
  * Finds the lines and the columns of a part of a node, for `utils.report`.
  *
- * Stylelint finds them with the offsets of the node. In a file with a byte order mark those
- * offsets are one too high, so a range that reaches the end of a line ends on the next line.
- * This reads the text of the node itself.
+ * Stylelint finds them with the offsets of the node. In a tree that sass-parser itself builds for a
+ * file with a byte order mark, those offsets are one too high, so a range that reaches the end of a
+ * line ends on the next line. This reads the text of the node itself.
  *
  * @param node - A node of the sass-parser tree
  * @param index - The index of the first character inside {@link nodeText}

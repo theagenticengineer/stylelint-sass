@@ -308,6 +308,11 @@ describe('sass/no-duplicate-load-rules, on plain CSS', () => {
 
   it.each([
     ['a file twice', '@import "a.css";\n@import "a.css";\n', ['2:9-16 a.css']],
+    [
+      'a file twice after a byte order mark',
+      '\ufeff@import "a.css";\n@import "a.css";\n',
+      ['2:9-16 a.css'],
+    ],
     ['url() after a string', "@import 'a.css';\n@import url(a.css);\n", ['2:9-19 a.css']],
     ['URL() in capitals', '@import "a.css";\n@import URL(a.css);\n', ['2:9-19 a.css']],
     ['a string in url()', '@import url( "a.css" );\n@import "a.css";\n', ['2:9-16 a.css']],

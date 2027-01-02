@@ -198,6 +198,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   It turns on `nesting-selector-no-missing-scoping-root` outside a mixin, and
   `font-family-no-missing-generic-family-keyword` outside `!important`. `at-rule-no-unknown` accepts
   `@content` with arguments ([#244]).
+- A report on the first line of a `.sass` file with a byte order mark has the column that an editor
+  shows. It stood one column too far to the right. The edit that a fixable rule gives to an editor
+  changes the right text on each line of such a file ([#223]).
 - `sass/dollar-variable-no-missing-interpolation` reads each at-rule that Sass writes to the CSS as
   text, such as `@layer`, `@container`, `@property` and an unknown at-rule. It reports `$small` in
   `@container (width > $small)`, and in the parts of an `@import` that Sass writes as text, such as
@@ -473,6 +476,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#219]: https://github.com/theagenticengineer/stylelint-sass/issues/219
 [#221]: https://github.com/theagenticengineer/stylelint-sass/issues/221
 [#222]: https://github.com/theagenticengineer/stylelint-sass/issues/222
+[#223]: https://github.com/theagenticengineer/stylelint-sass/issues/223
 [#225]: https://github.com/theagenticengineer/stylelint-sass/issues/225
 [#229]: https://github.com/theagenticengineer/stylelint-sass/issues/229
 [#230]: https://github.com/theagenticengineer/stylelint-sass/issues/230

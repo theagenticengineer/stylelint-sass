@@ -18,7 +18,7 @@
 import type { Comment, Container, ChildNode as PostcssNode } from 'postcss';
 import { sass, type Root } from 'sass-parser';
 import { clauseRange } from './clauses.js';
-import { commentRanges, nodeText } from './source.js';
+import { commentRanges, markShift, nodeText } from './source.js';
 
 /**
  * One of the four commands at the start of a comment. Stylelint reads the prefix, which a
@@ -46,15 +46,14 @@ interface Written {
 }
 
 /**
- * Finds the place of a node in the text of its file. sass-parser counts a byte order mark in its
- * offsets, and PostCSS takes the mark out of the text.
+ * Finds the place of a node in the text of its input, which has no byte order mark.
  *
  * @param node - A node of the tree
  * @returns The offsets of its start and its end
  */
 function placeOf(node: PostcssNode): { start: number; end: number } {
-  const { input, start, end } = node.source!;
-  const shift = input.hasBOM ? 1 : 0;
+  const { start, end } = node.source!;
+  const shift = markShift(node);
   return { start: start!.offset - shift, end: end!.offset - shift };
 }
 
