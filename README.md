@@ -318,6 +318,9 @@ export default {
 | [`sass/comment-no-loud`](docs/rules/comment-no-loud.md)                                                                           | off          | Best Practices |
 | [`sass/double-slash-comment-inline`](docs/rules/double-slash-comment-inline.md)                                                   | off          | Best Practices |
 | [`sass/double-slash-comment-whitespace-inside`](docs/rules/double-slash-comment-whitespace-inside.md)                             | off          | Best Practices |
+| [`sass/selector-class-pattern`](docs/rules/selector-class-pattern.md)                                                             | off          | Naming         |
+| [`sass/selector-nest-combinators`](docs/rules/selector-nest-combinators.md)                                                       | off          | Best Practices |
+| [`sass/block-no-redundant-nesting`](docs/rules/block-no-redundant-nesting.md)                                                     | off          | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -419,6 +422,8 @@ A rule with the default `off` is opt-in. Turn it on in `rules`, or in `rules` of
 - `sass/comment-no-loud`
 - `sass/double-slash-comment-inline`
 - `sass/double-slash-comment-whitespace-inside`
+- `sass/selector-class-pattern`
+- `sass/selector-nest-combinators`, or its opposite `sass/block-no-redundant-nesting`
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.

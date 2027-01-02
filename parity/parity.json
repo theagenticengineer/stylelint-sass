@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 38, "core": 2, "partial": 0, "missing": 29, "excluded": 4 },
+    "stylelint_scss": { "covered": 41, "core": 2, "partial": 0, "missing": 26, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -383,14 +383,21 @@
       "name": "block-no-redundant-nesting",
       "purpose": "Disallow nesting a single block if it could be merged with its parent block.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "A plain single-child block (\".foo\" then \".bar\") passes; sass/selector-no-union-class-name reports only the \"&-a\" chains, for another reason.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/block-no-redundant-nesting",
+      "reason": "Reports where one selector gives the same CSS. It is silent on `.b &` two levels deep, where the fix of the counterpart changes the CSS, and on an interpolation that can hold a list. Report-only.",
+      "issue": null,
+      "options": { "sass/block-no-redundant-nesting": [true] },
       "proof": [
         {
           "file": "parity/cases/block-no-redundant-nesting.sass",
-          "reported": ["5:sass/selector-no-union-class-name", "6:sass/selector-no-union-class-name"]
+          "reported": [
+            "2:sass/block-no-redundant-nesting",
+            "5:sass/block-no-redundant-nesting",
+            "5:sass/selector-no-union-class-name",
+            "6:sass/block-no-redundant-nesting",
+            "6:sass/selector-no-union-class-name"
+          ]
         }
       ],
       "stylelint_scss_rule_on_sass": "reports",
@@ -1384,11 +1391,17 @@
       "name": "selector-class-pattern",
       "purpose": "Specify a pattern for class selectors.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \".Bad_Name\"; the core rule selector-class-pattern reports it on .sass when configured.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/selector-class-pattern.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/selector-class-pattern",
+      "reason": "Reports the same names with the default options. It also reads the other names of a selector with an interpolation. With `resolveNestedSelectors`, it reports a suffix once, at its `&`; the counterpart reports the class again at each nested `&:hover`.",
+      "issue": null,
+      "options": { "sass/selector-class-pattern": [true] },
+      "proof": [
+        {
+          "file": "parity/cases/selector-class-pattern.sass",
+          "reported": ["1:sass/selector-class-pattern"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 9
     },
@@ -1396,11 +1409,17 @@
       "name": "selector-nest-combinators",
       "purpose": "Require or disallow nesting of combinators in selectors",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \".foo .bar\" or \".a > .b\".",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/selector-nest-combinators.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/selector-nest-combinators",
+      "reason": "Reports where the nested form gives the same CSS. It is silent on a list whose selectors start with different parts and on an interpolation that can hold a list. \"never\" also reports a rule in `@media` inside a rule.",
+      "issue": null,
+      "options": { "sass/selector-nest-combinators": ["always"] },
+      "proof": [
+        {
+          "file": "parity/cases/selector-nest-combinators.sass",
+          "reported": ["1:sass/selector-nest-combinators", "3:sass/selector-nest-combinators"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 38
     },
