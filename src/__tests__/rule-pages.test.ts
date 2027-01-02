@@ -135,6 +135,8 @@ $-primary: #036 !default
 $border-radius: 4px !default
 $-border-radius: 4px !default
 $gap: 1px !default
+$narrow: 400px !default
+$wide: 900px !default
 =set-gap($value)
   $gap: $value !global
 `;
@@ -344,13 +346,21 @@ describe('the rule pages', () => {
   });
 
   // A repair of this page must not end in a report of another rule.
-  const members = examples('GOOD').filter(({ rule }) => rule === 'sass/no-unused-private-members');
-  it.each(members)('$title gets no report of recommended', async ({ code }) => {
-    const { rules } = recommended;
-    const config = { customSyntax, plugins: [...plugin], rules };
-    const { results } = await stylelint.lint({ code, config });
-    expect(results[0]!.warnings).toEqual([]);
-  });
+  const repaired = new Set([
+    'sass/declaration-nested-properties',
+    'sass/media-feature-value-dollar-variable',
+    'sass/no-dollar-variables',
+    'sass/no-unused-private-members',
+  ]);
+  it.each(examples('GOOD').filter(({ rule }) => repaired.has(rule)))(
+    '$title gets no report of recommended',
+    async ({ code }) => {
+      const { rules } = recommended;
+      const config = { customSyntax, plugins: [...plugin], rules };
+      const { results } = await stylelint.lint({ code, config });
+      expect(results[0]!.warnings).toEqual([]);
+    },
+  );
 
   // Stylelint 17.10 brings the core rule that this rule runs.
   const reported = examples('BAD').filter(

@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 52, "core": 2, "partial": 0, "missing": 15, "excluded": 4 },
+    "stylelint_scss": { "covered": 55, "core": 2, "partial": 0, "missing": 12, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -472,11 +472,20 @@
       "name": "declaration-nested-properties",
       "purpose": "Require or disallow properties with `-` in their names to be in a form of a nested group.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"margin-left\" plus \"margin-right\"; the Roadmap lists this rule for v0.2.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/declaration-nested-properties.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/declaration-nested-properties",
+      "reason": "\"never\" reports each group, which stylelint-scss does not see in .sass. \"always\" is silent when another statement stands between the declarations of one namespace. Report-only.",
+      "issue": null,
+      "options": { "sass/declaration-nested-properties": ["always"] },
+      "proof": [
+        {
+          "file": "parity/cases/declaration-nested-properties.sass",
+          "reported": [
+            "2:sass/declaration-nested-properties",
+            "3:sass/declaration-nested-properties"
+          ]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 39
     },
@@ -1126,12 +1135,16 @@
       "name": "media-feature-value-dollar-variable",
       "purpose": "Require a media feature value be a `$`-variable or disallow `$`-variables in media feature values.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on a literal media feature value.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/media-feature-value-dollar-variable",
+      "reason": "Reports each value of \"@media\", also in a range. \"always\" passes a value with \"/\", which Dart Sass 1 divides in a variable. Report-only.",
+      "issue": null,
+      "options": { "sass/media-feature-value-dollar-variable": ["always"] },
       "proof": [
-        { "file": "parity/cases/media-feature-value-dollar-variable.sass", "reported": [] }
+        {
+          "file": "parity/cases/media-feature-value-dollar-variable.sass",
+          "reported": ["1:sass/media-feature-value-dollar-variable"]
+        }
       ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 44
@@ -1140,11 +1153,17 @@
       "name": "no-dollar-variables",
       "purpose": "Disallow dollar variables within a stylesheet.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended has no rule that bans $ variables.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/no-dollar-variables.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/no-dollar-variables",
+      "reason": "Reports each declaration of a variable. An assignment to the variable of a module passes, as in stylelint-scss. The options accept the variables of some at-rules. Report-only.",
+      "issue": null,
+      "options": { "sass/no-dollar-variables": [true] },
+      "proof": [
+        {
+          "file": "parity/cases/no-dollar-variables.sass",
+          "reported": ["1:sass/no-dollar-variables"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 46
     },

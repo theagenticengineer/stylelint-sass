@@ -22,8 +22,8 @@ const installedStylelint = (
   readRootJson('node_modules/stylelint/package.json') as { version: string }
 ).version;
 
-/** The lines of parity/cases/no-dollar-variables.sass that `scss/no-dollar-variables` reports. */
-const VARIABLE_LINES = [1];
+/** The lines of its case that `scss/at-rule-conditional-no-parentheses` reports. */
+const PARENTHESES_LINES = [2, 5];
 
 /** The plugin under test, as `pnpm parity` passes the built one. */
 const toolkit = {
@@ -150,9 +150,11 @@ describe('parity with stylelint-scss', () => {
 
     it('on a missing rule with no issue', async () => {
       const problems = await problemsAfter((changed) => {
-        delete changed.decisions['stylelint-scss']['no-dollar-variables']!.issue;
+        delete changed.decisions['stylelint-scss']['dollar-variable-empty-line-after']!.issue;
       });
-      expect(problems).toEqual(['`no-dollar-variables`: a missing rule names its issue']);
+      expect(problems).toEqual([
+        '`dollar-variable-empty-line-after`: a missing rule names its issue',
+      ]);
     });
 
     it('on a missing rule that the plugin ships', async () => {
@@ -190,22 +192,22 @@ describe('parity with stylelint-scss', () => {
 
     it('on an unknown state', async () => {
       const problems = await problemsAfter((changed) => {
-        changed.decisions['stylelint-scss']['no-dollar-variables']!.state = 'later';
+        changed.decisions['stylelint-scss']['dollar-variable-empty-line-after']!.state = 'later';
       });
       expect(problems).toEqual([
-        '`no-dollar-variables`: the state is one of covered, core, partial, missing, excluded',
+        '`dollar-variable-empty-line-after`: the state is one of covered, core, partial, missing, excluded',
       ]);
     });
 
     it('on a proof case that does not exist', async () => {
       const problems = await problemsAfter((changed) => {
-        changed.decisions['stylelint-scss']['no-dollar-variables']!.proof = [
+        changed.decisions['stylelint-scss']['dollar-variable-empty-line-after']!.proof = [
           { file: 'absent.sass' },
         ];
       });
       expect(problems).toEqual([
-        '`no-dollar-variables`: the proof case absent.sass does not exist',
-        'unused case: no decision names parity/cases/no-dollar-variables.sass',
+        '`dollar-variable-empty-line-after`: the proof case absent.sass does not exist',
+        'unused case: no decision names parity/cases/dollar-variable-empty-line-after.sass',
       ]);
     });
 
@@ -246,23 +248,23 @@ describe('parity with stylelint-scss', () => {
 
       it('a missing entry flipped to covered, with its proof untouched', async () => {
         const problems = await problemsAfter((changed) => {
-          const entry = scssEntry(changed, 'no-dollar-variables');
+          const entry = scssEntry(changed, 'dollar-variable-empty-line-after');
           Object.assign(entry, { state: 'covered', by: 'sass/no-debug' });
           delete entry.issue;
         });
         expect(problems).toContain(
-          '`no-dollar-variables`: a covered entry has one proof or more with a reported line',
+          '`dollar-variable-empty-line-after`: a covered entry has one proof or more with a reported line',
         );
       });
 
       it('a proof with no `lines`', async () => {
         const problems = await problemsAfter((changed) => {
           scssEntry(changed, 'at-use-no-unnamespaced').proof.push({
-            file: 'no-dollar-variables.sass',
+            file: 'dollar-variable-empty-line-after.sass',
           });
         });
         expect(problems).toContain(
-          '`at-use-no-unnamespaced`: the proof case no-dollar-variables.sass lists its lines, ' +
+          '`at-use-no-unnamespaced`: the proof case dollar-variable-empty-line-after.sass lists its lines, ' +
             'and `lines: []` says that no line is reported',
         );
       });
@@ -270,7 +272,7 @@ describe('parity with stylelint-scss', () => {
       it('a covered entry whose proofs all have empty `lines`', async () => {
         const problems = await problemsAfter((changed) => {
           scssEntry(changed, 'at-use-no-unnamespaced').proof = [
-            { file: 'no-dollar-variables.sass', lines: [] },
+            { file: 'dollar-variable-empty-line-after.sass', lines: [] },
           ];
         });
         expect(problems).toContain(
@@ -281,7 +283,7 @@ describe('parity with stylelint-scss', () => {
       it('accepts `lines: []` on a further proof of a covered entry', async () => {
         const problems = await problemsAfter((changed) => {
           scssEntry(changed, 'at-use-no-unnamespaced').proof.push({
-            file: 'no-dollar-variables.sass',
+            file: 'dollar-variable-empty-line-after.sass',
             lines: [],
           });
         });
@@ -302,7 +304,7 @@ describe('parity with stylelint-scss', () => {
 
       it('a missing entry with a proof that has no `lines`', async () => {
         const problems = await problemsAfter((changed) => {
-          delete scssEntry(changed, 'no-dollar-variables').proof[0]!.lines;
+          delete scssEntry(changed, 'dollar-variable-empty-line-after').proof[0]!.lines;
         });
         expect(problems).toHaveLength(1);
         expect(problems[0]).toContain('lists its lines');
@@ -310,9 +312,11 @@ describe('parity with stylelint-scss', () => {
 
       it('`by` on a missing entry', async () => {
         const problems = await problemsAfter((changed) => {
-          scssEntry(changed, 'no-dollar-variables').by = 'sass/no-debug';
+          scssEntry(changed, 'dollar-variable-empty-line-after').by = 'sass/no-debug';
         });
-        expect(problems).toContain('`no-dollar-variables`: a missing entry names no rule in `by`');
+        expect(problems).toContain(
+          '`dollar-variable-empty-line-after`: a missing entry names no rule in `by`',
+        );
       });
 
       it('`by` on an excluded entry', async () => {
@@ -340,36 +344,38 @@ describe('parity with stylelint-scss', () => {
 
       it('an excluded counterpart rule with a case that shows nothing', async () => {
         const problems = await problemsAfter((changed) => {
-          Object.assign(scssEntry(changed, 'no-dollar-variables'), { state: 'excluded' });
-          delete scssEntry(changed, 'no-dollar-variables').issue;
+          Object.assign(scssEntry(changed, 'dollar-variable-empty-line-after'), {
+            state: 'excluded',
+          });
+          delete scssEntry(changed, 'dollar-variable-empty-line-after').issue;
         });
         expect(problems).toEqual([
-          '`no-dollar-variables`: an excluded entry shows a syntax error (`error: true`), ' +
+          '`dollar-variable-empty-line-after`: an excluded entry shows a syntax error (`error: true`), ' +
             'or the lines that the stylelint-scss rule reports on the case',
         ]);
       });
 
       it('an excluded counterpart rule whose lines the stylelint-scss rule does not report', async () => {
         const problems = await problemsAfter((changed) => {
-          const entry = scssEntry(changed, 'no-dollar-variables');
+          const entry = scssEntry(changed, 'at-rule-conditional-no-parentheses');
           Object.assign(entry, {
             state: 'excluded',
-            proof: [{ file: 'no-dollar-variables.sass', lines: [3] }],
+            proof: [{ file: 'at-rule-conditional-no-parentheses.sass', lines: [3] }],
           });
           delete entry.issue;
         });
         expect(problems).toEqual([
-          '`no-dollar-variables`: `scss/no-dollar-variables` reports lines 1 of no-dollar-variables.sass, ' +
+          '`at-rule-conditional-no-parentheses`: `scss/at-rule-conditional-no-parentheses` reports lines 2, 5 of at-rule-conditional-no-parentheses.sass, ' +
             'and the decision expects lines 3',
         ]);
       });
 
       it('accepts an excluded counterpart rule with the lines that the stylelint-scss rule reports', async () => {
         const problems = await problemsAfter((changed) => {
-          const entry = scssEntry(changed, 'no-dollar-variables');
+          const entry = scssEntry(changed, 'at-rule-conditional-no-parentheses');
           Object.assign(entry, {
             state: 'excluded',
-            proof: [{ file: 'no-dollar-variables.sass', lines: VARIABLE_LINES }],
+            proof: [{ file: 'at-rule-conditional-no-parentheses.sass', lines: PARENTHESES_LINES }],
           });
           delete entry.issue;
         });
@@ -515,14 +521,14 @@ describe('parity with stylelint-scss', () => {
       const report = againstReport(inputs.decisions, {
         version: '9.9.9',
         rules: [
-          ...inputs.scssRules.filter((name) => name !== 'no-dollar-variables'),
+          ...inputs.scssRules.filter((name) => name !== 'dollar-variable-empty-line-after'),
           'brand-new-rule',
         ],
         notes,
       });
       expect(report).toContain('stylelint-scss 9.9.9');
       expect(report).toContain('- `brand-new-rule`');
-      expect(report).toContain('- `no-dollar-variables`');
+      expect(report).toContain('- `dollar-variable-empty-line-after`');
       expect(report).toContain('`at-if-no-null` (covered, `sass/at-if-no-null`)');
       expect(report).toContain(
         'Fixed: `at-if-no-null` false negatives for `@else if` (#2) by @someone.',

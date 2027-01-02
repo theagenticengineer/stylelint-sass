@@ -4,10 +4,12 @@ import recommended from '../recommended.js';
 const SHOWN: Record<string, string | [string[]]> = {
   'sass/at-function-named-arguments': 'never',
   'sass/at-mixin-named-arguments': 'always',
+  'sass/declaration-nested-properties': 'never',
   'sass/double-slash-comment-inline': 'never',
   'sass/double-slash-comment-whitespace-inside': 'always',
   'sass/function-disallowed-list': [['old-rem', 'math.random']],
   'sass/map-keys-quotes': 'always',
+  'sass/media-feature-value-dollar-variable': 'always',
   'sass/selector-nest-combinators': 'always',
 };
 
