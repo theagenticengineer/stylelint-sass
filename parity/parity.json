@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 55, "core": 2, "partial": 0, "missing": 12, "excluded": 4 },
+    "stylelint_scss": { "covered": 58, "core": 2, "partial": 0, "missing": 9, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -582,12 +582,16 @@
       "name": "dollar-variable-colon-newline-after",
       "purpose": "Require a newline after the colon in `$`-variable declarations.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "A newline after the colon compiles in .sass (Dart Sass 2.3.0) and no rule requires it.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/dollar-variable-colon-newline-after",
+      "reason": "Reports a value on several lines beside its colon. In .sass such a value stands in brackets or goes on after an operator. One pair of parentheses around the whole value passes, as in the counterpart. Report-only.",
+      "issue": null,
+      "options": { "sass/dollar-variable-colon-newline-after": ["always-multi-line"] },
       "proof": [
-        { "file": "parity/cases/dollar-variable-colon-newline-after.sass", "reported": [] }
+        {
+          "file": "parity/cases/dollar-variable-colon-newline-after.sass",
+          "reported": ["1:sass/dollar-variable-colon-newline-after"]
+        }
       ],
       "stylelint_scss_rule_on_sass": "crashes",
       "value_rank": 43
@@ -596,11 +600,20 @@
       "name": "dollar-variable-colon-space-after",
       "purpose": "Require or disallow whitespace after the colon in `$`-variable declarations.",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"$a:1px\".",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/dollar-variable-colon-space-after.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/dollar-variable-colon-space-after",
+      "reason": "Takes the four options of the counterpart. A line break before a value on several lines passes with each one, so the rule agrees with sass/dollar-variable-colon-newline-after. Reads the variable of a module too. Report-only.",
+      "issue": null,
+      "options": { "sass/dollar-variable-colon-space-after": ["always"] },
+      "proof": [
+        {
+          "file": "parity/cases/dollar-variable-colon-space-after.sass",
+          "reported": [
+            "1:sass/dollar-variable-colon-space-after",
+            "2:sass/dollar-variable-colon-space-after"
+          ]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "crashes",
       "value_rank": 28
     },
@@ -608,11 +621,17 @@
       "name": "dollar-variable-colon-space-before",
       "purpose": "Require a single space or disallow whitespace before the colon in `$`-variable declarations.",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"$a : 1px\".",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/dollar-variable-colon-space-before.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/dollar-variable-colon-space-before",
+      "reason": "Takes the two options of the counterpart. A colon after a `//` comment and its line break passes. Reads the variable of a module too. Report-only.",
+      "issue": null,
+      "options": { "sass/dollar-variable-colon-space-before": ["never"] },
+      "proof": [
+        {
+          "file": "parity/cases/dollar-variable-colon-space-before.sass",
+          "reported": ["1:sass/dollar-variable-colon-space-before"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "crashes",
       "value_rank": 29
     },

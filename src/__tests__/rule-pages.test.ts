@@ -348,6 +348,9 @@ describe('the rule pages', () => {
   // A repair of this page must not end in a report of another rule.
   const repaired = new Set([
     'sass/declaration-nested-properties',
+    'sass/dollar-variable-colon-newline-after',
+    'sass/dollar-variable-colon-space-after',
+    'sass/dollar-variable-colon-space-before',
     'sass/media-feature-value-dollar-variable',
     'sass/no-dollar-variables',
     'sass/no-unused-private-members',
