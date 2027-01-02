@@ -166,13 +166,13 @@ const NEXT: Record<string, Coverage | { optIn: string }> = {
 
 /** A stylesheet with each deprecation of {@link NEXT} that a stylesheet can show. */
 const NEXT_SAMPLES: Record<string, string> = {
-  'color-module-compat': '@use "sass:color"\n\n$a: color.grayscale(1)\n',
-  'color-opacity': '@use "sass:color"\n\n$a: color.opacity(red)\n',
-  'global-builtin': '$a: map-get(("b": 1), "b")\n',
-  'if-function': '$a: if(true, 1, 2)\n',
+  'color-module-compat': '@use "sass:color"\n\n$a: color.grayscale(1) !default\n',
+  'color-opacity': '@use "sass:color"\n\n$a: color.opacity(red) !default\n',
+  'global-builtin': '$a: map-get(("b": 1), "b") !default\n',
+  'if-function': '$a: if(true, 1, 2) !default\n',
   import: '@import "a"\n',
-  'list-slash': '@use "sass:list"\n\n$a: list.slash(1, 2)\n',
-  'meta-escape': '@use "sass:meta"\n\n$a: meta.mixin-exists("b:c")\n',
+  'list-slash': '@use "sass:list"\n\n$a: list.slash(1, 2) !default\n',
+  'meta-escape': '@use "sass:meta"\n\n$a: meta.mixin-exists("b:c") !default\n',
 };
 
 describe('the deprecations that Dart Sass 2 keeps', () => {

@@ -53,6 +53,9 @@ import functionDisallowedList from './rules/function-disallowed-list/index.js';
 import mapKeysQuotes from './rules/map-keys-quotes/index.js';
 import atMixinNamedArguments from './rules/at-mixin-named-arguments/index.js';
 import atFunctionNamedArguments from './rules/at-function-named-arguments/index.js';
+import dollarVariableDefault from './rules/dollar-variable-default/index.js';
+import dollarVariableFirstInBlock from './rules/dollar-variable-first-in-block/index.js';
+import dollarVariableNoNamespacedAssignment from './rules/dollar-variable-no-namespaced-assignment/index.js';
 import blockNoRedundantNesting from './rules/block-no-redundant-nesting/index.js';
 import functionNoUnknown from './rules/function-no-unknown/index.js';
 import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-underscore/index.js';
@@ -145,6 +148,9 @@ const rules: stylelint.Plugin[] = [
   mapKeysQuotes,
   atMixinNamedArguments,
   atFunctionNamedArguments,
+  dollarVariableDefault,
+  dollarVariableFirstInBlock,
+  dollarVariableNoNamespacedAssignment,
 ];
 
 export default rules.map(withoutEdits);

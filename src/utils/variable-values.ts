@@ -3,15 +3,9 @@
  */
 import type { AtRule, Container, Declaration, Document, Node, Root } from 'postcss';
 import type { StringExpression, VariableDeclaration } from 'sass-parser';
-import { sassName } from './modules.js';
-
-/** An at-rule of Sass that names variables: parameters, `using ( )` or the variables of a loop. */
-interface Binder extends AtRule {
-  parameters?: { nodes: { name: string }[] };
-  using?: { nodes: { name: string }[] };
-  variables?: string[];
-  variable?: string;
-}
+import { loadedModules, sassImports, sassName } from './modules.js';
+import { nodeText } from './source.js';
+import { boundNames, variablesIn } from './variable-effects.js';
 
 /** The at-rules whose block shares the variables of the block around it. */
 const FLOW_CONTROL: ReadonlySet<string> = new Set(['if', 'else', 'each', 'for', 'while']);
@@ -24,14 +18,7 @@ const FLOW_CONTROL: ReadonlySet<string> = new Set(['if', 'else', 'each', 'for', 
  * @returns `true` when the value comes from a caller or from a list
  */
 function binds(node: Node, name: string): boolean {
-  if (node.type !== 'atrule') return false;
-  const { parameters, using, variables = [], variable } = node as Binder;
-  const names = [
-    ...[...(parameters?.nodes ?? []), ...(using?.nodes ?? [])].map((parameter) => parameter.name),
-    ...variables,
-    ...(variable ? [variable] : []),
-  ];
-  return names.some((bound) => sassName(bound) === name);
+  return boundNames(node).includes(name);
 }
 
 /**
@@ -187,4 +174,83 @@ export function holdsQuotedString(place: Node, name: string): boolean {
       return expression?.sassType === 'string' && expression.quotes;
     })
   );
+}
+
+/**
+ * Gives the name of a variable declaration as the file writes it.
+ *
+ * @param decl - A variable declaration
+ * @returns The text before the colon, such as `$my_gap` or `config.$gap`
+ *
+ * @example
+ * ```ts
+ * writtenName(root.first); // '$my_gap' for `$my_gap : 1px`
+ * ```
+ */
+export function writtenName(decl: Declaration): string {
+  return /^(?:\\.|[^\\:\s/])*/.exec(nodeText(decl))![0];
+}
+
+/** The at-rules that repeat their block. */
+const LOOP = /^(?:each|for|while)$/;
+
+/** The variables of `sass:math`, which `as *` brings. */
+const MATH_VARIABLES = /^\$(?:e|pi|epsilon|(?:max|min)-number|(?:max|min)-safe-integer)$/;
+
+/**
+ * Prepares the question whether a variable can have a value above its declaration. `!default` keeps
+ * that value.
+ *
+ * @param root - The root of the sass-parser tree
+ * @returns A function that gives `true` when an assignment, a parameter, a loop or another file can
+ * give the variable a value first
+ *
+ * @example
+ * ```ts
+ * // $gap: 1px
+ * // $gap: 2px
+ * const canHaveValue = oldValueReader(root);
+ * canHaveValue(root.first); // false
+ * canHaveValue(root.last); // true
+ * ```
+ */
+export function oldValueReader(root: Root): (decl: Declaration) => boolean {
+  const modules = loadedModules(root);
+  const hasOther = modules.unnamespaced.some((url) => !url.startsWith('sass:'));
+  const hasMath = modules.unnamespaced.includes('sass:math');
+  const imports = sassImports(root) as Node[];
+  const sameName = new Map<string, Declaration[]>();
+  root.walkDecls(/^\$/, (decl) => {
+    const same = sameName.get(decl.prop);
+    if (same) same.push(decl);
+    else sameName.set(decl.prop, [decl]);
+  });
+
+  return (decl) => {
+    // Sass can read the variable in its own value, so another file set it.
+    if (variablesIn(decl.value).includes(sassName(decl.prop.slice(1)))) return true;
+    if (hasOther || (hasMath && MATH_VARIABLES.test(decl.prop))) return true;
+    const same = sameName.get(decl.prop)!;
+    /** The place up to which the file has run when Sass reads the variable. */
+    let reached = decl.source!.start!.offset;
+    let child: Node = decl;
+    while (child.parent) {
+      const block = child.parent as Node;
+      const name = block.type === 'atrule' ? (block as AtRule).name : '';
+      // A loop has one scope for all its turns, so a variable can have the value of the turn before.
+      if (LOOP.test(name)) reached = block.source!.end!.offset;
+      if (binds(block, decl.prop.slice(1))) return true;
+      // A file can set a variable of the root from an `@import` in a rule too.
+      if (imports.some((rule) => rule.source!.start!.offset < reached)) return true;
+      for (const giver of same) {
+        const { global } = giver as unknown as VariableDeclaration;
+        const isHere = (global ? root : giver.parent) === block;
+        if (isHere && giver.source!.start!.offset < reached) return true;
+      }
+      // A mixin or a function can run after each statement that follows it.
+      if (/^(?:function|mixin)$/.test(name)) reached = Infinity;
+      child = block;
+    }
+    return false;
+  };
 }
