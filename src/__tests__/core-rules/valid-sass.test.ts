@@ -3,8 +3,10 @@
  * `recommended` after it turns the rule off, or gives it the option that stops the false report.
  */
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import postcssHtml from 'postcss-html';
 import { describe, it, expect } from 'vitest';
 import stylelint from 'stylelint';
 import recommended from '../../recommended.js';
@@ -68,6 +70,28 @@ const FALSE_REPORTS: [rule: string, ...sources: string[]][] = [
   ['no-invalid-position-at-import-rule', '.a\n  top: 1px\n@import "b.css"\n'],
   ['no-invalid-position-declaration', '.a\n  font:\n    size: 1px\n    weight: 700\n'],
   ['selector-no-unmatchable', '.a\n  &::before\n    &:hover\n      top: 1px\n'],
+  [
+    'length-zero-no-unit',
+    '=m($g: 0px)\n  height: calc(100% - $g)\n.a\n  +m\n',
+    '=m($g)\n  height: calc(100% - $g)\n.a\n  +m(0px)\n',
+    '@function f($a: 0px)\n  @return $a + 1px\n.a\n  top: f()\n',
+    '@function f()\n  @return 0px\n.a\n  height: calc(100% - f())\n',
+    '@function f($a)\n  @return calc(100% - $a)\n.a\n  height: f(0px)\n',
+    '@function f-g($a)\n  @return calc(100% - $a)\n.a\n  height: f-g($a: 0px)\n',
+    '@use "sass:list"\n.a\n  height: calc(100% - list.nth(0px 1px, 1))\n  top: list.nth(0px 1px, 1)\n',
+    '$b: true\n.a\n  top: if($b, 0px, 1px)\n',
+    '$z: 0px\n@if $z == 0px\n  .a\n    top: 1px\n',
+    '$z: 0px\n@if $z == 1px\n  .b\n    top: 1px\n@else if $z == 0px\n  .a\n    top: 1px\n',
+    '@each $a in 0px, 1px\n  .a\n    height: calc(100% - $a)\n',
+    '$i: 2px\n@while $i > 0px\n  .a\n    top: $i\n  $i: $i - 1px\n',
+    '=m\n  @content(0px)\n.a\n  +m using ($y)\n    height: calc(100% - $y)\n',
+    '@debug 0px\n',
+    '@warn 0px\n',
+    '@use "sass:math"\n.a\n  top: math.max(0px, 1px)\n',
+    '=inset($g: 0px)\n  height: calc(100% - $g)\n.a\n  +inset\n',
+    '=inset($g)\n  height: calc(100% - $g)\n.a\n  +inset(0px)\n',
+    '@function repeat($a: 0px)\n  @return 1px + $a\n$b: repeat()\n',
+  ],
   ['at-rule-no-unknown', '=m\n  @content(1px)\n+m using ($a)\n  .a\n    top: $a\n'],
 ];
 
@@ -138,8 +162,96 @@ it('value-keyword-case skips variables and nested names with the option of the R
   expect(await lint('value-keyword-case', argument, after)).toHaveLength(1);
 });
 
+it('length-zero-no-unit leaves a custom property alone, as in stylelint-config-standard', async () => {
+  const code = '.a\n  --a: env(safe-area-inset-top, 0px)\n  height: calc(100% - var(--a))\n';
+  const rule = 'length-zero-no-unit';
+  expect(await lint(rule, code, { [rule]: true })).toEqual([rule]);
+  expect(await lint(rule, code, { [rule]: recommended.rules[rule] })).toEqual([]);
+});
+
+it.each([
+  '@use "a" with ($gap: 0px)\n',
+  '@forward "a" with ($gap: 0px !default)\n',
+  '@error 0px\n',
+])('length-zero-no-unit leaves a zero in a Sass at-rule alone: %s', async (code) => {
+  const rule = 'length-zero-no-unit';
+  expect(await lint(rule, code)).toEqual([rule]);
+  expect(await lint(rule, code, { [rule]: recommended.rules[rule] })).toEqual([]);
+});
+
+// stylelint-config-recommended-scss depends on postcss-scss.
+const postcssScss = createRequire(createRequire(import.meta.url).resolve('stylelint-scss'))(
+  'postcss-scss',
+) as stylelint.CustomSyntax;
+
+it('length-zero-no-unit leaves a loop from zero alone in an SCSS block', async () => {
+  const scss = '@for $i from 0px through 1px {\n  .a { width: calc(100% - $i); }\n}\n';
+  const reports = async (setting: unknown) => {
+    const { results } = await stylelint.lint({
+      code: `<style lang="scss">\n${scss}</style>\n`,
+      codeFilename: 'a.vue',
+      config: {
+        customSyntax: postcssHtml({ scss: postcssScss }),
+        rules: { 'length-zero-no-unit': setting },
+      },
+    });
+    return results[0]!.warnings.length;
+  };
+  expect(await reports(true)).toBe(1);
+  expect(await reports(recommended.rules['length-zero-no-unit'])).toBe(0);
+});
+
+it.each([
+  'translate(0px, 1px)',
+  'translateX(0px)',
+  'translateY(0px)',
+  'translateZ(0px)',
+  'translate3d(1px, 0px, 1px)',
+  'perspective(0px)',
+  'blur(0px)',
+  'drop-shadow(0px 1px 1px)',
+  'linear-gradient(red 0px, blue)',
+  'repeating-radial-gradient(red 0px, blue 1px)',
+  'conic-gradient(red 0px, blue)',
+  '-webkit-linear-gradient(top, red 0px, blue)',
+  '-moz-radial-gradient(red 0px, blue)',
+  '-webkit-gradient(linear, 0px 1px, 1px 1px, from(red))',
+  'image-set(linear-gradient(red 0px, blue) 1x)',
+  '-webkit-cross-fade(linear-gradient(red 0px, blue), red, 50%)',
+  'light-dark(linear-gradient(red 0px, blue), none)',
+  'circle(0px)',
+  'ellipse(0px 1px)',
+  'inset(0px)',
+  'polygon(0px 1px, 1px 1px)',
+  'rect(0px 1px 1px 1px)',
+  'xywh(0px 1px 1px 1px)',
+  'shape(from 0px 1px, line to 1px 1px)',
+  'ray(45deg at 0px 1px)',
+  'minmax(0px, 1fr)',
+  'fit-content(0px)',
+  'repeat(2, 0px)',
+  'view(0px)',
+  'anchor(top, 0px)',
+  'anchor-size(width, 0px)',
+  'attr(data-a px, 0px)',
+  'env(safe-area-inset-top, 0px)',
+  'var(--a, 0px)',
+])('length-zero-no-unit still reads the arguments of a CSS function: %s', async (value) => {
+  const rule = 'length-zero-no-unit';
+  const code = `.a\n  top: ${value}\n`;
+  for (const sass of [sass1, sass2]) expect(compile(sass, code).css).toContain('0px');
+  expect(await lint(rule, code, { [rule]: recommended.rules[rule] })).toEqual([rule]);
+});
+
 describe('a rule that keeps its place in recommended', () => {
   it.each([
+    ['length-zero-no-unit', '.a\n  top: 0px\n'],
+    ['length-zero-no-unit', '=m\n  top: 0px\n'],
+    ['length-zero-no-unit', '@function f($a)\n  @return $a\n.a\n  margin: 0px f(1px)\n'],
+    ['length-zero-no-unit', '.a\n  font:\n    size: 0px\n'],
+    ['length-zero-no-unit', '@supports (top: 0px)\n  .a\n    top: 1px\n'],
+    ['length-zero-no-unit', '@container (width > 0px)\n  .a\n    top: 1px\n'],
+    ['length-zero-no-unit', '@media (min-width: 0px)\n  .a\n    top: 1px\n'],
     ['at-rule-no-unknown', '@contnt(1px)\n'],
     ['nesting-selector-no-missing-scoping-root', '&:hover\n  top: 1px\n'],
     ['nesting-selector-no-missing-scoping-root', '@each $a in b, c\n  &:hover\n    top: 1px\n'],

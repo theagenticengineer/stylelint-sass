@@ -91,8 +91,11 @@ describe('stylelint --fix on .sass', () => {
         '.a\n  margin: 1px 1px\n',
         'shorthand-property-no-redundant-values',
       ],
-      // sass-parser throws "IncludeRule.params can't be overwritten" when a fix writes here.
-      ['a zero length in an include', '.a\n  +box(0px)\n', 'length-zero-no-unit'],
+      [
+        'a zero length in a media query',
+        '@media (min-width: 0px)\n  .a\n    top: 1px\n',
+        'length-zero-no-unit',
+      ],
     ])('reports %s and gives no edit', async (_name, code, rule) => {
       const { results } = await stylelint.lint({ code, computeEditInfo: true, config });
       const { warnings } = results[0]!;
