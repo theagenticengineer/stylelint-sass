@@ -154,6 +154,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     with `"always"`.
   - `sass/at-rule-conditional-no-parentheses` reports `@if ($wide == true)`, and accepts the
     parentheses that a condition needs.
+- Four opt-in rules for empty lines ([#285]):
+  - `sass/at-else-empty-line-before` reports an empty line above `@else`.
+  - `sass/dollar-variable-empty-line-before` and `sass/dollar-variable-empty-line-after` ask for an
+    empty line above and below a variable, or for none. `except` and `ignore` name other places, such
+    as the first line of a block.
+  - `sass/double-slash-comment-empty-line-before` does the same above a `//` comment, and reads the
+    `//` lines below each other as one comment.
 
 ### Changed
 
@@ -621,5 +628,6 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#281]: https://github.com/theagenticengineer/stylelint-sass/issues/281
 [#282]: https://github.com/theagenticengineer/stylelint-sass/issues/282
 [#283]: https://github.com/theagenticengineer/stylelint-sass/issues/283
+[#285]: https://github.com/theagenticengineer/stylelint-sass/issues/285
 [#288]: https://github.com/theagenticengineer/stylelint-sass/issues/288
 [#289]: https://github.com/theagenticengineer/stylelint-sass/issues/289

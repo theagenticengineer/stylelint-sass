@@ -27,6 +27,12 @@ import { sourcePlace } from './source.js';
  */
 export const COMMAND = /^[^\s.#%&]\S*-(?:disable(?:-next-line|-line)?|enable)(?!\S)/;
 
+/**
+ * The comments in the tree of a `<style>` block that sass-parser itself has no node for. Each one
+ * follows code on its line, or stands inside a value, a list or a selector.
+ */
+export const commentsInCode: WeakSet<object> = new WeakSet();
+
 /** The callback of `walk`. */
 type Visitor = (node: PostcssNode, index: number) => false | void;
 
@@ -107,8 +113,9 @@ function findComments(root: Root): FoundComments {
     // Stylelint reads a comment on one line from the tree.
     if (group.length === 1 && group[0]!.node?.text === group[0]!.text) continue;
     const nodes = group.map(({ text, start, end, isBlock, node }) => {
-      if (node) replaced.add(node);
       const comment = sass.parse('//').first as unknown as Comment;
+      if (node) replaced.add(node);
+      else commentsInCode.add(comment);
       comment.parent = undefined;
       comment.text = text;
       // The mark of postcss-scss for `//`. Stylelint joins the comments that carry it.

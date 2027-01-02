@@ -67,6 +67,10 @@ import atFunctionParenthesesSpaceBefore from './rules/at-function-parentheses-sp
 import atElseIfParenthesesSpaceBefore from './rules/at-else-if-parentheses-space-before/index.js';
 import atMixinArgumentlessCallParentheses from './rules/at-mixin-argumentless-call-parentheses/index.js';
 import atRuleConditionalNoParentheses from './rules/at-rule-conditional-no-parentheses/index.js';
+import atElseEmptyLineBefore from './rules/at-else-empty-line-before/index.js';
+import dollarVariableEmptyLineBefore from './rules/dollar-variable-empty-line-before/index.js';
+import dollarVariableEmptyLineAfter from './rules/dollar-variable-empty-line-after/index.js';
+import doubleSlashCommentEmptyLineBefore from './rules/double-slash-comment-empty-line-before/index.js';
 import blockNoRedundantNesting from './rules/block-no-redundant-nesting/index.js';
 import functionNoUnknown from './rules/function-no-unknown/index.js';
 import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-underscore/index.js';
@@ -173,6 +177,10 @@ const rules: stylelint.Plugin[] = [
   atElseIfParenthesesSpaceBefore,
   atMixinArgumentlessCallParentheses,
   atRuleConditionalNoParentheses,
+  atElseEmptyLineBefore,
+  dollarVariableEmptyLineBefore,
+  dollarVariableEmptyLineAfter,
+  doubleSlashCommentEmptyLineBefore,
 ];
 
 export default rules.map(withoutEdits);
