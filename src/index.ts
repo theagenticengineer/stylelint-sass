@@ -56,6 +56,9 @@ import atFunctionNamedArguments from './rules/at-function-named-arguments/index.
 import dollarVariableDefault from './rules/dollar-variable-default/index.js';
 import dollarVariableFirstInBlock from './rules/dollar-variable-first-in-block/index.js';
 import dollarVariableNoNamespacedAssignment from './rules/dollar-variable-no-namespaced-assignment/index.js';
+import noDollarVariables from './rules/no-dollar-variables/index.js';
+import mediaFeatureValueDollarVariable from './rules/media-feature-value-dollar-variable/index.js';
+import declarationNestedProperties from './rules/declaration-nested-properties/index.js';
 import blockNoRedundantNesting from './rules/block-no-redundant-nesting/index.js';
 import functionNoUnknown from './rules/function-no-unknown/index.js';
 import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-underscore/index.js';
@@ -151,6 +154,9 @@ const rules: stylelint.Plugin[] = [
   dollarVariableDefault,
   dollarVariableFirstInBlock,
   dollarVariableNoNamespacedAssignment,
+  noDollarVariables,
+  mediaFeatureValueDollarVariable,
+  declarationNestedProperties,
 ];
 
 export default rules.map(withoutEdits);

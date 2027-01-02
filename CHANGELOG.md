@@ -130,6 +130,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `sass/dollar-variable-first-in-block` asks for the variables of a block above its other
     statements, where the move keeps the CSS.
   - `sass/dollar-variable-no-namespaced-assignment` reports `config.$gap: 3px`.
+- Three opt-in rules that ban or require a feature of Sass ([#281]):
+  - `sass/no-dollar-variables` reports each declaration of a variable. `ignoreInside` and
+    `ignoreInsideAtRules` accept the variables of some blocks.
+  - `sass/media-feature-value-dollar-variable` requires or disallows a variable as the value of a
+    media feature, also in a range such as `(400px <= width <= 700px)`.
+  - `sass/declaration-nested-properties` requires or disallows nested properties, such as `size` under
+    `font:`.
 
 ### Changed
 
@@ -576,3 +583,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#275]: https://github.com/theagenticengineer/stylelint-sass/issues/275
 [#277]: https://github.com/theagenticengineer/stylelint-sass/issues/277
 [#279]: https://github.com/theagenticengineer/stylelint-sass/issues/279
+[#281]: https://github.com/theagenticengineer/stylelint-sass/issues/281
