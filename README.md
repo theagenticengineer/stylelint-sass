@@ -335,6 +335,9 @@ export default {
 | [`sass/no-dollar-variables`](docs/rules/no-dollar-variables.md)                                                                   | off          | Best Practices |
 | [`sass/media-feature-value-dollar-variable`](docs/rules/media-feature-value-dollar-variable.md)                                   | off          | Best Practices |
 | [`sass/declaration-nested-properties`](docs/rules/declaration-nested-properties.md)                                               | off          | Best Practices |
+| [`sass/dollar-variable-colon-space-after`](docs/rules/dollar-variable-colon-space-after.md)                                       | off          | Best Practices |
+| [`sass/dollar-variable-colon-space-before`](docs/rules/dollar-variable-colon-space-before.md)                                     | off          | Best Practices |
+| [`sass/dollar-variable-colon-newline-after`](docs/rules/dollar-variable-colon-newline-after.md)                                   | off          | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -452,6 +455,9 @@ A rule with the default `off` is opt-in. Turn it on in `rules`, or in `rules` of
 - `sass/no-dollar-variables`
 - `sass/media-feature-value-dollar-variable`
 - `sass/declaration-nested-properties`
+- `sass/dollar-variable-colon-space-after`
+- `sass/dollar-variable-colon-space-before`
+- `sass/dollar-variable-colon-newline-after`
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.

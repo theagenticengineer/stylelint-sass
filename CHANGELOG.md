@@ -137,6 +137,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     media feature, also in a range such as `(400px <= width <= 700px)`.
   - `sass/declaration-nested-properties` requires or disallows nested properties, such as `size` under
     `font:`.
+- Three opt-in rules for the colon of a variable ([#282]):
+  - `sass/dollar-variable-colon-space-after` asks for `$gap: 1px` with `"always"`, and for
+    `$gap:1px` with `"never"`.
+  - `sass/dollar-variable-colon-space-before` reports `$gap : 1px` with `"never"`, and asks for it
+    with `"always"`.
+  - `sass/dollar-variable-colon-newline-after` asks for a line break before a value on several
+    lines, and accepts a map beside its colon.
 
 ### Changed
 
@@ -584,3 +591,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#277]: https://github.com/theagenticengineer/stylelint-sass/issues/277
 [#279]: https://github.com/theagenticengineer/stylelint-sass/issues/279
 [#281]: https://github.com/theagenticengineer/stylelint-sass/issues/281
+[#282]: https://github.com/theagenticengineer/stylelint-sass/issues/282
