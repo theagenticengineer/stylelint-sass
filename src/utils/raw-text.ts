@@ -7,8 +7,16 @@ import { inCssFunction } from './css-functions.js';
 import { interpolationEnd } from './interpolation.js';
 import { commentRanges, nodeText } from './source.js';
 
-/** A CJK letter, which `\p{L}` matches, that stands for an interpolation, so the text around it stays one word. */
-const INTERPOLATED = '\u3400';
+/**
+ * A CJK letter, which `\p{L}` matches, that stands for an interpolation, so the text around it stays
+ * one word.
+ *
+ * @example
+ * ```ts
+ * rawText('!#{$a}').includes(INTERPOLATED); // true
+ * ```
+ */
+export const INTERPOLATED = '\u3400';
 
 /**
  * Hides each part of a text where a `$` or a call is no mistake. Every index stays the same.
@@ -25,16 +33,48 @@ const INTERPOLATED = '\u3400';
  * ```
  */
 export function rawText(text: string): string {
-  let raw = text;
-  for (const [start, end] of commentRanges(text)) {
-    raw = raw.slice(0, start) + ' '.repeat(end - start) + raw.slice(end);
+  return hideQuoted(hideRanges(text, commentRanges(text)));
+}
+
+/**
+ * Writes spaces in place of parts of a text.
+ *
+ * @param text - A source text
+ * @param ranges - The index of the start and the end of each part, in source order
+ * @returns The text with the parts hidden, and the same length
+ *
+ * @example
+ * ```ts
+ * hideRanges('a // b', [[2, 6]]); // 'a     '
+ * ```
+ */
+export function hideRanges(text: string, ranges: readonly [number, number][]): string {
+  let hidden = '';
+  for (const [start, end] of ranges) {
+    hidden += text.slice(hidden.length, start) + ' '.repeat(end - start);
   }
+  return hidden + text.slice(hidden.length);
+}
+
+/**
+ * Hides each string, each escaped character and each interpolation of a text with no comment.
+ *
+ * @param raw - A source text
+ * @param filler - The character in place of a string and an escaped character
+ * @returns The text with the parts hidden, and a run of {@link INTERPOLATED} for an interpolation
+ *
+ * @example
+ * ```ts
+ * hideQuoted('"a" b', '"'); // '""" b'
+ * ```
+ */
+export function hideQuoted(raw: string, filler = ' '): string {
   let hidden = '';
   while (hidden.length < raw.length) {
     const i = hidden.length;
     const char = raw[i]!;
     if (char === '\\') {
-      hidden += '  ';
+      hidden += filler.repeat(2);
     } else if (raw.startsWith('#{', i)) {
       hidden += INTERPOLATED.repeat(interpolationEnd(raw, i) - i);
     } else if (char === '"' || char === "'") {
@@ -44,10 +84,27 @@ export function rawText(text: string): string {
         else if (raw.startsWith('#{', end)) end = interpolationEnd(raw, end);
         else end++;
       }
-      hidden += ' '.repeat(end + 1 - i);
+      hidden += filler.repeat(end + 1 - i);
     } else hidden += char;
   }
   return hidden;
+}
+
+/**
+ * Tells whether Sass writes the value of a declaration as text: a custom property, and the `result`
+ * of a function of CSS.
+ *
+ * @param decl - A declaration of the sass-parser tree
+ * @returns `true` for text, `false` for a value that Sass evaluates
+ *
+ * @example
+ * ```ts
+ * // --gap: $a
+ * hasRawValue(decl); // true
+ * ```
+ */
+export function hasRawValue(decl: Declaration): boolean {
+  return decl.prop.startsWith('--') || (/^result$/i.test(decl.prop) && inCssFunction(decl));
 }
 
 /**
@@ -66,8 +123,7 @@ export function rawText(text: string): string {
  * ```
  */
 export function rawValueText(decl: Declaration): string | null {
-  const isRaw = decl.prop.startsWith('--') || (/^result$/i.test(decl.prop) && inCssFunction(decl));
-  if (!isRaw) return null;
+  if (!hasRawValue(decl)) return null;
   const raw = rawText(nodeText(decl));
   const value = raw.indexOf(':') + 1;
   return ' '.repeat(value) + raw.slice(value);

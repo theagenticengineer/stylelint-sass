@@ -137,6 +137,7 @@ Stylelint 17.8 is the oldest supported release. "Tier" tells where a `core` rule
 
 ## Rules only in stylelint-sass
 
+- `sass/annotation-no-unknown`: Disallow an unknown annotation, such as `!importnt`, and an `!important` before the end of a value.
 - `sass/declaration-block-no-duplicate-properties`: Disallow duplicate properties within declaration blocks, including nested properties.
 - `sass/declaration-block-no-redundant-longhand-properties`: Disallow longhand properties that one shorthand property can replace.
 - `sass/declaration-no-important`: Disallow !important within declarations.
@@ -149,6 +150,7 @@ Stylelint 17.8 is the oldest supported release. "Tier" tells where a `core` rule
 - `sass/function-if-no-legacy-syntax`: Disallow the old syntax of `if()`, with commas between the arguments.
 - `sass/function-meta-no-escaped-string-name`: Disallow a string that needs an escape as a name in a function of `sass:meta`.
 - `sass/function-no-list-slash`: Disallow `list.slash()`, which Dart Sass 2 deprecates.
+- `sass/keyframe-declaration-no-important`: Disallow `!important` in a keyframe.
 - `sass/load-no-private-configuration`: Disallow a private variable in the configuration of a module.
 - `sass/mixins-before-declarations`: Require @include before declarations.
 - `sass/no-color-literals`: Disallow color literals outside variable declarations.

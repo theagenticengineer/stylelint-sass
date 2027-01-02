@@ -1307,6 +1307,15 @@
     }
   },
   "stylelint-sass": {
+    "sass/annotation-no-unknown": {
+      "purpose": "Disallow an unknown annotation, such as `!importnt`, and an `!important` before the end of a value.",
+      "proof": [
+        {
+          "file": "u-annotation-no-unknown.sass",
+          "lines": [2, 5, 7]
+        }
+      ]
+    },
     "sass/declaration-block-no-duplicate-properties": {
       "purpose": "Disallow duplicate properties within declaration blocks, including nested properties.",
       "proof": [
@@ -1432,6 +1441,15 @@
       "proof": [
         {
           "file": "u-function-no-list-slash.sass",
+          "lines": [3]
+        }
+      ]
+    },
+    "sass/keyframe-declaration-no-important": {
+      "purpose": "Disallow `!important` in a keyframe.",
+      "proof": [
+        {
+          "file": "u-keyframe-declaration-no-important.sass",
           "lines": [3]
         }
       ]
