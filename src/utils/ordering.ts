@@ -13,7 +13,7 @@ import { isAtRule, isDeclaration, isRule } from './ast.js';
 export type ChildKind = 'extend' | 'include' | 'variable' | 'declaration' | 'nested-rule' | 'other';
 
 /** The name of a Sass variable, also with the namespace of a module: `$gap` and `config.$gap`. */
-const VARIABLE = /^(?:[^$.#]+\.)?\$/;
+export const VARIABLE = /^(?:[^$.#]+\.)?\$/;
 
 /**
  * Classifies a PostCSS child node for ordering purposes. A variable writes no CSS, so it has a kind

@@ -40,18 +40,21 @@
       ]
     },
     "at-else-empty-line-before": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require an empty line or disallow empty lines before `@`-else.",
-      "reason": "A blank line before @else compiles in .sass and recommended reports nothing.",
-      "issue": 173,
+      "by": "sass/at-else-empty-line-before",
+      "reason": "Takes the option of the counterpart. Accepts `@elseif`, which Dart Sass 2 writes to the CSS. Report-only.",
       "proof": [
         {
           "file": "at-else-empty-line-before.sass",
-          "lines": []
+          "lines": [5]
         }
       ],
       "scss_on_sass": "silent",
-      "rank": 32
+      "rank": 32,
+      "options": {
+        "sass/at-else-empty-line-before": ["never"]
+      }
     },
     "at-else-if-parentheses-space-before": {
       "state": "covered",
@@ -553,32 +556,38 @@
       }
     },
     "dollar-variable-empty-line-after": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require an empty line or disallow empty lines after `$`-variable declarations.",
-      "reason": "recommended reports nothing on a variable followed directly by a rule.",
-      "issue": 173,
+      "by": "sass/dollar-variable-empty-line-after",
+      "reason": "Takes the options of the counterpart. Never reports the empty line after a block, and accepts both forms above `@else`. Report-only.",
       "proof": [
         {
           "file": "dollar-variable-empty-line-after.sass",
-          "lines": []
+          "lines": [1]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 41
+      "rank": 41,
+      "options": {
+        "sass/dollar-variable-empty-line-after": ["always"]
+      }
     },
     "dollar-variable-empty-line-before": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require an empty line or disallow empty lines before `$`-variable declarations.",
-      "reason": "recommended reports nothing on a variable after a declaration.",
-      "issue": 173,
+      "by": "sass/dollar-variable-empty-line-before",
+      "reason": "Takes the options of the counterpart. Reads the variable of a module too. A comment at the end of a line is no comment for the options. Report-only.",
       "proof": [
         {
           "file": "dollar-variable-empty-line-before.sass",
-          "lines": []
+          "lines": [3]
         }
       ],
       "scss_on_sass": "reports",
-      "rank": 34
+      "rank": 34,
+      "options": {
+        "sass/dollar-variable-empty-line-before": ["always"]
+      }
     },
     "dollar-variable-first-in-block": {
       "state": "covered",
@@ -658,18 +667,21 @@
       "scss_on_sass": "reports"
     },
     "double-slash-comment-empty-line-before": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require or disallow an empty line before `//`-comments.",
-      "reason": "recommended reports nothing on a \"//\" comment with no blank line before it.",
-      "issue": 173,
+      "by": "sass/double-slash-comment-empty-line-before",
+      "reason": "Takes the options of the counterpart. Reads the `//` lines below each other as one comment. Report-only.",
       "proof": [
         {
           "file": "double-slash-comment-empty-line-before.sass",
-          "lines": []
+          "lines": [3]
         }
       ],
       "scss_on_sass": "silent",
-      "rank": 35
+      "rank": 35,
+      "options": {
+        "sass/double-slash-comment-empty-line-before": ["always"]
+      }
     },
     "double-slash-comment-inline": {
       "state": "covered",

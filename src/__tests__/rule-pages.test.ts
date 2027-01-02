@@ -350,6 +350,7 @@ describe('the rule pages', () => {
 
   // A repair of this page must not end in a report of another rule.
   const repaired = new Set([
+    'sass/at-else-empty-line-before',
     'sass/at-else-if-parentheses-space-before',
     'sass/at-function-parentheses-space-before',
     'sass/at-mixin-argumentless-call-parentheses',
@@ -359,6 +360,9 @@ describe('the rule pages', () => {
     'sass/dollar-variable-colon-newline-after',
     'sass/dollar-variable-colon-space-after',
     'sass/dollar-variable-colon-space-before',
+    'sass/dollar-variable-empty-line-after',
+    'sass/dollar-variable-empty-line-before',
+    'sass/double-slash-comment-empty-line-before',
     'sass/media-feature-value-dollar-variable',
     'sass/no-dollar-variables',
     'sass/no-unused-private-members',

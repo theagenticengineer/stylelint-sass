@@ -343,6 +343,10 @@ export default {
 | [`sass/at-else-if-parentheses-space-before`](docs/rules/at-else-if-parentheses-space-before.md)                                   | off          | Best Practices |
 | [`sass/at-mixin-argumentless-call-parentheses`](docs/rules/at-mixin-argumentless-call-parentheses.md)                             | off          | Best Practices |
 | [`sass/at-rule-conditional-no-parentheses`](docs/rules/at-rule-conditional-no-parentheses.md)                                     | off          | Best Practices |
+| [`sass/at-else-empty-line-before`](docs/rules/at-else-empty-line-before.md)                                                       | off          | Best Practices |
+| [`sass/dollar-variable-empty-line-before`](docs/rules/dollar-variable-empty-line-before.md)                                       | off          | Best Practices |
+| [`sass/dollar-variable-empty-line-after`](docs/rules/dollar-variable-empty-line-after.md)                                         | off          | Best Practices |
+| [`sass/double-slash-comment-empty-line-before`](docs/rules/double-slash-comment-empty-line-before.md)                             | off          | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -419,6 +423,9 @@ With these settings, a mistake in one of these places gets no report:
 - the style of the text: empty lines, a long color such as `#ffffff`, and the case of `CALC()` or
   `BLOCK`
 
+For the empty lines around a variable, above a `//` comment and above `@else`, turn on the four
+opt-in rules of this plugin with `empty-line` in their names.
+
 To check the case of keywords in declarations, turn `value-keyword-case` on in `rules` of your
 `.sass` override. This option skips variables, and `family` and `name` in a nested property:
 
@@ -468,6 +475,10 @@ A rule with the default `off` is opt-in. Turn it on in `rules`, or in `rules` of
 - `sass/at-else-if-parentheses-space-before`
 - `sass/at-mixin-argumentless-call-parentheses`
 - `sass/at-rule-conditional-no-parentheses`
+- `sass/at-else-empty-line-before`
+- `sass/dollar-variable-empty-line-before`
+- `sass/dollar-variable-empty-line-after`
+- `sass/double-slash-comment-empty-line-before`
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.

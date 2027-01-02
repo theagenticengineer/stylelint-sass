@@ -86,6 +86,24 @@ describe('parity with stylelint-scss', () => {
   const partialEntry = (changed: Inputs) =>
     Object.assign(changed.decisions['stylelint-scss']['at-if-no-null']!, { state: 'partial' });
 
+  /**
+   * Turns the decision of `partial-no-import` into a missing one. The plugin ships no rule of that
+   * name, so the rest of the decisions still holds.
+   *
+   * @param changed - The inputs of a parity run
+   * @returns The entry, for a test to break
+   */
+  const missingEntry = (changed: Inputs) => {
+    const entry = changed.decisions['stylelint-scss']['partial-no-import']!;
+    const proof = [{ file: '_partial-no-import.sass', lines: [] }];
+    delete entry.by;
+    return Object.assign(entry, { state: 'missing', issue: 173, proof }) as Entry;
+  };
+
+  it('accepts a missing rule with its issue', async () => {
+    expect(await problemsAfter((changed) => void missingEntry(changed))).toEqual([]);
+  });
+
   describe('fails', () => {
     it('on a counterpart rule with no decision, by name', async () => {
       const problems = await problemsAfter((changed) => {
@@ -153,11 +171,9 @@ describe('parity with stylelint-scss', () => {
 
     it('on a missing rule with no issue', async () => {
       const problems = await problemsAfter((changed) => {
-        delete changed.decisions['stylelint-scss']['dollar-variable-empty-line-after']!.issue;
+        delete missingEntry(changed).issue;
       });
-      expect(problems).toEqual([
-        '`dollar-variable-empty-line-after`: a missing rule names its issue',
-      ]);
+      expect(problems).toEqual(['`partial-no-import`: a missing rule names its issue']);
     });
 
     it('on a missing rule that the plugin ships', async () => {
@@ -195,22 +211,20 @@ describe('parity with stylelint-scss', () => {
 
     it('on an unknown state', async () => {
       const problems = await problemsAfter((changed) => {
-        changed.decisions['stylelint-scss']['dollar-variable-empty-line-after']!.state = 'later';
+        missingEntry(changed).state = 'later';
       });
       expect(problems).toEqual([
-        '`dollar-variable-empty-line-after`: the state is one of covered, core, partial, missing, excluded',
+        '`partial-no-import`: the state is one of covered, core, partial, missing, excluded',
       ]);
     });
 
     it('on a proof case that does not exist', async () => {
       const problems = await problemsAfter((changed) => {
-        changed.decisions['stylelint-scss']['dollar-variable-empty-line-after']!.proof = [
-          { file: 'absent.sass' },
-        ];
+        missingEntry(changed).proof = [{ file: 'absent.sass' }];
       });
       expect(problems).toEqual([
-        '`dollar-variable-empty-line-after`: the proof case absent.sass does not exist',
-        'unused case: no decision names parity/cases/dollar-variable-empty-line-after.sass',
+        '`partial-no-import`: the proof case absent.sass does not exist',
+        'unused case: no decision names parity/cases/_partial-no-import.sass',
       ]);
     });
 
@@ -251,12 +265,12 @@ describe('parity with stylelint-scss', () => {
 
       it('a missing entry flipped to covered, with its proof untouched', async () => {
         const problems = await problemsAfter((changed) => {
-          const entry = scssEntry(changed, 'dollar-variable-empty-line-after');
+          const entry = missingEntry(changed);
           Object.assign(entry, { state: 'covered', by: 'sass/no-debug' });
           delete entry.issue;
         });
         expect(problems).toContain(
-          '`dollar-variable-empty-line-after`: a covered entry has one proof or more with a reported line',
+          '`partial-no-import`: a covered entry has one proof or more with a reported line',
         );
       });
 
@@ -307,7 +321,7 @@ describe('parity with stylelint-scss', () => {
 
       it('a missing entry with a proof that has no `lines`', async () => {
         const problems = await problemsAfter((changed) => {
-          delete scssEntry(changed, 'dollar-variable-empty-line-after').proof[0]!.lines;
+          delete missingEntry(changed).proof[0]!.lines;
         });
         expect(problems).toHaveLength(1);
         expect(problems[0]).toContain('lists its lines');
@@ -315,11 +329,9 @@ describe('parity with stylelint-scss', () => {
 
       it('`by` on a missing entry', async () => {
         const problems = await problemsAfter((changed) => {
-          scssEntry(changed, 'dollar-variable-empty-line-after').by = 'sass/no-debug';
+          missingEntry(changed).by = 'sass/no-debug';
         });
-        expect(problems).toContain(
-          '`dollar-variable-empty-line-after`: a missing entry names no rule in `by`',
-        );
+        expect(problems).toContain('`partial-no-import`: a missing entry names no rule in `by`');
       });
 
       it('`by` on an excluded entry', async () => {
@@ -347,13 +359,12 @@ describe('parity with stylelint-scss', () => {
 
       it('an excluded counterpart rule with a case that shows nothing', async () => {
         const problems = await problemsAfter((changed) => {
-          Object.assign(scssEntry(changed, 'dollar-variable-empty-line-after'), {
-            state: 'excluded',
-          });
-          delete scssEntry(changed, 'dollar-variable-empty-line-after').issue;
+          const entry = missingEntry(changed);
+          entry.state = 'excluded';
+          delete entry.issue;
         });
         expect(problems).toEqual([
-          '`dollar-variable-empty-line-after`: an excluded entry shows a syntax error (`error: true`), ' +
+          '`partial-no-import`: an excluded entry shows a syntax error (`error: true`), ' +
             'or the lines that the stylelint-scss rule reports on the case',
         ]);
       });

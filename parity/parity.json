@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 63, "core": 2, "partial": 0, "missing": 4, "excluded": 4 },
+    "stylelint_scss": { "covered": 67, "core": 2, "partial": 0, "missing": 0, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -68,11 +68,17 @@
       "name": "at-else-empty-line-before",
       "purpose": "Require an empty line or disallow empty lines before `@`-else.",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "A blank line before @else compiles in .sass and recommended reports nothing.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/at-else-empty-line-before.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/at-else-empty-line-before",
+      "reason": "Takes the option of the counterpart. Accepts `@elseif`, which Dart Sass 2 writes to the CSS. Report-only.",
+      "issue": null,
+      "options": { "sass/at-else-empty-line-before": ["never"] },
+      "proof": [
+        {
+          "file": "parity/cases/at-else-empty-line-before.sass",
+          "reported": ["5:sass/at-else-empty-line-before"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "silent",
       "value_rank": 32
     },
@@ -689,11 +695,17 @@
       "name": "dollar-variable-empty-line-after",
       "purpose": "Require an empty line or disallow empty lines after `$`-variable declarations.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on a variable followed directly by a rule.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/dollar-variable-empty-line-after.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/dollar-variable-empty-line-after",
+      "reason": "Takes the options of the counterpart. Never reports the empty line after a block, and accepts both forms above `@else`. Report-only.",
+      "issue": null,
+      "options": { "sass/dollar-variable-empty-line-after": ["always"] },
+      "proof": [
+        {
+          "file": "parity/cases/dollar-variable-empty-line-after.sass",
+          "reported": ["1:sass/dollar-variable-empty-line-after"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 41
     },
@@ -701,11 +713,17 @@
       "name": "dollar-variable-empty-line-before",
       "purpose": "Require an empty line or disallow empty lines before `$`-variable declarations.",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on a variable after a declaration.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/dollar-variable-empty-line-before.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/dollar-variable-empty-line-before",
+      "reason": "Takes the options of the counterpart. Reads the variable of a module too. A comment at the end of a line is no comment for the options. Report-only.",
+      "issue": null,
+      "options": { "sass/dollar-variable-empty-line-before": ["always"] },
+      "proof": [
+        {
+          "file": "parity/cases/dollar-variable-empty-line-before.sass",
+          "reported": ["3:sass/dollar-variable-empty-line-before"]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 34
     },
@@ -820,12 +838,16 @@
       "name": "double-slash-comment-empty-line-before",
       "purpose": "Require or disallow an empty line before `//`-comments.",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on a \"//\" comment with no blank line before it.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/double-slash-comment-empty-line-before",
+      "reason": "Takes the options of the counterpart. Reads the `//` lines below each other as one comment. Report-only.",
+      "issue": null,
+      "options": { "sass/double-slash-comment-empty-line-before": ["always"] },
       "proof": [
-        { "file": "parity/cases/double-slash-comment-empty-line-before.sass", "reported": [] }
+        {
+          "file": "parity/cases/double-slash-comment-empty-line-before.sass",
+          "reported": ["3:sass/double-slash-comment-empty-line-before"]
+        }
       ],
       "stylelint_scss_rule_on_sass": "silent",
       "value_rank": 35
