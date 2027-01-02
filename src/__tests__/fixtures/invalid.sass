@@ -111,3 +111,15 @@ $dupVar: blue
 .unknown-property
   font:
     sise: 12px
+
+// sass/declaration-property-value-no-unknown: `blok` is no value of `display`
+.unknown-value
+  display: blok
+
+// sass/declaration-nested-properties-no-divided-groups: `font:` is written in two groups
+.divided-groups
+  font:
+    size: 12px
+  top: 0
+  font:
+    weight: 700

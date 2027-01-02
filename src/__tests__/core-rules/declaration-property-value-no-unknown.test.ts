@@ -32,8 +32,8 @@ describe(`${RULE} on .sass`, () => {
   });
 
   // The nested-property false positive keeps it out.
-  it('stays out of recommended, and recommended passes none of the removed *syntax options', () => {
-    expect(recommended.rules).not.toHaveProperty(RULE);
+  it('is off in recommended, and recommended passes none of the removed *syntax options', () => {
+    expect(recommended.rules).toHaveProperty(RULE, null);
     expect(JSON.stringify(recommended)).not.toMatch(/propertiesSyntax|typesSyntax/);
   });
 });

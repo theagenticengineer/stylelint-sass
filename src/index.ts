@@ -31,6 +31,8 @@ import noColorLiterals from './rules/no-color-literals/index.js';
 import operatorNoUnspaced from './rules/operator-no-unspaced/index.js';
 import selectorNoAdjacentCompounds from './rules/selector-no-adjacent-compounds/index.js';
 import propertyNoUnknown from './rules/property-no-unknown/index.js';
+import declarationPropertyValueNoUnknown from './rules/declaration-property-value-no-unknown/index.js';
+import declarationNestedPropertiesNoDividedGroups from './rules/declaration-nested-properties-no-divided-groups/index.js';
 
 const rules: stylelint.Plugin[] = [
   noDebug,
@@ -58,6 +60,8 @@ const rules: stylelint.Plugin[] = [
   operatorNoUnspaced,
   selectorNoAdjacentCompounds,
   propertyNoUnknown,
+  declarationPropertyValueNoUnknown,
+  declarationNestedPropertiesNoDividedGroups,
 ];
 
 export default rules;

@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 13, "core": 3, "partial": 9, "missing": 44, "excluded": 4 },
+    "stylelint_scss": { "covered": 15, "core": 3, "partial": 9, "missing": 42, "excluded": 4 },
     "core_since_17_8": { "covered": 0, "core": 5, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -441,32 +441,56 @@
       "name": "declaration-nested-properties-no-divided-groups",
       "purpose": "Disallow nested properties of the same \"namespace\" to be divided into multiple groups.",
       "scss_config": "recommended",
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on two \"font:\" groups in one block.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/declaration-nested-properties-no-divided-groups",
+      "reason": "Reports each group of a nested property that has more than one group in a block. A group in a nested rule is a group of another block.",
+      "issue": 183,
       "proof": [
         {
           "file": "parity/cases/declaration-nested-properties-no-divided-groups.sass",
-          "reported": []
+          "reported": [
+            "2:sass/declaration-nested-properties-no-divided-groups",
+            "5:sass/declaration-nested-properties-no-divided-groups"
+          ]
+        },
+        {
+          "file": "parity/cases/x-declaration-nested-properties-no-divided-groups.sass",
+          "reported": [
+            "2:sass/declaration-nested-properties-no-divided-groups",
+            "5:sass/declaration-nested-properties-no-divided-groups",
+            "8:sass/declaration-nested-properties-no-divided-groups",
+            "10:sass/declaration-nested-properties-no-divided-groups"
+          ]
         }
       ],
-      "stylelint_scss_rule_on_sass": "silent",
-      "value_rank": 16
+      "stylelint_scss_rule_on_sass": "silent"
     },
     {
       "name": "declaration-property-value-no-unknown",
       "purpose": "Disallow unknown values for properties within declarations.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"display: blok\"; the core rule is off because Sass nested properties make it report an empty value (README).",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/declaration-property-value-no-unknown",
+      "reason": "Reports an unknown value, by the full name of a nested property. A value with a Sass expression, such as a variable, a Sass function or an operator, stays silent.",
+      "issue": 183,
       "proof": [
-        { "file": "parity/cases/declaration-property-value-no-unknown.sass", "reported": [] }
+        {
+          "file": "parity/cases/declaration-property-value-no-unknown.sass",
+          "reported": ["2:sass/declaration-property-value-no-unknown"]
+        },
+        {
+          "file": "parity/cases/x-declaration-property-value-no-unknown.sass",
+          "reported": [
+            "4:sass/declaration-property-value-no-unknown",
+            "5:sass/declaration-property-value-no-unknown",
+            "6:sass/declaration-property-value-no-unknown",
+            "6:sass/no-color-literals",
+            "7:sass/no-color-literals",
+            "11:sass/no-color-literals"
+          ]
+        }
       ],
-      "stylelint_scss_rule_on_sass": "crashes",
-      "value_rank": 4
+      "stylelint_scss_rule_on_sass": "crashes"
     },
     {
       "name": "dimension-no-non-numeric-values",

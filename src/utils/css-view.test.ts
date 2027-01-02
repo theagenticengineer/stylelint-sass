@@ -224,6 +224,17 @@ describe('buildCssView', () => {
     expect(decl!.value).toHaveLength(source.length);
   });
 
+  it('takes another text for a value, and keeps the source of it', () => {
+    const root = sass.parse('.a\n  border: 1px solid blue\n');
+    const result = { processor: postcss() } as unknown as Result;
+    const view = buildCssView(root, result, (value, name) =>
+      name === 'border' ? value.replace('blue', 'red ') : value,
+    );
+    const [decl] = declarationsOf(view);
+    expect(decl!.value).toBe('1px solid red ');
+    expect(view.origin(decl)?.text.value).toBe('1px solid blue');
+  });
+
   it('has a text of its own, with one line for each declaration', () => {
     const view = viewOf('.a\n  font:\n    size: 12px\n  top: 0 !important\n.b\n  color: red\n');
     expect(view.root.source?.input.css).toBe('font-size:12px\ntop:0 !important\ncolor:red');

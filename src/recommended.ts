@@ -74,6 +74,7 @@ export default {
     // `sass/*` rule below runs it on the CSS view. A config that is listed before
     // `recommended` can turn the core rule on.
     'property-no-unknown': null,
+    'declaration-property-value-no-unknown': null,
     ...availableNewerCoreRules,
 
     // Disabled pending sass-parser support for Declaration.important:
@@ -111,5 +112,7 @@ export default {
     'sass/operator-no-unspaced': NO_FIX,
     'sass/selector-no-adjacent-compounds': true,
     'sass/property-no-unknown': true,
+    'sass/declaration-property-value-no-unknown': true,
+    'sass/declaration-nested-properties-no-divided-groups': true,
   },
 };

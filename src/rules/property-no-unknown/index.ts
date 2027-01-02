@@ -18,6 +18,7 @@ import type { AtRule, Node, Rule } from 'postcss';
 import stylelint from 'stylelint';
 import { checkCssView, cssView } from '../../utils/css-view.js';
 import { isDescriptor } from '../../utils/descriptors.js';
+import { matchesOption } from '../../utils/patterns.js';
 import { rangeInNode } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
@@ -53,22 +54,6 @@ const messages = utils.ruleMessages(ruleName, {
  * @returns `true` for the values that the core rule accepts in its lists
  */
 const isPattern = (value: unknown): boolean => typeof value === 'string' || value instanceof RegExp;
-
-/**
- * Tells whether a name matches one entry of an option list.
- *
- * @param list - The option value: a string, a regular expression, or a list of them
- * @param name - The name to match
- * @returns `true` when one entry is the name, or a `/pattern/` that matches it
- */
-function matches(list: unknown, name: string): boolean {
-  return [list].flat().some((entry) => {
-    if (entry instanceof RegExp) return entry.test(name);
-    if (typeof entry !== 'string') return false;
-    const pattern = /^\/(.+)\/([a-z]*)$/.exec(entry);
-    return pattern ? new RegExp(pattern[1]!, pattern[2]).test(name) : entry === name;
-  });
-}
 
 /**
  * Stylelint rule function for `sass/property-no-unknown`.
@@ -116,10 +101,10 @@ const ruleFunction: stylelint.Rule = (primary, secondaryOptions) => {
       if (descriptorPlace && names.some((name) => isDescriptor(result, name))) return;
       let rule: Rule | undefined;
       for (let node: Node | undefined = origin.declaration.parent; node; node = node.parent) {
-        if (node.type === 'atrule' && matches(ignoreAtRules, (node as AtRule).name)) return;
+        if (node.type === 'atrule' && matchesOption(ignoreAtRules, (node as AtRule).name)) return;
         if (node.type === 'rule') rule ??= node as Rule;
       }
-      if (rule && matches(ignoreSelectors, rule.selector)) return;
+      if (rule && matchesOption(ignoreSelectors, rule.selector)) return;
       utils.report({
         message: messages.rejected,
         messageArgs: [origin.name],

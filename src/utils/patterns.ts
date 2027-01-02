@@ -62,6 +62,28 @@ export function matchesPattern(name: string, pattern: RegExp): boolean {
   return pattern.test(name);
 }
 
+/**
+ * Tells whether a name matches one entry of an option list.
+ *
+ * @param list - The option value: a string, a regular expression, or a list of them
+ * @param name - The name to match
+ * @returns `true` when one entry is the name, or a `/pattern/` that matches it
+ *
+ * @example
+ * ```ts
+ * matchesOption(['color', '/^font-/'], 'font-size'); // true
+ * matchesOption('color', 'font-size'); // false
+ * ```
+ */
+export function matchesOption(list: unknown, name: string): boolean {
+  return [list].flat().some((entry) => {
+    if (entry instanceof RegExp) return entry.test(name);
+    if (typeof entry !== 'string') return false;
+    const pattern = /^\/(.+)\/([a-z]*)$/.exec(entry);
+    return pattern ? new RegExp(pattern[1]!, pattern[2]).test(name) : entry === name;
+  });
+}
+
 /** Matches one CSS escape: up to six hex digits plus one optional whitespace, or one character. */
 const CSS_ESCAPE = /\\(?:([0-9a-fA-F]{1,6})[ \t\n\r\f]?|([^\n\r\f0-9a-fA-F]))/g;
 
