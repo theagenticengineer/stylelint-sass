@@ -1,0 +1,12 @@
+@use "sass:string"
+@use "sass:string" as s
+$x: b
+$y: b !default
+$a: string.unquote(b)
+$b: s.unquote($x)
+$c: unquote(b + 1px)
+$d: string.unquote("b")
+$e: string.unquote($y)
+@if string.unquote(b) == $x
+  a
+    top: 0

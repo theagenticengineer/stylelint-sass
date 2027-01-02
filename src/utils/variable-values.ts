@@ -24,6 +24,7 @@ const FLOW_CONTROL: ReadonlySet<string> = new Set(['if', 'else', 'each', 'for', 
  * @returns `true` when the value comes from a caller or from a list
  */
 function binds(node: Node, name: string): boolean {
+  if (node.type !== 'atrule') return false;
   const { parameters, using, variables = [], variable } = node as Binder;
   const names = [
     ...[...(parameters?.nodes ?? []), ...(using?.nodes ?? [])].map((parameter) => parameter.name),
@@ -48,6 +49,67 @@ function blockOf(decl: Node): Node | undefined {
 }
 
 /**
+ * Lists the assignments that can give a variable its value at a place of the file.
+ *
+ * A block that assigns the variable before the place holds the variable. When the assignment
+ * stands after the place or has `!default`, the value can come from a block around it too, so the
+ * list holds both.
+ *
+ * @param place - The statement that reads the variable
+ * @param name - The name of the variable, without `$`
+ * @returns The assignments, or an empty list when a caller, a loop or another file gives the value
+ *
+ * @example
+ * ```ts
+ * // $name: "slide"
+ * // .a
+ * //   animation-name: $name
+ * assignmentsOf(decl, 'name'); // the declaration of `$name`
+ * ```
+ */
+export function assignmentsOf(place: Node, name: string): VariableDeclaration[] {
+  const wanted = sassName(name);
+  // A default can read a parameter before it: `=box($a, $b: $a)`.
+  if (binds(place, wanted)) return [];
+  const found: VariableDeclaration[] = [];
+  for (
+    let block = place.parent as Container | undefined;
+    block;
+    block = block.parent as Container | undefined
+  ) {
+    if (binds(block, wanted)) return [];
+    const assignments: VariableDeclaration[] = [];
+    let owns = false;
+    let holder: Node | undefined;
+    block.walkDecls((decl) => {
+      if (sassName(decl.prop) !== `$${wanted}`) return;
+      const assignment = decl as unknown as VariableDeclaration;
+      // At the root, a variable of an inner block is another variable, unless it is `!global`.
+      if (block.type === 'root' && blockOf(decl) !== block && !assignment.global) return;
+      // An assignment with `!global` sets the variable of the root, also from inside this block.
+      if (assignment.global && block.type !== 'root') return;
+      if (assignment.global || decl.parent === block) owns = true;
+      // `!default` keeps the value that a block around it gives.
+      const sets = decl.parent === block && !assignment.guarded;
+      if (sets && decl.source!.start!.offset < place.source!.start!.offset) holder = blockOf(decl);
+      assignments.push(assignment);
+    });
+    if (!owns) continue;
+    found.push(...assignments);
+    if (!holder) continue;
+    // The variable of a root `@if` or loop belongs to the root, and `!global` sets it too.
+    if (holder.type === 'root') {
+      (holder as Container).walkDecls((decl) => {
+        const assignment = decl as unknown as VariableDeclaration;
+        if (assignment.global && sassName(decl.prop) === `$${wanted}`) found.push(assignment);
+      });
+    }
+    break;
+  }
+  return found;
+}
+
+/**
  * Tells whether a variable holds a quoted string at a place of the file.
  *
  * The answer is `true` when the block of the variable assigns it, and each assignment is a string
@@ -67,30 +129,13 @@ function blockOf(decl: Node): Node | undefined {
  * ```
  */
 export function holdsQuotedString(place: Node, name: string): boolean {
-  const wanted = sassName(name);
-  for (
-    let block = place.parent as Container | undefined;
-    block;
-    block = block.parent as Container | undefined
-  ) {
-    if (binds(block, wanted)) return false;
-    const assignments: VariableDeclaration[] = [];
-    let owns = false;
-    block.walkDecls((decl) => {
-      if (sassName(decl.prop) !== `$${wanted}`) return;
-      const assignment = decl as unknown as VariableDeclaration;
-      // At the root, a variable of an inner block is another variable, unless it is `!global`.
-      if (block.type === 'root' && blockOf(decl) !== block && !assignment.global) return;
-      // An assignment with `!global` sets the variable of the root, also from inside this block.
-      if (assignment.global && block.type !== 'root') return;
-      if (assignment.global || decl.parent === block) owns = true;
-      assignments.push(assignment);
-    });
-    if (!owns) continue;
-    return assignments.every(({ expression }) => {
-      const { sassType, quotes } = expression as StringExpression;
-      return sassType === 'string' && quotes;
-    });
-  }
-  return false;
+  const assignments = assignmentsOf(place, name);
+  return (
+    assignments.length > 0 &&
+    assignments.every((assignment) => {
+      // PostCSS reads `$a: "b"` in a `.css` file, and its declaration has no expression.
+      const expression = assignment.expression as StringExpression | undefined;
+      return expression?.sassType === 'string' && expression.quotes;
+    })
+  );
 }

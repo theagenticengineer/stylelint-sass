@@ -74,6 +74,16 @@ describe('recommended config', () => {
     expect(results[0]!.warnings.map(({ rule }) => rule)).toEqual(['sass/function-no-unknown']);
   });
 
+  it('reports quote() and unquote() that change nothing', async () => {
+    const code =
+      '@use "sass:string"\n\n$a: string.quote("b")\n$c: string.unquote(d)\n$e: string.quote(f)\n';
+    const { results } = await stylelint.lint({ code, config });
+    expect(results[0]!.warnings.map(({ rule, line }) => `${line} ${rule}`)).toEqual([
+      '3 sass/function-quote-no-quoted-strings-inside',
+      '4 sass/function-unquote-no-unquoted-strings-inside',
+    ]);
+  });
+
   it('reports a line break on each side of an operator', async () => {
     const code = '$a: 1\n$b: ($a +\n  1)\n$c: ($a\n  + 1)\n';
     const { results } = await stylelint.lint({ code, config });

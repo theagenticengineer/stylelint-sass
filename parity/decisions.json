@@ -745,28 +745,36 @@
       "rank": 3
     },
     "function-quote-no-quoted-strings-inside": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow quoted strings inside the quote function",
-      "reason": "On quote(\"x\"), recommended reports only that quote() is global (sass/no-global-function-names), and nothing reports the quoted string.",
-      "issue": 173,
+      "by": "sass/function-quote-no-quoted-strings-inside",
+      "reason": "Reads the global function, `string.quote()`, an alias and `as *`, in each Sass expression. The counterpart reads the global name in a declaration alone. Both read a variable; this rule asks that each assignment holds a string in quotes, and stays silent on `!default` and on an `@function quote` of the file.",
       "proof": [
         {
           "file": "function-quote-no-quoted-strings-inside.sass",
-          "lines": []
+          "lines": [2]
+        },
+        {
+          "file": "x-function-quote-no-quoted-strings-inside.sass",
+          "lines": [5, 6, 7, 10]
         }
       ],
       "scss_on_sass": "crashes",
       "rank": 19
     },
     "function-unquote-no-unquoted-strings-inside": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow unquoted strings inside the unquote function",
-      "reason": "On unquote(x), recommended reports only that unquote() is global (sass/no-global-function-names), and nothing reports the unquoted string.",
-      "issue": 173,
+      "by": "sass/function-unquote-no-unquoted-strings-inside",
+      "reason": "Reads the global function, `string.unquote()`, an alias and `as *`, in each Sass expression. The counterpart reads the global name in a declaration alone, and also reports `unquote(var(--a))` and a call of any function. This rule stays silent when Sass knows the string at run time alone, on `!default`, and on an `@function unquote` of the file.",
       "proof": [
         {
           "file": "function-unquote-no-unquoted-strings-inside.sass",
-          "lines": []
+          "lines": [2]
+        },
+        {
+          "file": "x-function-unquote-no-unquoted-strings-inside.sass",
+          "lines": [5, 6, 7, 10]
         }
       ],
       "scss_on_sass": "crashes",

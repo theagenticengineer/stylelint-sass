@@ -133,5 +133,7 @@ export default {
     'sass/load-partial-extension': 'never',
     'sass/operator-no-newline-after': true,
     'sass/operator-no-newline-before': true,
+    'sass/function-quote-no-quoted-strings-inside': true,
+    'sass/function-unquote-no-unquoted-strings-inside': true,
   },
 };

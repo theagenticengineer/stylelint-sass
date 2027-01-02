@@ -1,0 +1,12 @@
+@use "sass:string"
+@use "sass:string" as s
+$x: "b"
+$y: "b" !default
+$a: string.quote("b")
+$b: s.quote($x)
+$c: quote("b" + 1px)
+$d: string.quote(b)
+$e: string.quote($y)
+@if string.quote("b") == $x
+  a
+    top: 0

@@ -172,6 +172,8 @@ npx stylelint "src/**/*.sass"
 | [`sass/load-partial-extension`](docs/rules/load-partial-extension.md)                                                             | `"never"`    | Module System  |
 | [`sass/operator-no-newline-after`](docs/rules/operator-no-newline-after.md)                                                       | `true`       | Best Practices |
 | [`sass/operator-no-newline-before`](docs/rules/operator-no-newline-before.md)                                                     | `true`       | Best Practices |
+| [`sass/function-quote-no-quoted-strings-inside`](docs/rules/function-quote-no-quoted-strings-inside.md)                           | `true`       | Best Practices |
+| [`sass/function-unquote-no-unquoted-strings-inside`](docs/rules/function-unquote-no-unquoted-strings-inside.md)                   | `true`       | Best Practices |
 
 <!-- markdownlint-enable MD013 -->
 

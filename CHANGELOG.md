@@ -47,6 +47,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an operator, such as `$a +` with its right operand on the next line. A slash that Sass writes to
   the CSS stays accepted. No form of a long sum on several lines passes both rules: give a part of
   it a name in a variable. `recommended` turns both on ([#203]).
+- `sass/function-quote-no-quoted-strings-inside` reports `quote()` around a string in quotes, and
+  `sass/function-unquote-no-unquoted-strings-inside` reports `unquote()` around a string without
+  quotes. Sass returns both strings as they are. Both read `string.quote()`, an alias, and a
+  variable of the file. `recommended` turns both on ([#204]).
 
 ### Changed
 
@@ -335,3 +339,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#197]: https://github.com/theagenticengineer/stylelint-sass/issues/197
 [#200]: https://github.com/theagenticengineer/stylelint-sass/issues/200
 [#203]: https://github.com/theagenticengineer/stylelint-sass/issues/203
+[#204]: https://github.com/theagenticengineer/stylelint-sass/issues/204

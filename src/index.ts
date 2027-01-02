@@ -44,6 +44,8 @@ import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-unde
 import loadPartialExtension from './rules/load-partial-extension/index.js';
 import operatorNoNewlineAfter from './rules/operator-no-newline-after/index.js';
 import operatorNoNewlineBefore from './rules/operator-no-newline-before/index.js';
+import functionQuoteNoQuotedStringsInside from './rules/function-quote-no-quoted-strings-inside/index.js';
+import functionUnquoteNoUnquotedStringsInside from './rules/function-unquote-no-unquoted-strings-inside/index.js';
 
 const rules: stylelint.Plugin[] = [
   noDebug,
@@ -84,6 +86,8 @@ const rules: stylelint.Plugin[] = [
   loadPartialExtension,
   operatorNoNewlineAfter,
   operatorNoNewlineBefore,
+  functionQuoteNoQuotedStringsInside,
+  functionUnquoteNoUnquotedStringsInside,
 ];
 
 export default rules;
