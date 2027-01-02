@@ -2,19 +2,22 @@ import stylelint from 'stylelint';
 import { PRIVATE_OR_PUBLIC_KEBAB_CASE } from './utils/patterns.js';
 
 /**
- * Core rules newer than Stylelint 17.8.0, the floor of the peer range, that a `sass/*` rule takes
- * the place of. The recommended config turns each one off only when the installed Stylelint ships
- * it, because a config that names an unknown rule makes Stylelint report `Unknown rule` in every
- * file, also with the setting `null`.
+ * Core rules newer than Stylelint 17.8.0, the floor of the peer range, that report valid Sass. The
+ * recommended config turns each one off only when the installed Stylelint ships it. A config that
+ * names an unknown rule makes Stylelint report `Unknown rule` in every file, also with `null`.
  */
-const REPLACED_NEWER_CORE_RULES = [
-  // Stylelint 17.10.0
+const NEWER_CORE_RULES = [
+  // Stylelint 17.10.0. `sass/selector-no-invalid` takes its place.
   'selector-no-invalid',
+  // Stylelint 17.15.0. It reads `&` as CSS does, and Sass joins it as text.
+  'selector-no-unmatchable',
+  // Stylelint 18.0.0. It reads the text of a value as CSS, `!important` too.
+  'value-no-invalid',
 ];
 
-/** The entries of {@link REPLACED_NEWER_CORE_RULES} that the installed Stylelint ships, off. */
-const replacedNewerCoreRules = Object.fromEntries(
-  REPLACED_NEWER_CORE_RULES.filter((name) => name in stylelint.rules).map((name) => [name, null]),
+/** The entries of {@link NEWER_CORE_RULES} that the installed Stylelint ships, off. */
+const newerCoreRules = Object.fromEntries(
+  NEWER_CORE_RULES.filter((name) => name in stylelint.rules).map((name) => [name, null]),
 );
 
 /**
@@ -60,6 +63,8 @@ export default {
           'each',
           'for',
           'while',
+          // Known to the core rule with no arguments. It reports `@content(1px)`.
+          'content',
         ],
       },
     ],
@@ -79,13 +84,48 @@ export default {
     'declaration-block-no-duplicate-properties': null,
     'declaration-no-important': null,
     'declaration-block-no-redundant-longhand-properties': null,
-    ...replacedNewerCoreRules,
+    ...newerCoreRules,
     // Off: each of these core rules stops the run on valid `.sass`, and stylelint-config-standard
     // turns it on. The first two read `Declaration.important`, which sass-parser has yet to build.
     // The last one throws on a `//` comment.
     'annotation-no-unknown': null,
     'keyframe-declaration-no-important': null,
     'comment-whitespace-inside': null,
+    // Off: stylelint-config-standard turns each of these core rules on, and each one reports valid
+    // Sass. The first ones read the text of a value, a prelude or a query as CSS.
+    'at-rule-prelude-no-invalid': null,
+    'at-rule-descriptor-value-no-unknown': null,
+    'media-query-no-invalid': null,
+    // sass-parser gives each color as six digits, a named color too.
+    'color-hex-length': null,
+    // sass-parser keeps `!important` in the value, and both rules read it as the name of a font. The
+    // second one has an option for it.
+    'font-family-name-quotes': null,
+    'font-family-no-missing-generic-family-keyword': [
+      true,
+      { ignoreFontFamilies: ['/!important/i'] },
+    ],
+    // A name in a variable, a map or a nested property keeps its case: `$f: Arial`, `$n: fadeIn`.
+    'value-keyword-case': null,
+    // sass-parser gives no text before a node, so the empty line above it never reaches the rules.
+    'at-rule-empty-line-before': null,
+    'comment-empty-line-before': null,
+    'custom-property-empty-line-before': null,
+    'declaration-empty-line-before': null,
+    'rule-empty-line-before': null,
+    // Sass reads the name of a function with its case, so `doubleGap()` is no `doublegap()`.
+    'function-name-case': null,
+    // `url()` makes a CSS import of a Sass import.
+    'import-notation': null,
+    // An interpolation, such as `@layer #{$a}`, fails the pattern.
+    'layer-name-pattern': null,
+    'container-name-pattern': null,
+    // Sass writes each CSS import first. A part of a nested property has a declaration around it.
+    'no-invalid-position-at-import-rule': null,
+    'no-invalid-position-declaration': null,
+    // On, as in stylelint-config-recommended-scss: in a mixin and in the content block of an
+    // `@include`, the scope of `&` comes from another place.
+    'nesting-selector-no-missing-scoping-root': [true, { ignoreAtRules: ['mixin', 'include'] }],
 
     // Removed in Stylelint 16, with the other formatting rules. Prettier formats SCSS and Less,
     // and has no parser for the indented syntax, so no tool takes their place on `.sass`:

@@ -157,8 +157,9 @@ export default {
   [Recommended config](#recommended-config) lists. The `.css` files keep each rule of the other
   config.
 - `computeEditInfo: false` matters in an editor. The Stylelint extension of VS Code asks for the edit
-  of each report, and the run then stops on most `.sass` files with an error, such as
-  `stylelint-sass cannot write the indented syntax`. With this line each report stays, and has no edit.
+  of each report. Such an edit can hold SCSS, such as the braces of `a::before {}`, and then breaks
+  the `.sass` file. On `@import url(a.css)` it stops the run. With this line each report stays, and
+  has no edit.
 - `rules` of the override holds your own choices for `.sass` files. The `rules` at the root of the
   config reach the `.sass` files too, and win over `recommended`.
   - A `sass/*` rule belongs in the override. At the root, it gives `Unknown rule` on each `.css` file.
@@ -333,10 +334,12 @@ has a default, at that default, and these core Stylelint rules:
 - `block-no-empty`
 - `color-no-invalid-hex`
 - `comment-no-empty`
+- `font-family-no-missing-generic-family-keyword`, which skips a value with `!important`
 - `length-zero-no-unit`
 - `max-nesting-depth: 3`
 - `no-descending-specificity`
 - `no-duplicate-selectors`
+- `nesting-selector-no-missing-scoping-root`, which skips a mixin and the block of an `@include`
 - `selector-no-deprecated`
 - `shorthand-property-no-redundant-values`
 
@@ -360,6 +363,47 @@ the run with an error on a valid `.sass` file:
 - `annotation-no-unknown`
 - `keyframe-declaration-no-important`
 - `comment-whitespace-inside`
+
+It turns off nineteen more core rules of `stylelint-config-standard`, because each one reports valid
+Sass:
+
+- `at-rule-prelude-no-invalid`, `at-rule-descriptor-value-no-unknown`, `media-query-no-invalid` and
+  `value-no-invalid`, which read Sass text as CSS
+- `color-hex-length` and `font-family-name-quotes`, which read a value that sass-parser rewrites
+- `value-keyword-case`, which reports a name in a variable or a nested property, such as
+  `$font-stack: Helvetica, Arial, sans-serif`
+- `rule-empty-line-before`, `at-rule-empty-line-before`, `comment-empty-line-before`,
+  `declaration-empty-line-before` and `custom-property-empty-line-before`, which ask for an empty
+  line that is there, because sass-parser gives them no text before a node
+- `function-name-case`, which reports a Sass function such as `doubleGap()`
+- `import-notation`, which asks for `url()` and so makes a CSS import of a Sass import
+- `container-name-pattern` and `layer-name-pattern`, which report an interpolation in a name
+- `no-invalid-position-at-import-rule`, which reports a CSS `@import` that Sass moves to the top
+- `no-invalid-position-declaration`, which reports each part of a nested property
+- `selector-no-unmatchable`, which reads `&` as CSS does
+
+With these settings, a mistake in one of these places gets no report:
+
+- a media query, such as `(min-width 100px)`
+- the name of an at-rule, such as `@layer 1a` or `@property foo`
+- the value of a descriptor, such as `font-display: swapp` in `@font-face`
+- a declaration directly in `@layer` or `@container`, outside a rule
+- a selector below a pseudo-element, such as `.b` in `&::before`
+- a font family without its quotes, and `font-family: Arial !important` without a generic family
+- the style of the text: empty lines, a long color such as `#ffffff`, and the case of `CALC()` or
+  `BLOCK`
+
+To check the case of keywords in declarations, turn `value-keyword-case` on in `rules` of your
+`.sass` override. This option skips variables, and `family` and `name` in a nested property:
+
+```js
+'value-keyword-case': [
+  'lower',
+  { ignoreProperties: ['/^(?:[^.]+\\.)?\\$/', 'family', 'name'], disableFix: true },
+],
+```
+
+A name in the argument of a function still gets a report, such as `Foo` in `map-get($m, Foo)`.
 
 `sass/declaration-block-no-duplicate-properties` runs with
 `ignore: ["consecutive-duplicates-with-different-syntaxes"]`, as `stylelint-config-recommended`
@@ -414,16 +458,29 @@ text:
   `@function double`, because CSS does not define them; it skips namespaced calls such as
   `math.div()`. `recommended` turns it off.
 - `value-no-invalid` cannot parse a `$variable` inside a plain function call or a space-separated
-  list: it reports `double($gap)`, `rgba($c, 0.5)` and `1px solid $c`. `recommended` leaves it
-  off.
+  list: it reports `double($gap)`, `rgba($c, 0.5)` and `1px solid $c`. It also reports each value
+  with `!important`. `recommended` turns it off.
 - `selector-no-unmatchable` reads `&` as CSS nesting does, as `:is()` of the parent. Sass joins
   `&` as text, so `&:hover` under `&::before` compiles to the matchable `.a::before:hover`, which
-  the rule reports. `recommended` leaves it off.
+  the rule reports. `recommended` turns it off.
 - `at-rule-no-vendor-prefix` reports `@-moz-document`, which browsers read only in their own style
   sheets. Dart Sass 2 writes the at-rule to the CSS with no warning, and the core rule also reports
   `@-moz-document url-prefix()`, a common way to reach Firefox alone. `recommended` leaves it off.
-- `stylelint-config-standard` 41.1 turns on the three rules above that `recommended` leaves off. When
-  one of them reports valid Sass, set it to `null` in `rules` of the `.sass` override.
+  `stylelint-config-standard` turns it on. To keep `@-moz-document`, set it to `null` in `rules` of
+  the `.sass` override.
+- Six core rules find real mistakes and report valid Sass in a rare form, so `recommended` leaves
+  them as they are or turns them on:
+  - `nesting-selector-no-missing-scoping-root` reports `&` at the top of a partial that another file
+    loads inside a rule, with `meta.load-css()` or `@import`.
+  - `font-family-no-missing-generic-family-keyword` reports `font-family: Foo` in a mixin that
+    `@font-face` includes, or in the block of an `@include` that builds `@font-face`. It also
+    reports `font-family: Foo, f(b)`, where `f()` returns `serif`.
+  - `syntax-string-no-invalid` reports an interpolation in the `syntax` of `@property`.
+  - `at-rule-descriptor-no-unknown` reports a nested property in `@page` or `@font-face`.
+  - `declaration-block-no-shorthand-property-overrides` reports `font:` with a nested `size` after
+    `font-family`.
+  - `selector-type-no-unknown` of Stylelint 18.3 reports `from` and `to` in the block of an
+    `@include` that builds `@keyframes`.
 - sass-parser leaves `@charset` out of the AST, because Sass writes the charset itself, so
   `at-charset-rule-no-invalid` never reports in `.sass`.
 - `relative-selector-nesting-notation` with `"implicit"` reports the same selectors as
@@ -453,7 +510,7 @@ text:
 - `recommended` offers no edit on `.sass`. It sets `disableFix: true` on each fixable rule, so
   every report stays, and no report carries an edit for an editor (`computeEditInfo`).
   - A fixable rule that you turn on outside `recommended` can stop the run in an editor, which sets
-    `computeEditInfo: true`. Give the rule the same setting:
+    `computeEditInfo: true`, or give an edit that holds SCSS. Give the rule the same setting:
     `"some-fixable-rule": [true, { "disableFix": true }]`. Or set `computeEditInfo: false` in an
     override for `.sass` files, as in [Beside another config](#beside-another-config). At the root of
     the config, the option of the editor wins over it.

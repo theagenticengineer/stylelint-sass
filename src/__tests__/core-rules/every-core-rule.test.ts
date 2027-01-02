@@ -156,12 +156,20 @@ describe('the README setup beside stylelint-config-standard', () => {
     expect(await lint(code, { computeEditInfo: true })).toEqual(reports);
   });
 
-  it.each([
-    ['two rules', '.a\n  top: 1px\n.b\n  top: 1px\n', 'cannot write the indented syntax'],
-    ['an @import', '@import "a.css"\n', "params can't be overwritten"],
-  ])('stops in an editor with computeEditInfo on, on %s', async (_name, code, error) => {
+  it('gives an edit in an editor with computeEditInfo on', async () => {
     const editor = { computeEditInfo: true };
-    await expect(lint(code, editor, editor)).rejects.toThrow(error);
+    const code = '.a:before\n  top: 1px\n';
+    const report = expect.arrayContaining(['selector-pseudo-element-colon-notation']);
+    expect(await lint(code, editor)).toEqual({ rules: report, edits: 0 });
+    expect(await lint(code, editor, editor)).toEqual({ rules: report, edits: 1 });
+  });
+
+  it('stops in an editor with computeEditInfo on, on a rule outside recommended', async () => {
+    const editor = { computeEditInfo: true };
+    const change = { ...editor, rules: { 'rule-empty-line-before': 'always' } };
+    await expect(lint('.a\n  top: 1px\n.b\n  top: 1px\n', editor, change)).rejects.toThrow(
+      'cannot write the indented syntax',
+    );
   });
 
   it('needs null in the override for a core rule that the root turns on', async () => {

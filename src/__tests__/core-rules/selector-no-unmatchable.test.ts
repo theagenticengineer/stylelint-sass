@@ -33,8 +33,8 @@ describe.skipIf(!hasRule(RULE))(`${RULE} on .sass`, () => {
     expect(problems[0]!.text).toContain('"&" cannot represent pseudo-elements');
   });
 
-  // Those false positives hit a common Sass pattern, so the rule stays out.
-  it('stays out of recommended', () => {
-    expect(recommended.rules).not.toHaveProperty(RULE);
+  // Those false positives hit a common Sass pattern, so recommended turns the rule off.
+  it('is off in recommended', () => {
+    expect(recommended.rules).toHaveProperty([RULE], null);
   });
 });
