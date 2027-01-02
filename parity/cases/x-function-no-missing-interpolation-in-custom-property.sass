@@ -1,0 +1,8 @@
+@use "sass:map" as m
+@function gap($n)
+  @return $n
+.a
+  --x: m.get($map, a)
+  --y: calc(gap(2) + 1px)
+  --z: min(1px, 2px) #{gap(2)}
+  --w: percentage(0.5)

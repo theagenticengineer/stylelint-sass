@@ -62,6 +62,8 @@ describe('recommended config', () => {
         'sass/declaration-property-value-no-unknown',
         'sass/declaration-nested-properties-no-divided-groups',
         'sass/declaration-block-no-duplicate-properties',
+        'sass/function-no-missing-interpolation-in-custom-property',
+        'sass/dollar-variable-no-missing-interpolation',
       ]),
     );
   });

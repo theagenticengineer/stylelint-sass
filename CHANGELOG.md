@@ -29,6 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#187]).
 - `sass/declaration-block-no-redundant-longhand-properties` reports longhand properties that one
   shorthand property can replace, such as the four `margin-*` sides. It is opt-in ([#187]).
+- `sass/function-no-missing-interpolation-in-custom-property` reports a Sass function call outside
+  `#{}` in a custom property, such as `--size: math.div(16px, 2)`, which reaches the CSS as text.
+  `recommended` turns it on ([#193]).
+- `sass/dollar-variable-no-missing-interpolation` reports a Sass variable outside `#{}` where
+  the CSS needs its text: in a custom property, after `@keyframes`, and a quoted string in a
+  property such as `animation-name`. `recommended` turns it on ([#193]).
 
 ### Changed
 
@@ -272,3 +278,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#187]: https://github.com/theagenticengineer/stylelint-sass/issues/187
 [#188]: https://github.com/theagenticengineer/stylelint-sass/issues/188
 [#190]: https://github.com/theagenticengineer/stylelint-sass/issues/190
+[#193]: https://github.com/theagenticengineer/stylelint-sass/issues/193

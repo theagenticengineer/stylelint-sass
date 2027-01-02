@@ -1,0 +1,13 @@
+@use "theme" as my-theme
+$name: "slide"
+@keyframes $name
+  to
+    top: 0
+.a
+  --x: calc(#{$name} + my-theme.$gap)
+  animation:
+    name: $name
+  counter-reset: #{$name}
+@supports (display: $name)
+  .b
+    top: 0

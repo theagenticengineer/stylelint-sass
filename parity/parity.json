@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 16, "core": 2, "partial": 9, "missing": 42, "excluded": 4 },
+    "stylelint_scss": { "covered": 18, "core": 2, "partial": 9, "missing": 40, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -608,12 +608,27 @@
       "name": "dollar-variable-no-missing-interpolation",
       "purpose": "Disallow Sass variables that are used without interpolation with CSS features that require interpolation.",
       "scss_config": "recommended",
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"animation-name: $name\" and \"--x: $name\", which emit broken CSS.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/dollar-variable-no-missing-interpolation",
+      "reason": "Reports each variable outside interpolation in a custom property, `@keyframes` and `@counter-style`, and a quoted string in a property that takes a name and in `@supports`.",
+      "issue": null,
       "proof": [
-        { "file": "parity/cases/dollar-variable-no-missing-interpolation.sass", "reported": [] }
+        {
+          "file": "parity/cases/dollar-variable-no-missing-interpolation.sass",
+          "reported": [
+            "3:sass/dollar-variable-no-missing-interpolation",
+            "4:sass/dollar-variable-no-missing-interpolation"
+          ]
+        },
+        {
+          "file": "parity/cases/x-dollar-variable-no-missing-interpolation.sass",
+          "reported": [
+            "3:sass/dollar-variable-no-missing-interpolation",
+            "7:sass/dollar-variable-no-missing-interpolation",
+            "9:sass/dollar-variable-no-missing-interpolation",
+            "11:sass/dollar-variable-no-missing-interpolation"
+          ]
+        }
       ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 2
@@ -781,14 +796,24 @@
       "name": "function-no-missing-interpolation-in-custom-property",
       "purpose": "Disallow Sass function calls without interpolation in CSS custom property values.",
       "scss_config": null,
-      "state": "missing",
-      "by": null,
-      "reason": "recommended reports nothing on \"--size: math.div(16px, 2)\", which ships the call as text.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/function-no-missing-interpolation-in-custom-property",
+      "reason": "Reports each call of a loaded module, of a Sass built-in and of a `@function` of the file outside interpolation.",
+      "issue": null,
       "proof": [
         {
           "file": "parity/cases/function-no-missing-interpolation-in-custom-property.sass",
-          "reported": []
+          "reported": ["3:sass/function-no-missing-interpolation-in-custom-property"]
+        },
+        {
+          "file": "parity/cases/x-function-no-missing-interpolation-in-custom-property.sass",
+          "reported": [
+            "5:sass/dollar-variable-no-missing-interpolation",
+            "5:sass/function-no-missing-interpolation-in-custom-property",
+            "6:sass/function-no-missing-interpolation-in-custom-property",
+            "8:sass/function-no-missing-interpolation-in-custom-property",
+            "8:sass/no-global-function-names"
+          ]
         }
       ],
       "stylelint_scss_rule_on_sass": "crashes",

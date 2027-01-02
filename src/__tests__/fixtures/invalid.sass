@@ -129,3 +129,9 @@ $dupVar: blue
   margin-top: 1px
   margin:
     top: 2px
+
+// sass/function-no-missing-interpolation-in-custom-property: the CSS holds the text `ceil(1.2)`
+// sass/dollar-variable-no-missing-interpolation: the CSS holds the text `$white`
+.missing-interpolation
+  --size: ceil(1.2)
+  --tone: $white
