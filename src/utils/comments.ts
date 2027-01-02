@@ -9,6 +9,7 @@ import type { Comment, Node, Root } from 'postcss';
 import { INTERPOLATED, hasRawValue, hideQuoted, hideRanges } from './raw-text.js';
 import {
   commentRanges,
+  lastUpTo,
   nodeText,
   sourcePlace,
   textBeforeChildren,
@@ -284,24 +285,19 @@ export function isInline(root: Root, comment: WrittenComment): boolean {
  * @example
  * ```ts
  * // .card // a
- * placeFinder(root)(6, 10); // { start: { line: 1, column: 7 }, end: { line: 1, column: 11 } }
+ * placeFinder(root)(6, 10).start; // { line: 1, column: 7, offset: 6 }
  * ```
  */
 export function placeFinder(root: Root): (start: number, end: number) => SourceRange {
   const { input, start: first } = root.source!;
   const lines = [0];
   for (const { index } of input.css.matchAll(/\n/g)) lines.push(index + 1);
-  const place = (offset: number) => {
-    let low = 0;
-    let high = lines.length - 1;
-    while (low < high) {
-      const middle = Math.ceil((low + high) / 2);
-      if (lines[middle]! <= offset) low = middle;
-      else high = middle - 1;
-    }
+  const begin = first!.offset;
+  const place = (index: number) => {
+    const line = lastUpTo(lines.length, (i) => lines[i]!, index);
     // A `<style>` block starts on a line of its file, and its first line can follow the tag.
-    const column = offset - lines[low]! + (low === 0 ? first!.column : 1);
-    return { line: first!.line + low, column };
+    const column = index - lines[line]! + (line === 0 ? first!.column : 1);
+    return { line: first!.line + line, column, offset: begin + index };
   };
   return (start, end) => ({ start: place(start), end: place(end) });
 }

@@ -24,7 +24,7 @@ describe.skipIf(!hasRule(RULE))('value-no-invalid on .sass', () => {
       {
         text: `Invalid value "1px + 2", a number and a dimension or percentage cannot be added (${RULE})`,
         line: 2,
-        column: 12,
+        column: 13,
       },
     ]);
   });

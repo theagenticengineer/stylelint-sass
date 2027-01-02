@@ -16,7 +16,9 @@
  *   background: $primary
  * ```
  */
+import type { AnyExpression } from 'sass-parser';
 import stylelint from 'stylelint';
+import { rangeInNode, startOffset } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -86,6 +88,14 @@ function isAllowedColor(originalText: string, allowedColors: Set<string>): boole
   return allowedColors.has(originalText.toLowerCase());
 }
 
+/** A color literal of a value. */
+interface ColorLiteral {
+  /** The text of the color, for the message. */
+  text: string;
+  /** The color, or the call that makes it. */
+  expression: AnyExpression;
+}
+
 /**
  * Collect color literals from a sass-parser expression node.
  *
@@ -97,7 +107,7 @@ function isAllowedColor(originalText: string, allowedColors: Set<string>): boole
  * @param allowInFunctions - Whether to allow color literals inside function calls
  * @param allowedColors - Set of allowed color names (lowercase)
  * @param insideFunctionArg - Whether we are currently inside a function argument
- * @returns Array of original color literal text strings that violate the rule
+ * @returns The color literals that violate the rule
  */
 function collectColorLiterals(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -105,17 +115,17 @@ function collectColorLiterals(
   allowInFunctions: boolean,
   allowedColors: Set<string>,
   insideFunctionArg = false,
-): string[] {
+): ColorLiteral[] {
   if (!expr || !expr.sassType) return [];
 
-  const colors: string[] = [];
+  const colors: ColorLiteral[] = [];
 
   switch (expr.sassType) {
     case 'color': {
       if (insideFunctionArg && allowInFunctions) break;
       const originalText = getOriginalColorText(expr);
       if (!isAllowedColor(originalText, allowedColors)) {
-        colors.push(originalText);
+        colors.push({ text: originalText, expression: expr });
       }
       break;
     }
@@ -126,7 +136,7 @@ function collectColorLiterals(
         // This is a color function like rgb(), rgba(), hsl(), hsla()
         if (!allowInFunctions) {
           // Report the whole function call as a color literal
-          colors.push(String(expr));
+          colors.push({ text: String(expr), expression: expr });
         }
       } else {
         // Non-color function — check arguments for color literals
@@ -227,10 +237,14 @@ const ruleFunction: stylelint.Rule<true, SecondaryOptions> = (primary, secondary
 
       const colorLiterals = collectColorLiterals(expr, allowInFunctions, allowedColors);
 
-      for (const color of colorLiterals) {
+      for (const { text, expression } of colorLiterals) {
+        // An expression that a plugin made has no place, so its report names the declaration.
+        const { start, end } = expression.source ?? {};
+        const from = startOffset(decl);
         utils.report({
-          message: messages.rejected(color),
+          message: messages.rejected(text),
           node: decl,
+          ...(start && end && rangeInNode(decl, start.offset - from, end.offset - from)),
           result,
           ruleName,
         });

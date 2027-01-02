@@ -5,6 +5,7 @@ import { sass } from 'sass-parser';
 import { insertDisableComments, showDisableComments } from './utils/disable-comments.js';
 import { parseWithPercentages } from './utils/percentage-selectors.js';
 import { withRawSelectors } from './utils/raw-selectors.js';
+import { withReportPlaces } from './utils/report-places.js';
 import { parseWithLineBreaks } from './utils/selector-line-breaks.js';
 import { parseWithoutMark } from './utils/source.js';
 import { toCssSyntaxError } from './utils/syntax-error.js';
@@ -237,6 +238,8 @@ interface BlockOptions {
  * A selector with a line break inside its parentheses parses too, as in Dart Sass.
  * A report in a selector has its place in the source text, also after a line break, a comment or
  * spaces.
+ * A report of a core rule in a value or in the parameters of an at-rule has its place there too,
+ * although sass-parser writes that text anew.
  * A disable comment after code, such as `stylelint-disable-line`, reaches Stylelint, although the
  * tree has no node for it.
  * In a `.sass` file with a byte order mark, each report has the place that an editor shows.
@@ -263,6 +266,7 @@ const syntax: { parse: typeof sass.parse; stringify: typeof sass.stringify } = {
         parseWithLineBreaks(source, (lines) =>
           parseWithPercentages(lines, (text) => sass.parse(text, opts)),
         );
+      const read = (root: ReturnType<typeof parse>) => withReportPlaces(withRawSelectors(root));
       // postcss-html names the whole file for a `<style>` block, and counts from its start. PostCSS
       // reads this text for the place of a word, and sass-parser leaves it out.
       const { document, syntax: fileSyntax, map } = (opts ?? {}) as BlockOptions;
@@ -270,9 +274,9 @@ const syntax: { parse: typeof sass.parse; stringify: typeof sass.stringify } = {
       // `map`. A build tool can give `null` for no syntax.
       const isBlock = map === false && !!fileSyntax && givesDocument(fileSyntax);
       if (!isBlock && document === undefined) {
-        return showDisableComments(withRawSelectors(parseWithoutMark(css.toString(), parse)));
+        return showDisableComments(read(parseWithoutMark(css.toString(), parse)));
       }
-      const root = withRawSelectors(parse(css.toString()));
+      const root = read(parse(css.toString()));
       if (document !== undefined) Object.assign(root.source!.input, { document });
       return insertDisableComments(root);
     } catch (error) {
