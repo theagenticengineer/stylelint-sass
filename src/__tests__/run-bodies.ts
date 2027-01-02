@@ -117,17 +117,19 @@ function afterExits(root: Root): ChildNode[] {
  * ```
  */
 function callsOf(root: Root, valueOf: (name: string) => string): string {
+  // The tree holds the name with no escape: `sm:gap` for `sm\:gap`.
+  const written = (name: string): string => name.replace(/[^\w-]/gu, '\\$&');
   const calls = (root.nodes as Body[]).map((rule) => {
     const args = (rule.parameters?.nodes ?? [])
       .filter(({ defaultValue }) => !defaultValue)
       .map(({ name }) => valueOf(name));
-    if (rule.functionName) return `$run: ${rule.functionName}(${args.join(', ')})\n`;
+    if (rule.functionName) return `$run: ${written(rule.functionName)}(${args.join(', ')})\n`;
     if (!rule.mixinName) return '';
     let content = '';
     rule.walkAtRules('content', () => {
       content = '    top: 0\n';
     });
-    return `.run\n  +${rule.mixinName}(${args.join(', ')})\n${content}`;
+    return `.run\n  +${written(rule.mixinName)}(${args.join(', ')})\n${content}`;
   });
   return calls.join('');
 }

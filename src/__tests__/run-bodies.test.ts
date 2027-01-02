@@ -9,6 +9,9 @@ describe('runBodies', () => {
   it.each([
     ['a function', `@function f($n)\n  @return ${FAULT}\n`],
     ['a function with a default', `@function f($n: 2)\n  @return ${FAULT}\n`],
+    ['a function with an escape', `@function f\\:g($n)\n  @return ${FAULT}\n`],
+    ['a function outside ASCII', `@function é💡($n)\n  @return ${FAULT}\n`],
+    ['a mixin with an escape', `=m\\:n\n  top: ${FAULT}\n`],
     ['a mixin', `=m\n  top: ${FAULT}\n`],
     ['a content block', `=m\n  @content\na\n  +m\n    top: ${FAULT}\n`],
     ['@if', `a\n  @if false\n    top: ${FAULT}\n`],

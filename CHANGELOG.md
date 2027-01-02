@@ -77,6 +77,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sass/selector-no-bogus-combinators` reports a combinator with no selector on one of its sides, such
   as `> .title` at the root, `.card >` around a declaration and `.card:not(> .title)`. Dart Sass 2
   stops there. `recommended` turns it on ([#216]).
+- `sass/function-meta-no-escaped-string-name` reports a string that needs an escape as a name in a
+  function of `sass:meta`, such as `meta.get-function("a\\:b")`, or as a key of `$with` in
+  `meta.load-css()`. Dart Sass 1.109 and 2 warn there, and Dart Sass 3 reads the string in another way.
+  The message names the repair, such as `a\:b` without quotes. `recommended` turns it on ([#211]).
 
 ### Changed
 
@@ -429,6 +433,7 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#203]: https://github.com/theagenticengineer/stylelint-sass/issues/203
 [#204]: https://github.com/theagenticengineer/stylelint-sass/issues/204
 [#209]: https://github.com/theagenticengineer/stylelint-sass/issues/209
+[#211]: https://github.com/theagenticengineer/stylelint-sass/issues/211
 [#212]: https://github.com/theagenticengineer/stylelint-sass/issues/212
 [#215]: https://github.com/theagenticengineer/stylelint-sass/issues/215
 [#216]: https://github.com/theagenticengineer/stylelint-sass/issues/216

@@ -147,6 +147,7 @@ const FAULTS: Record<string, RegExp> = {
   'sass/dollar-variable-no-undeclared-global': /^As of Dart Sass 2|^!global assignments may not/,
   'sass/function-call-no-string-name': /^Passing a string to call|is not a function reference/,
   'sass/function-color-channel': /^color\.\w+\(\) is (?:deprecated|no longer supported)/,
+  'sass/function-meta-no-escaped-string-name': /^meta\.[\w-]+\(\) will interpret the/,
   'sass/function-no-unknown': /incompatible units|no module with namespace "math"/,
   'sass/function-quote-no-quoted-strings-inside': /Use string\.quote instead/,
   'sass/function-unquote-no-unquoted-strings-inside': /Use string\.unquote instead/,
