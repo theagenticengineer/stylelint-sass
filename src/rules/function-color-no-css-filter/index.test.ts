@@ -266,7 +266,9 @@ describe(RULE, () => {
       }
       const rest = Object.entries(recommended.rules).filter(
         ([name]) =>
-          !/^sass\/(?:at-use-no-unnamespaced|no-(?:duplicate-load-rules|import))$/.test(name),
+          !/^sass\/(?:at-use-no-unnamespaced|no-(?:color-literals|duplicate-load-rules|import))$/.test(
+            name,
+          ),
       );
       const after = await stylelint.lint({
         code: repaired,

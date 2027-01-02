@@ -167,7 +167,7 @@ const NEXT: Record<string, Coverage | { optIn: string }> = {
 /** A stylesheet with each deprecation of {@link NEXT} that a stylesheet can show. */
 const NEXT_SAMPLES: Record<string, string> = {
   'color-module-compat': '@use "sass:color"\n\n.a\n  top: color.grayscale(1)\n',
-  'color-opacity': '@use "sass:color"\n\n.a\n  top: color.opacity(red)\n',
+  'color-opacity': '@use "sass:color"\n\n.a\n  top: color.opacity(transparent)\n',
   'global-builtin': '.a\n  top: map-get(("b": 1), "b")\n',
   'if-function': '.a\n  top: if(true, 1, 2)\n',
   import: '@import "a"\n',
