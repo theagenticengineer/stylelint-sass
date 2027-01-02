@@ -129,6 +129,8 @@ describe('published package', () => {
           ].join('\n'),
         );
         writeFileSync(join(consumer, 'nested.sass'), NESTED_SASS);
+        writeFileSync(join(consumer, 'cache-core.sass'), '.a\n  top: 0px\n');
+        writeFileSync(join(consumer, 'cache-own.sass'), '.a\n  widht: 1px\n');
         copyFileSync(join(root, 'src/__tests__/fixtures/valid.sass'), join(consumer, 'valid.sass'));
       }, 180_000);
 
@@ -141,7 +143,7 @@ describe('published package', () => {
 
       // Runs the consumer's own stylelint CLI, which exits 2 when it reports problems and 1
       // when it crashes. It prints the formatter output to stderr.
-      const lint = (file: string, configFile?: string) => {
+      const lint = (file: string, configFile?: string, cache = false) => {
         const bin = join(
           dirname(resolveFromConsumer('stylelint/package.json')),
           'bin/stylelint.mjs',
@@ -152,6 +154,7 @@ describe('published package', () => {
           '--formatter',
           'json',
           ...(configFile ? ['--config', configFile] : []),
+          ...(cache ? ['--cache', '--cache-location', `.cache/${file}`] : []),
         ];
         const run = spawnSync(process.execPath, args, {
           cwd: consumer,
@@ -180,6 +183,24 @@ describe('published package', () => {
           expect(status, output).toBe(2);
           expect(rules).toContain('sass/no-debug');
         },
+      );
+
+      // The rules on the CSS view run a core rule while other rules report. The second run
+      // reads the cache, which holds a file as clean when its error flag was lost.
+      it.each([
+        ['a core rule', 'cache-core.sass', 'length-zero-no-unit'],
+        ['a rule on the CSS view', 'cache-own.sass', 'sass/property-no-unknown'],
+      ])(
+        'reports the error of %s in two runs with the cache',
+        (_name, file, rule) => {
+          for (let run = 0; run < 2; run++) {
+            const { status, output, rules } = lint(file, undefined, true);
+            expect(status, output).toBe(2);
+            expect(rules).toEqual([rule]);
+          }
+        },
+        // Two runs of the command line take twice the time of the other cases.
+        30_000,
       );
 
       it('reports nothing on valid.sass', () => {

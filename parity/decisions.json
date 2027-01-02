@@ -1023,18 +1023,23 @@
       ]
     },
     "property-no-unknown": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow unknown properties, including nested properties.",
-      "reason": "recommended reports nothing on \"colr\"; the core rule reports it but also flags nested property children such as \"family\" under \"font:\".",
-      "issue": 173,
+      "by": "sass/property-no-unknown",
+      "tier": "recommended",
+      "reason": "Reports an unknown property and an unknown child of a nested property by its full name. Interpolated names, custom properties and vendor prefixes pass.",
+      "issue": 181,
       "proof": [
         {
           "file": "property-no-unknown.sass",
-          "lines": []
+          "lines": [2]
+        },
+        {
+          "file": "x-property-no-unknown.sass",
+          "lines": [4, 6]
         }
       ],
-      "scss_on_sass": "reports",
-      "rank": 5
+      "scss_on_sass": "reports"
     },
     "selector-class-pattern": {
       "state": "missing",

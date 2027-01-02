@@ -33,10 +33,10 @@ Date of the last change: 2026-12-31.
 
 | State    | stylelint-scss rules (73) | Core rules since Stylelint 17.8 (8) |
 | -------- | ------------------------: | ----------------------------------: |
-| covered  |                        12 |                                   0 |
+| covered  |                        13 |                                   0 |
 | core     |                         3 |                                   5 |
 | partial  |                         9 |                                   0 |
-| missing  |                        45 |                                   0 |
+| missing  |                        44 |                                   0 |
 | excluded |                         4 |                                   3 |
 
 ## stylelint-scss rules
@@ -113,7 +113,7 @@ or `stylelint-config-standard-scss`.
 | `operator-no-unspaced`                                 | partial  | `sass/operator-no-unspaced`                   | recommended | Reports variable initialisers, values, @include args and @if tests, and misses operators inside #{} interpolation.                                                                               |
 | `partial-no-import`                                    | covered  | `sass/no-import`                              |             | Every @import is reported, in partials and elsewhere.                                                                                                                                            |
 | `percent-placeholder-pattern`                          | partial  | `sass/percent-placeholder-pattern`            | standard    | Reports a placeholder name outside the pattern when the selector starts with the placeholder, and misses a placeholder in another place of the selector, such as ".a, %fooBar" and ".a %fooBar". |
-| `property-no-unknown`                                  | missing  | #173                                          |             | recommended reports nothing on "colr"; the core rule reports it but also flags nested property children such as "family" under "font:".                                                          |
+| `property-no-unknown`                                  | covered  | `sass/property-no-unknown`                    |             | Reports an unknown property and an unknown child of a nested property by its full name. Interpolated names, custom properties and vendor prefixes pass.                                          |
 | `selector-class-pattern`                               | missing  | #173                                          |             | recommended reports nothing on ".Bad_Name"; the core rule selector-class-pattern reports it on .sass when configured.                                                                            |
 | `selector-nest-combinators`                            | missing  | #173                                          |             | recommended reports nothing on ".foo .bar" or ".a > .b".                                                                                                                                         |
 | `selector-no-invalid`                                  | core     | `selector-no-invalid`                         |             | Core rule in recommended on Stylelint 17.10 or later reports "c::before d", the same line stylelint-scss reports; core also flags the suffix "&-1".                                              |

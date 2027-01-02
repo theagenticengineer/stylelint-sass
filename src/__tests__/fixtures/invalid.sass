@@ -106,3 +106,8 @@ $dupVar: blue
 // sass/selector-no-adjacent-compounds: Dart Sass 2 rejects `[type]input`
 [type]input
   color: $white
+
+// sass/property-no-unknown: `sise` under `font:` compiles to the unknown `font-sise`
+.unknown-property
+  font:
+    sise: 12px

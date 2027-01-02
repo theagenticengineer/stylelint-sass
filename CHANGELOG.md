@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `sass/property-no-unknown` reports an unknown property, such as `colr`. It reads a child of a
+  Sass nested property by its full name, so `size` under `font:` passes and `sise` is reported
+  as `font-sise`. In a mixin body and in the content block of an include, a descriptor such as
+  `src` passes too, because the block can land in `@font-face`. `recommended` turns it on
+  ([#181]).
+
 ### Changed
 
 - `recommended` accepts private members. The patterns of `sass/dollar-variable-pattern`,
@@ -230,3 +238,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#166]: https://github.com/theagenticengineer/stylelint-sass/issues/166
 [#175]: https://github.com/theagenticengineer/stylelint-sass/issues/175
 [#179]: https://github.com/theagenticengineer/stylelint-sass/issues/179
+[#181]: https://github.com/theagenticengineer/stylelint-sass/issues/181

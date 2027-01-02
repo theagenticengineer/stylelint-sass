@@ -70,6 +70,10 @@ export default {
     // Off: CSS does not define user-defined Sass functions such as `double()`, so the rule
     // reports them. sass/no-global-function-names covers the global Sass built-ins.
     'function-no-unknown': null,
+    // Off: each of these core rules reports valid Sass or throws on a `.sass` file, and a
+    // `sass/*` rule below runs it on the CSS view. A config that is listed before
+    // `recommended` can turn the core rule on.
+    'property-no-unknown': null,
     ...availableNewerCoreRules,
 
     // Disabled pending sass-parser support for Declaration.important:
@@ -106,5 +110,6 @@ export default {
     'sass/no-color-literals': true,
     'sass/operator-no-unspaced': NO_FIX,
     'sass/selector-no-adjacent-compounds': true,
+    'sass/property-no-unknown': true,
   },
 };

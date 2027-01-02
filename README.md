@@ -158,6 +158,7 @@ npx stylelint "src/**/*.sass"
 | [`sass/selector-no-union-class-name`](docs/rules/selector-no-union-class-name.md)                     | `true`       | Best Practices |
 | [`sass/selector-no-redundant-nesting-selector`](docs/rules/selector-no-redundant-nesting-selector.md) | `true`       | Best Practices |
 | [`sass/selector-no-adjacent-compounds`](docs/rules/selector-no-adjacent-compounds.md)                 | `true`       | Modern Sass    |
+| [`sass/property-no-unknown`](docs/rules/property-no-unknown.md)                                       | `true`       | CSS view       |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -182,7 +183,13 @@ at its default, and these core Stylelint rules:
 - `shorthand-property-no-redundant-values`
 - `selector-no-invalid`, when the installed Stylelint is 17.10 or later
 
-It turns `function-no-unknown` off. Core rules newer than Stylelint 17.8 join only when the
+It turns `function-no-unknown` off. It also turns off each core rule that a `sass/*` rule runs
+on the CSS view, because the core rule reports valid Sass or throws on a `.sass` file. So list
+`recommended` after a config that turns one of them on:
+
+- `property-no-unknown`
+
+Core rules newer than Stylelint 17.8 join only when the
 installed Stylelint ships them, because a config that names an unknown rule makes Stylelint report
 `Unknown rule` in every file.
 
@@ -201,6 +208,10 @@ text:
 - Sass nested properties (`font:` with `family` and `size` children) leave the parent
   declaration with an empty value, which `declaration-property-value-no-unknown` reports. So
   `recommended` leaves that rule off.
+- `property-no-unknown` reads each part of a Sass nested property alone, so it reports `family`
+  and `size` under `font:`. `sass/property-no-unknown` runs the same core rule on a CSS view of
+  the file, where each declaration carries its full name (`font-family`), its source text and its
+  `!important`. `recommended` turns it on, and turns the core rule off.
 - `function-no-unknown` reports user-defined Sass functions, such as `double()` from
   `@function double`, because CSS does not define them; it skips namespaced calls such as
   `math.div()`. `recommended` turns it off, so list `recommended` after
