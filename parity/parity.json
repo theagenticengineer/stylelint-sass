@@ -10,7 +10,7 @@
     "stylelint-config-standard-scss": "18.0.0"
   },
   "counts": {
-    "stylelint_scss": { "covered": 58, "core": 2, "partial": 0, "missing": 9, "excluded": 4 },
+    "stylelint_scss": { "covered": 63, "core": 2, "partial": 0, "missing": 4, "excluded": 4 },
     "core_since_17_8": { "covered": 1, "core": 4, "partial": 0, "missing": 0, "excluded": 3 }
   },
   "rows": [
@@ -80,12 +80,16 @@
       "name": "at-else-if-parentheses-space-before",
       "purpose": "Require or disallow a space before `@else if` parentheses.",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "\"@else if($a == 1)\" parses in .sass and recommended reports nothing.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/at-else-if-parentheses-space-before",
+      "reason": "Takes the two options of the counterpart. A parenthesis after a `//` comment and its line break passes. Report-only.",
+      "issue": null,
+      "options": { "sass/at-else-if-parentheses-space-before": ["always"] },
       "proof": [
-        { "file": "parity/cases/at-else-if-parentheses-space-before.sass", "reported": [] }
+        {
+          "file": "parity/cases/at-else-if-parentheses-space-before.sass",
+          "reported": ["5:sass/at-else-if-parentheses-space-before"]
+        }
       ],
       "stylelint_scss_rule_on_sass": "silent",
       "value_rank": 33
@@ -138,12 +142,16 @@
       "name": "at-function-parentheses-space-before",
       "purpose": "Require or disallow a space before `@function` parentheses.",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "\"@function sum ($a)\" parses in .sass and recommended reports nothing.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/at-function-parentheses-space-before",
+      "reason": "Takes the two options of the counterpart. Accepts `@function --name ($a)`, a function of CSS, which Sass writes as it is. Report-only.",
+      "issue": null,
+      "options": { "sass/at-function-parentheses-space-before": ["never"] },
       "proof": [
-        { "file": "parity/cases/at-function-parentheses-space-before.sass", "reported": [] }
+        {
+          "file": "parity/cases/at-function-parentheses-space-before.sass",
+          "reported": ["1:sass/at-function-parentheses-space-before"]
+        }
       ],
       "stylelint_scss_rule_on_sass": "silent",
       "value_rank": 31
@@ -260,12 +268,19 @@
       "name": "at-mixin-argumentless-call-parentheses",
       "purpose": "Require or disallow parentheses in argumentless `@mixin` calls.",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "\"@include box()\" and \"+box()\" parse and recommended reports nothing.",
-      "issue": 173,
+      "state": "covered",
+      "by": "sass/at-mixin-argumentless-call-parentheses",
+      "reason": "Takes the two options of the counterpart. Reads the `+` shorthand too. Report-only.",
+      "issue": null,
+      "options": { "sass/at-mixin-argumentless-call-parentheses": ["never"] },
       "proof": [
-        { "file": "parity/cases/at-mixin-argumentless-call-parentheses.sass", "reported": [] }
+        {
+          "file": "parity/cases/at-mixin-argumentless-call-parentheses.sass",
+          "reported": [
+            "4:sass/at-mixin-argumentless-call-parentheses",
+            "6:sass/at-mixin-argumentless-call-parentheses"
+          ]
+        }
       ],
       "stylelint_scss_rule_on_sass": "silent",
       "value_rank": 25
@@ -310,11 +325,20 @@
       "name": "at-mixin-parentheses-space-before",
       "purpose": "Require or disallow a space before `@mixin` parentheses.",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "\"@mixin size ($w)\" and \"=other ($w)\" parse and recommended reports nothing.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/at-mixin-parentheses-space-before.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/at-mixin-parentheses-space-before",
+      "reason": "Takes the two options of the counterpart. Reads the `=` shorthand too. Report-only.",
+      "issue": null,
+      "options": { "sass/at-mixin-parentheses-space-before": ["never"] },
+      "proof": [
+        {
+          "file": "parity/cases/at-mixin-parentheses-space-before.sass",
+          "reported": [
+            "1:sass/at-mixin-parentheses-space-before",
+            "3:sass/at-mixin-parentheses-space-before"
+          ]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "silent",
       "value_rank": 30
     },
@@ -356,11 +380,20 @@
       "name": "at-rule-conditional-no-parentheses",
       "purpose": "Disallow parentheses in conditional @ rules (if, elsif, while)",
       "scss_config": "standard",
-      "state": "missing",
-      "by": null,
-      "reason": "\"@if ($a == 1)\" and \"@while ($a > 2)\" parse and recommended reports nothing.",
-      "issue": 173,
-      "proof": [{ "file": "parity/cases/at-rule-conditional-no-parentheses.sass", "reported": [] }],
+      "state": "covered",
+      "by": "sass/at-rule-conditional-no-parentheses",
+      "reason": "Reports each pair around a condition, or around an operand of `and` and `or`, that the condition works without. Accepts the other pairs, which the counterpart reports too. Report-only.",
+      "issue": null,
+      "options": { "sass/at-rule-conditional-no-parentheses": [true] },
+      "proof": [
+        {
+          "file": "parity/cases/at-rule-conditional-no-parentheses.sass",
+          "reported": [
+            "2:sass/at-rule-conditional-no-parentheses",
+            "5:sass/at-rule-conditional-no-parentheses"
+          ]
+        }
+      ],
       "stylelint_scss_rule_on_sass": "reports",
       "value_rank": 24
     },

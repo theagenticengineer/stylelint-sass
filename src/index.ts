@@ -62,6 +62,11 @@ import declarationNestedProperties from './rules/declaration-nested-properties/i
 import dollarVariableColonSpaceAfter from './rules/dollar-variable-colon-space-after/index.js';
 import dollarVariableColonSpaceBefore from './rules/dollar-variable-colon-space-before/index.js';
 import dollarVariableColonNewlineAfter from './rules/dollar-variable-colon-newline-after/index.js';
+import atMixinParenthesesSpaceBefore from './rules/at-mixin-parentheses-space-before/index.js';
+import atFunctionParenthesesSpaceBefore from './rules/at-function-parentheses-space-before/index.js';
+import atElseIfParenthesesSpaceBefore from './rules/at-else-if-parentheses-space-before/index.js';
+import atMixinArgumentlessCallParentheses from './rules/at-mixin-argumentless-call-parentheses/index.js';
+import atRuleConditionalNoParentheses from './rules/at-rule-conditional-no-parentheses/index.js';
 import blockNoRedundantNesting from './rules/block-no-redundant-nesting/index.js';
 import functionNoUnknown from './rules/function-no-unknown/index.js';
 import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-underscore/index.js';
@@ -163,6 +168,11 @@ const rules: stylelint.Plugin[] = [
   dollarVariableColonSpaceAfter,
   dollarVariableColonSpaceBefore,
   dollarVariableColonNewlineAfter,
+  atMixinParenthesesSpaceBefore,
+  atFunctionParenthesesSpaceBefore,
+  atElseIfParenthesesSpaceBefore,
+  atMixinArgumentlessCallParentheses,
+  atRuleConditionalNoParentheses,
 ];
 
 export default rules.map(withoutEdits);

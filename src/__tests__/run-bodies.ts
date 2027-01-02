@@ -144,7 +144,7 @@ function callsOf(root: Root, valueOf: (name: string) => string): string {
  *
  * @example
  * ```ts
- * branchesOf(bodies); // [[[4, 6, 'true']], [[4, 6, 'false']], [[4, 6, 'false']]]
+ * branchesOf(bodies); // [[[4, 6, ' true']], [[4, 6, ' false']], [[4, 6, ' false']]]
  * ```
  */
 function branchesOf(bodies: Body[]): Edit[][] {
@@ -161,7 +161,8 @@ function branchesOf(bodies: Body[]): Edit[][] {
     }
     const changes = (value: string) =>
       conditions.map(({ source }): Edit => [source!.start!.offset, source!.end!.offset, value]);
-    const [yes, no] = [changes('true'), changes('false')];
+    // The space keeps the words of `@else if($a)` apart.
+    const [yes, no] = [changes(' true'), changes(' false')];
     for (let taken = 0; taken <= conditions.length; taken++) {
       lists.push([...no.slice(0, taken), ...yes.slice(taken, taken + 1)]);
       if (taken > 0 && taken < conditions.length) lists.push(no.slice(0, taken));

@@ -22,8 +22,11 @@ const installedStylelint = (
   readRootJson('node_modules/stylelint/package.json') as { version: string }
 ).version;
 
-/** The lines of its case that `scss/at-rule-conditional-no-parentheses` reports. */
-const PARENTHESES_LINES = [2, 5];
+/**
+ * The lines of its case that `scss/partial-no-import` reports. The rule `sass/no-import` answers two
+ * more counterparts, so this entry can change its state.
+ */
+const IMPORT_LINES = [1];
 
 /** The plugin under test, as `pnpm parity` passes the built one. */
 const toolkit = {
@@ -357,27 +360,27 @@ describe('parity with stylelint-scss', () => {
 
       it('an excluded counterpart rule whose lines the stylelint-scss rule does not report', async () => {
         const problems = await problemsAfter((changed) => {
-          const entry = scssEntry(changed, 'at-rule-conditional-no-parentheses');
+          const entry = scssEntry(changed, 'partial-no-import');
           Object.assign(entry, {
             state: 'excluded',
-            proof: [{ file: 'at-rule-conditional-no-parentheses.sass', lines: [3] }],
+            proof: [{ file: '_partial-no-import.sass', lines: [3] }],
           });
-          delete entry.issue;
+          delete entry.by;
         });
         expect(problems).toEqual([
-          '`at-rule-conditional-no-parentheses`: `scss/at-rule-conditional-no-parentheses` reports lines 2, 5 of at-rule-conditional-no-parentheses.sass, ' +
+          '`partial-no-import`: `scss/partial-no-import` reports lines 1 of _partial-no-import.sass, ' +
             'and the decision expects lines 3',
         ]);
       });
 
       it('accepts an excluded counterpart rule with the lines that the stylelint-scss rule reports', async () => {
         const problems = await problemsAfter((changed) => {
-          const entry = scssEntry(changed, 'at-rule-conditional-no-parentheses');
+          const entry = scssEntry(changed, 'partial-no-import');
           Object.assign(entry, {
             state: 'excluded',
-            proof: [{ file: 'at-rule-conditional-no-parentheses.sass', lines: PARENTHESES_LINES }],
+            proof: [{ file: '_partial-no-import.sass', lines: IMPORT_LINES }],
           });
-          delete entry.issue;
+          delete entry.by;
         });
         expect(problems).toEqual([]);
       });
