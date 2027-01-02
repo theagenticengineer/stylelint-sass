@@ -43,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as `@use "ui/_card"`. `sass/load-partial-extension` reports `.sass` and `.scss` there, or
   requires an extension with `"always"`. Both read `@use`, `@forward`, `@import` and
   `meta.load-css()`. `recommended` turns both on ([#197]).
+- `sass/operator-no-newline-after` and `sass/operator-no-newline-before` report a line break beside
+  an operator, such as `$a +` with its right operand on the next line. A slash that Sass writes to
+  the CSS stays accepted. No form of a long sum on several lines passes both rules: give a part of
+  it a name in a variable. `recommended` turns both on ([#203]).
 
 ### Changed
 
@@ -330,3 +334,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#195]: https://github.com/theagenticengineer/stylelint-sass/issues/195
 [#197]: https://github.com/theagenticengineer/stylelint-sass/issues/197
 [#200]: https://github.com/theagenticengineer/stylelint-sass/issues/200
+[#203]: https://github.com/theagenticengineer/stylelint-sass/issues/203

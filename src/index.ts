@@ -42,6 +42,8 @@ import dollarVariableNoMissingInterpolation from './rules/dollar-variable-no-mis
 import functionNoUnknown from './rules/function-no-unknown/index.js';
 import loadNoPartialLeadingUnderscore from './rules/load-no-partial-leading-underscore/index.js';
 import loadPartialExtension from './rules/load-partial-extension/index.js';
+import operatorNoNewlineAfter from './rules/operator-no-newline-after/index.js';
+import operatorNoNewlineBefore from './rules/operator-no-newline-before/index.js';
 
 const rules: stylelint.Plugin[] = [
   noDebug,
@@ -80,6 +82,8 @@ const rules: stylelint.Plugin[] = [
   functionNoUnknown,
   loadNoPartialLeadingUnderscore,
   loadPartialExtension,
+  operatorNoNewlineAfter,
+  operatorNoNewlineBefore,
 ];
 
 export default rules;

@@ -74,6 +74,15 @@ describe('recommended config', () => {
     expect(results[0]!.warnings.map(({ rule }) => rule)).toEqual(['sass/function-no-unknown']);
   });
 
+  it('reports a line break on each side of an operator', async () => {
+    const code = '$a: 1\n$b: ($a +\n  1)\n$c: ($a\n  + 1)\n';
+    const { results } = await stylelint.lint({ code, config });
+    expect(results[0]!.warnings.map(({ rule }) => rule)).toEqual([
+      'sass/operator-no-newline-after',
+      'sass/operator-no-newline-before',
+    ]);
+  });
+
   it('reports the underscore and the extension of a load URL', async () => {
     const { results } = await stylelint.lint({ code: '@use "ui/_card.sass"\n', config });
     expect(results[0]!.warnings.map(({ rule }) => rule)).toEqual([

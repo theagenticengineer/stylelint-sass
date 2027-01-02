@@ -17,9 +17,8 @@
  * ```
  */
 import stylelint from 'stylelint';
-import { walkExpressions } from '../../utils/expressions.js';
-import { isOperation, isSeparator, operatorPlace } from '../../utils/operators.js';
-import { nodeText, rangeInNode } from '../../utils/source.js';
+import { walkOperators } from '../../utils/operators.js';
+import { rangeInNode } from '../../utils/source.js';
 
 const { createPlugin, utils } = stylelint;
 
@@ -46,13 +45,6 @@ const messages = utils.ruleMessages(ruleName, {
 });
 
 /**
- * The set of binary operators that this rule checks for spacing.
- * Excludes `=` (assignment in `@each`) and logical operators (`and`, `or`)
- * which are always keyword-spaced.
- */
-const CHECKED_OPERATORS = new Set(['+', '-', '*', '/', '%', '==', '!=', '<', '>', '<=', '>=']);
-
-/**
  * Stylelint rule function for `sass/operator-no-unspaced`.
  *
  * Reads each expression of each statement: values, conditions, arguments, defaults and
@@ -73,29 +65,22 @@ const ruleFunction: stylelint.Rule = (primary) => {
     });
     if (!validOptions) return;
 
-    root.walk((node) => {
-      walkExpressions(node, (expression) => {
-        if (!isOperation(expression)) return;
-        const { operator, raws } = expression;
-        if (!CHECKED_OPERATORS.has(operator) || isSeparator(expression)) return;
-        const place = operatorPlace(node, expression);
-        if (!place) return;
-        const text = nodeText(node);
-        if (/\s/.test(text[place.index - 1]!) && /\s/.test(text[place.endIndex]!)) return;
-        utils.report({
-          message: messages.rejected(operator),
-          node,
-          ...rangeInNode(node, place.index, place.endIndex),
-          result,
-          ruleName,
-          fix: {
-            apply: () => {
-              raws.beforeOperator = ' ';
-              raws.afterOperator = ' ';
-            },
-            node,
+    walkOperators(root, ({ node, operation, before, after, index, endIndex }) => {
+      if (/\s$/.test(before) && /^\s/.test(after)) return;
+      const { operator, raws } = operation;
+      utils.report({
+        message: messages.rejected(operator),
+        node,
+        ...rangeInNode(node, index, endIndex),
+        result,
+        ruleName,
+        fix: {
+          apply: () => {
+            raws.beforeOperator = ' ';
+            raws.afterOperator = ' ';
           },
-        });
+          node,
+        },
       });
     });
   };
