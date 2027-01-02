@@ -156,7 +156,7 @@ const NEXT: Record<string, Coverage | { optIn: string }> = {
   'color-module-compat': { noRule: 'no rule reports `color.grayscale(50%)` yet' },
   'color-opacity': { rule: 'sass/function-color-channel' },
   'global-builtin': { rule: 'sass/no-global-function-names' },
-  'if-function': { noRule: 'no rule reports `if($a, $b, $c)` yet' },
+  'if-function': { rule: 'sass/function-if-no-legacy-syntax' },
   import: { rule: 'sass/no-import' },
   'list-slash': { optIn: 'sass/function-no-list-slash' },
   'meta-escape': { rule: 'sass/function-meta-no-escaped-string-name' },

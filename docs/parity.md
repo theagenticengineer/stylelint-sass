@@ -145,6 +145,7 @@ Stylelint 17.8 is the oldest supported release. "Tier" tells where a `core` rule
 - `sass/dollar-variable-no-undeclared-global`: Disallow `!global` on a variable that the root of the file does not declare first.
 - `sass/extends-before-declarations`: Require @extend before declarations.
 - `sass/function-call-no-string-name`: Disallow the name of a function in `meta.call()`.
+- `sass/function-if-no-legacy-syntax`: Disallow the old syntax of `if()`, with commas between the arguments.
 - `sass/function-meta-no-escaped-string-name`: Disallow a string that needs an escape as a name in a function of `sass:meta`.
 - `sass/function-no-list-slash`: Disallow `list.slash()`, which Dart Sass 2 deprecates.
 - `sass/load-no-private-configuration`: Disallow a private variable in the configuration of a module.

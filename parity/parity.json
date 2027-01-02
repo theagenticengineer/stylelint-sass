@@ -1562,6 +1562,19 @@
       ]
     },
     {
+      "name": "sass/function-if-no-legacy-syntax",
+      "purpose": "Disallow the old syntax of `if()`, with commas between the arguments.",
+      "state": "covered",
+      "by": "sass/function-if-no-legacy-syntax",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-function-if-no-legacy-syntax.sass",
+          "reported": ["3:sass/function-if-no-legacy-syntax"]
+        }
+      ]
+    },
+    {
       "name": "sass/function-meta-no-escaped-string-name",
       "purpose": "Disallow a string that needs an escape as a name in a function of `sass:meta`.",
       "state": "covered",
