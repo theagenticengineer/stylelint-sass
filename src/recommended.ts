@@ -129,5 +129,7 @@ export default {
     'sass/function-no-missing-interpolation-in-custom-property': true,
     'sass/dollar-variable-no-missing-interpolation': true,
     'sass/function-no-unknown': true,
+    'sass/load-no-partial-leading-underscore': true,
+    'sass/load-partial-extension': 'never',
   },
 };

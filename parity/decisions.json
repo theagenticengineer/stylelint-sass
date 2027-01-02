@@ -789,28 +789,36 @@
       "rank": 20
     },
     "load-no-partial-leading-underscore": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Disallow leading underscore in partial names in `@import`, `@use`, `@forward`, and `meta.load-css` `$url` parameter.",
-      "reason": "recommended reports nothing on \"@use \\\"path/_file\\\"\".",
-      "issue": 173,
+      "by": "sass/load-no-partial-leading-underscore",
+      "reason": "Reports the underscore of the last part of the URL, and reads the URL alone, as the counterpart does. `_a.css` and `pkg:lib/_a` are reported, and `__a` is accepted: Sass loads the same file for `a.css` and `pkg:lib/a`.",
       "proof": [
         {
           "file": "load-no-partial-leading-underscore.sass",
-          "lines": []
+          "lines": [1, 2]
+        },
+        {
+          "file": "x-load-no-partial-leading-underscore.sass",
+          "lines": [5, 7]
         }
       ],
       "scss_on_sass": "reports",
       "rank": 6
     },
     "load-partial-extension": {
-      "state": "missing",
+      "state": "covered",
       "purpose": "Require or disallow extension in `@import`, `@use`, `@forward`, and `meta.load-css` commands.",
-      "reason": "recommended reports nothing on \"@use \\\"file.sass\\\"\".",
-      "issue": 173,
+      "by": "sass/load-partial-extension",
+      "reason": "Reports .sass and .scss, and the counterpart reports .scss alone. With `always`, `theme.dark` is reported, because `.dark` is no extension for Sass. Both skip `pkg:` URLs.",
       "proof": [
         {
           "file": "load-partial-extension.sass",
-          "lines": []
+          "lines": [1, 2]
+        },
+        {
+          "file": "x-load-partial-extension.sass",
+          "lines": [4, 6]
         }
       ],
       "scss_on_sass": "reports",

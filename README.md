@@ -168,6 +168,8 @@ npx stylelint "src/**/*.sass"
 | [`sass/dollar-variable-no-missing-interpolation`](docs/rules/dollar-variable-no-missing-interpolation.md)                         | `true`       | Interpolation  |
 | [`sass/function-no-missing-interpolation-in-custom-property`](docs/rules/function-no-missing-interpolation-in-custom-property.md) | `true`       | Interpolation  |
 | [`sass/function-no-unknown`](docs/rules/function-no-unknown.md)                                                                   | `true`       | Best Practices |
+| [`sass/load-no-partial-leading-underscore`](docs/rules/load-no-partial-leading-underscore.md)                                     | `true`       | Module System  |
+| [`sass/load-partial-extension`](docs/rules/load-partial-extension.md)                                                             | `"never"`    | Module System  |
 
 <!-- markdownlint-enable MD013 -->
 

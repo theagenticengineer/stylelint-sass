@@ -74,6 +74,14 @@ describe('recommended config', () => {
     expect(results[0]!.warnings.map(({ rule }) => rule)).toEqual(['sass/function-no-unknown']);
   });
 
+  it('reports the underscore and the extension of a load URL', async () => {
+    const { results } = await stylelint.lint({ code: '@use "ui/_card.sass"\n', config });
+    expect(results[0]!.warnings.map(({ rule }) => rule)).toEqual([
+      'sass/load-no-partial-leading-underscore',
+      'sass/load-partial-extension',
+    ]);
+  });
+
   // A rule that runs a core rule newer than stylelint 17.8 reports only when the installed
   // stylelint ships that core rule.
   it('reports through the newer core rules the installed stylelint ships', async () => {
