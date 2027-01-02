@@ -144,6 +144,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   never read it. `/syntax` now passes the comment to Stylelint, and the tree that the rules read
   stays the same. A `stylelint-disable-line` comment inside a `stylelint-disable` range of the same
   rule now gives the error "has already been disabled", as in a CSS file ([#190]).
+- `stylelint-disable-next-line`, `stylelint-disable` and `stylelint-enable` work after code on a
+  line too: after a declaration, a selector, an `@include`, and inside a value on several lines
+  ([#209]). Search your `.sass` files for such comments, because each one had no effect until now:
+  - `stylelint-disable` after code turns the rule off up to the next `stylelint-enable`, or to the
+    end of the file. For one line, write `stylelint-disable-line`.
+  - A `stylelint-enable` with no `stylelint-disable` before it, or a second `stylelint-disable` for
+    one rule, is an error of Stylelint. The file then gets this error in place of its other reports.
+  - Stylelint can report the comment as needless.
+- A disable comment works on each line of a group of `//` lines, such as a note on the first line
+  and `stylelint-disable-next-line` on the second. Until now only a command on the first line had an
+  effect, and a second line in the group broke its list of rules. The effects above hold here too
+  ([#209]).
+- A `/* */` disable comment works when its rules or its description go on in the next lines
+  ([#209]).
 - `recommended` no longer reports a valid selector with a placeholder, such as `.a, %card` and
   `.a %card`, or with a numeric suffix of the parent selector, such as `&-1`. The new rule
   `sass/selector-no-invalid` takes the place of the core rule `selector-no-invalid` there. It
@@ -371,3 +385,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#200]: https://github.com/theagenticengineer/stylelint-sass/issues/200
 [#203]: https://github.com/theagenticengineer/stylelint-sass/issues/203
 [#204]: https://github.com/theagenticengineer/stylelint-sass/issues/204
+[#209]: https://github.com/theagenticengineer/stylelint-sass/issues/209
