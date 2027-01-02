@@ -102,4 +102,23 @@ describe('sass/mixins-before-declarations', () => {
     );
     expect(result.warnings).toHaveLength(0);
   });
+
+  // A variable writes no CSS, and an include can need its value.
+  it.each([
+    ['a variable', '.x\n  $gap: 1px\n  +m($gap)\n  padding: $gap\n'],
+    ['the variable of a module', '.x\n  config.$gap: 1px\n  +m\n  padding: 1px\n'],
+    ['a variable between two includes', '.x\n  +m\n  $my_gap: 1px !default\n  @include n\n'],
+  ])('accepts an include below %s', async (_, code) => {
+    expect((await lint(code)).warnings).toEqual([]);
+  });
+
+  it.each([
+    ['a declaration and a variable', '.x\n  padding: 1px\n  $gap: 1px\n  +m($gap)\n', 4],
+    ['a variable and a declaration', '.x\n  $gap: 1px\n  padding: $gap\n  +m\n', 4],
+    ['a custom property', '.x\n  --gap: 1px\n  +m\n', 3],
+    ['a name that reads a variable', '.x\n  #{$side}: 1px\n  +m\n', 3],
+    ['a name that reads a module', '.x\n  a#{config.$side}: 1px\n  +m\n', 3],
+  ])('rejects an include below %s', async (_, code, line) => {
+    expect((await lint(code)).warnings.map((warning) => warning.line)).toEqual([line]);
+  });
 });

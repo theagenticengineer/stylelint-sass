@@ -41,6 +41,8 @@ behave_:
     opacity: 0.9
 ```
 
+A variable counts too, so `$gap: 1px` below a nested rule gets a report.
+
 This rule is part of a three-rule ordering convention (`extends-before-declarations` →
 `mixins-before-declarations` → `declarations-before-nesting`) that together enforce a predictable
 structure inside every rule block.

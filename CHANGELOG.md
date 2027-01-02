@@ -324,6 +324,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a CSS file beside a Sass file of the same name ([#184]).
 - The four pattern rules and the options that take a regular expression give the same answer for
   each name when the expression has the flag `g` ([#184]).
+- `sass/mixins-before-declarations` and `sass/extends-before-declarations` accept a variable above
+  an include or an `@extend`, such as `$gap: 1px` and `config.$gap: 1px`. A variable writes no CSS,
+  and an include can need its value ([#279]).
 
 ## [0.2.0] - 2026-11-15
 
@@ -566,3 +569,4 @@ A `@theagenticengineer/stylelint-sass/recommended` config that enables:
 [#270]: https://github.com/theagenticengineer/stylelint-sass/issues/270
 [#273]: https://github.com/theagenticengineer/stylelint-sass/issues/273
 [#275]: https://github.com/theagenticengineer/stylelint-sass/issues/275
+[#279]: https://github.com/theagenticengineer/stylelint-sass/issues/279

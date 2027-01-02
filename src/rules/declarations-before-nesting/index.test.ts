@@ -101,4 +101,11 @@ describe('sass/declarations-before-nesting', () => {
     );
     expect(result.warnings).toHaveLength(0);
   });
+
+  it.each([
+    ['a variable', '.x\n  .y\n    color: red\n  $gap: 1px\n'],
+    ['the variable of a module', '.x\n  .y\n    color: red\n  config.$gap: 1px\n'],
+  ])('rejects %s after a nested rule', async (_, code) => {
+    expect((await lint(code)).warnings.map((warning) => warning.line)).toEqual([4]);
+  });
 });
