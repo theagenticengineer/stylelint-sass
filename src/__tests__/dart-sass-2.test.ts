@@ -103,6 +103,9 @@ describe('the deprecations that Dart Sass 2 ended', () => {
 
   it('are each mapped to what reports them, with no stale entry', () => {
     expect(Object.keys(COVERAGE).sort()).toEqual(ended);
+    // An `optIn` entry belongs to the map of the next version alone.
+    const kinds = new Set(Object.keys(COVERAGE).map(kindOf));
+    expect([...kinds].sort()).toEqual(['noRule', 'outOfScope', 'parser', 'rule']);
     const visible = Object.keys(COVERAGE).filter((id) => !('outOfScope' in COVERAGE[id]!));
     expect(Object.keys(SAMPLES).sort()).toEqual(visible.sort());
   });
@@ -147,15 +150,15 @@ describe('the deprecations that Dart Sass 2 ended', () => {
 
 /**
  * Every deprecation that Dart Sass 2 still warns about, and that a later version ends. `rule` names a
- * rule in `recommended`.
+ * rule in `recommended`, and `optIn` a rule that `recommended` leaves off.
  */
-const NEXT: Record<string, Coverage> = {
+const NEXT: Record<string, Coverage | { optIn: string }> = {
   'color-module-compat': { noRule: 'no rule reports `color.grayscale(50%)` yet' },
   'color-opacity': { rule: 'sass/function-color-channel' },
   'global-builtin': { rule: 'sass/no-global-function-names' },
   'if-function': { noRule: 'no rule reports `if($a, $b, $c)` yet' },
   import: { rule: 'sass/no-import' },
-  'list-slash': { noRule: 'Dart Sass 1 has no other form with no warning' },
+  'list-slash': { optIn: 'sass/function-no-list-slash' },
   'meta-escape': { rule: 'sass/function-meta-no-escaped-string-name' },
   'deprecation-version': { outOfScope: 'JavaScript API' },
 };
@@ -184,12 +187,18 @@ describe('the deprecations that Dart Sass 2 keeps', () => {
   it.each(Object.entries(NEXT_SAMPLES))('%s: Dart Sass 2 warns', async (id, code) => {
     const { error, ids } = compile(sass2, code);
     expect({ error, ids }).toEqual({ error: undefined, ids: [id] });
-    const { results } = await stylelint.lint({
-      code,
-      config: { customSyntax, plugins: ['./src/index.ts'], rules: recommended.rules },
-    });
     const coverage = NEXT[id]!;
-    const rules = results[0]!.warnings.map(({ rule }) => rule);
-    expect(rules).toEqual('rule' in coverage ? [coverage.rule] : []);
+    const reported = async (rules: stylelint.Config['rules']): Promise<string[]> => {
+      const config = { customSyntax, plugins: ['./src/index.ts'], rules };
+      const { results } = await stylelint.lint({ code, config });
+      return results[0]!.warnings.map(({ rule }) => rule);
+    };
+    expect(await reported(recommended.rules)).toEqual('rule' in coverage ? [coverage.rule] : []);
+    const optIn = plugin
+      .map(({ ruleName }) => ruleName)
+      .filter((name) => !(name in recommended.rules));
+    expect(await reported(Object.fromEntries(optIn.map((name) => [name, true])))).toEqual(
+      'optIn' in coverage ? [coverage.optIn] : [],
+    );
   });
 });

@@ -22,7 +22,8 @@ Say what the slash means, and both versions agree:
 - **A division in CSS:** `calc($gap / 2)`. Sass computes it when it knows the values.
   `calc(-$gap / 2)` is an error in Sass, so use `math.div()` for a sign before a variable. Inside
   `calc()`, a call of `math.div()` works too.
-- **A slash that separates two values:** `#{$size}/#{$line-height}`, as in `font: 12px/1.5`.
+- **A slash that separates two values:** `#{$size}/#{$line-height}`, as in `font: 12px/1.5`. For a list
+  in a variable, write `list.join((), ($size, $line-height), $separator: slash)`.
 
 ## Configuration
 

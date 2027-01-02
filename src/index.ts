@@ -53,6 +53,7 @@ import dollarVariableNoDuplicateFlags from './rules/dollar-variable-no-duplicate
 import loadNoPrivateConfiguration from './rules/load-no-private-configuration/index.js';
 import functionCallNoStringName from './rules/function-call-no-string-name/index.js';
 import functionMetaNoEscapedStringName from './rules/function-meta-no-escaped-string-name/index.js';
+import functionNoListSlash from './rules/function-no-list-slash/index.js';
 import selectorNoBogusCombinators from './rules/selector-no-bogus-combinators/index.js';
 
 const rules: stylelint.Plugin[] = [
@@ -104,6 +105,7 @@ const rules: stylelint.Plugin[] = [
   functionCallNoStringName,
   selectorNoBogusCombinators,
   functionMetaNoEscapedStringName,
+  functionNoListSlash,
 ];
 
 export default rules;

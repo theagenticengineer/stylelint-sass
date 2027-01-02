@@ -1398,6 +1398,18 @@
         }
       ]
     },
+    "sass/function-no-list-slash": {
+      "purpose": "Disallow `list.slash()`, which Dart Sass 2 deprecates.",
+      "options": {
+        "sass/function-no-list-slash": true
+      },
+      "proof": [
+        {
+          "file": "u-function-no-list-slash.sass",
+          "lines": [3]
+        }
+      ]
+    },
     "sass/load-no-private-configuration": {
       "purpose": "Disallow a private variable in the configuration of a module.",
       "proof": [

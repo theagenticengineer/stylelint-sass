@@ -182,6 +182,7 @@ npx stylelint "src/**/*.sass"
 | [`sass/function-call-no-string-name`](docs/rules/function-call-no-string-name.md)                                                 | `true`       | Modern Sass    |
 | [`sass/selector-no-bogus-combinators`](docs/rules/selector-no-bogus-combinators.md)                                               | `true`       | Modern Sass    |
 | [`sass/function-meta-no-escaped-string-name`](docs/rules/function-meta-no-escaped-string-name.md)                                 | `true`       | Modern Sass    |
+| [`sass/function-no-list-slash`](docs/rules/function-no-list-slash.md)                                                             | off          | Modern Sass    |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -223,8 +224,9 @@ one of them on:
 `ignore: ["consecutive-duplicates-with-different-syntaxes"]`, as `stylelint-config-recommended`
 sets its core rule: `width: 100px` before `width: fit-content` is a fallback, and it passes.
 
-A rule with the default `off` is opt-in: `sass/declaration-no-important` and
-`sass/declaration-block-no-redundant-longhand-properties`. Turn each one on in `rules`.
+A rule with the default `off` is opt-in: `sass/declaration-no-important`,
+`sass/declaration-block-no-redundant-longhand-properties` and `sass/function-no-list-slash`. Turn each
+one on in `rules`. The last one is for a project that compiles with Dart Sass 2 alone.
 
 The four naming patterns are `kebab-case` with one optional leading `-` or `_`. Sass reads that
 prefix as the mark of a private module member, so `$-gap`, `%_base` and `=-box` pass.

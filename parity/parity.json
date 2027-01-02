@@ -1575,6 +1575,19 @@
       ]
     },
     {
+      "name": "sass/function-no-list-slash",
+      "purpose": "Disallow `list.slash()`, which Dart Sass 2 deprecates.",
+      "state": "covered",
+      "by": "sass/function-no-list-slash",
+      "reason": "No stylelint-scss rule has this name.",
+      "proof": [
+        {
+          "file": "parity/cases/u-function-no-list-slash.sass",
+          "reported": ["3:sass/function-no-list-slash"]
+        }
+      ]
+    },
+    {
       "name": "sass/load-no-private-configuration",
       "purpose": "Disallow a private variable in the configuration of a module.",
       "state": "covered",
